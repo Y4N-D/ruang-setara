@@ -218,6 +218,9 @@ export const skemaJawabanRincian = z.object({
   waktuMenjawabMs: z.number().nullable(),
   /** JS-09 (P-46): Petunjuk dipakai pemain di kejadian ini. */
   petunjukDipakai: z.boolean(),
+  /** JS-27 (P-51): bentuk dan poin Langkah 1, hanya untuk kejadian berbentuk baru (pilihan, untuk Worker lama). */
+  bentuk1: z.enum(["dua", "kalimat"]).optional(),
+  poin1: bulat().optional(),
 });
 export type JawabanRincian = z.infer<typeof skemaJawabanRincian>;
 export const skemaRincianPeserta = z.object({ peserta: z.object({ id: z.string(), nama: z.string() }), jawaban: z.array(skemaJawabanRincian) });

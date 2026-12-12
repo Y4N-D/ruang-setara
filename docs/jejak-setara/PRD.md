@@ -142,12 +142,12 @@ Prioritas: **P0** wajib ada di versi pertama, **P1** sebaiknya ada, **P2** nanti
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
 | JFR-15 | Kejadian ditempatkan di titik-titik per zona. Penempatan diacak sekali per ruang dan sama untuk semua pemain di ruang itu. Penanda "!" muncul saat kejadian tampak di layar, dan pemain memeriksa bila cukup dekat | P0 |
-| JFR-16 | Dialog dua langkah: situasi (paling banyak 3 kalimat), Langkah 1 "Kenali" (4 pilihan, satu benar), umpan balik, Langkah 2 "Bertindak" (3 pilihan bertingkat tepat, kurang tepat, berisiko), lalu kartu dampak (yang terjadi, hak yang terdampak, kewajiban terkait, rujukan) | P0 |
+| JFR-16 | Dialog dua langkah: situasi (paling banyak 3 kalimat), Langkah 1 "Kenali" (4 pilihan, satu benar; sejak JS-27 juga Dua pilihan dan Pilih kalimat, bagian 8.3), umpan balik, Langkah 2 "Bertindak" (3 pilihan bertingkat tepat, kurang tepat, berisiko), lalu kartu dampak (yang terjadi, hak yang terdampak, kewajiban terkait, rujukan) | P0 |
 | JFR-17 | Pilihan dipilih lalu dikunci dengan tombol "Kunci jawaban" (atau `Enter`), agar sentuhan tak sengaja di HP tidak langsung menjadi jawaban | P0 |
 | JFR-18 | Setiap kejadian dijawab sekali per pemain; jawaban pertama yang dihitung; kejadian selesai ditandai ✓ di peta | P0 |
-| JFR-19 | Skor dihitung server: Langkah 1 benar 40; Langkah 2 tepat 60, kurang tepat 25, berisiko 0. Paling banyak 100 per kejadian | P0 |
+| JFR-19 | Skor dihitung server: Langkah 1 benar 40; Langkah 2 tepat 60, kurang tepat 25, berisiko 0. Paling banyak 100 per kejadian. Sejak JS-27, poin Langkah 1 dihitung per bentuk (bagian 8.4) | P0 |
 | JFR-20 | Peringkat: skor tertinggi; bila sama, yang lebih dulu mencapai skor itu. Setiap pemain melihat skor dan peringkatnya sendiri | P0 |
-| JFR-21 | Urutan pilihan diacak per pemain. Huruf A–D atau A–C mengikuti urutan tampil | P0 |
+| JFR-21 | Urutan pilihan diacak per pemain. Huruf A–D atau A–C mengikuti urutan tampil. Dua pilihan dan Pilih kalimat tidak diacak (JS-27) | P0 |
 | JFR-22 | Jam ronde tetap berjalan selama dialog terbuka. Tidak ada batas waktu per kejadian | P0 |
 
 ### D. Skill dan kotak bantuan
@@ -193,7 +193,7 @@ Prioritas: **P0** wajib ada di versi pertama, **P1** sebaiknya ada, **P2** nanti
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
 | JFR-41 | Daftar kejadian dengan saringan (zona, topik, status) dan pencarian judul | P0 |
-| JFR-42 | Penyunting kejadian: judul, zona, set tokoh dan properti, situasi, Langkah 1 (pertanyaan, 4 pilihan, kunci, umpan balik), Langkah 2 (3 pilihan, tingkat, dan "yang terjadi" per pilihan), hak dan kewajiban di kartu dampak, rujukan dari pustaka, kalimat petunjuk, serta topik dan jenis. Validasi langsung dan pratinjau seperti di HP | P0 |
+| JFR-42 | Penyunting kejadian: judul, zona, set tokoh dan properti, situasi, Langkah 1 (bentuk sejak JS-27, pertanyaan, pilihan menurut bentuk, kunci, umpan balik), Langkah 2 (3 pilihan, tingkat, dan "yang terjadi" per pilihan), hak dan kewajiban di kartu dampak, rujukan dari pustaka, kalimat petunjuk, serta topik dan jenis. Validasi langsung dan pratinjau seperti di HP | P0 |
 | JFR-43 | Status kejadian: Draf → Siap tinjau → Terbit → Arsip. Hanya Admin yang menerbitkan, dan kejadian hanya bisa terbit bila validasi lulus dan **semua rujukannya terverifikasi** | P0 |
 | JFR-44 | Versi: setiap terbitan menjadi versi tetap. Ruang memakai versi yang berlaku saat ruang dibuat, dan statistik dicatat per versi | P0 |
 | JFR-45 | Pustaka rujukan: teks, sumber JDIH, dan status verifikasi. Hanya akun bertanda Peninjau yang dapat menandai "Terverifikasi", dengan nama dan tanggal tercatat | P0 |
@@ -206,10 +206,10 @@ Prioritas: **P0** wajib ada di versi pertama, **P1** sebaiknya ada, **P2** nanti
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
 | JFR-49 | Hasil per ruang: peringkat lengkap (nama samaran, nomor absen bila aktif, skor, jumlah kejadian, ketepatan Langkah 1, sebaran tingkat Langkah 2, waktu), dan rincian jawaban setiap pemain | P0 |
-| JFR-50 | Statistik per kejadian, lintas ruang dengan saringan: jumlah dijawab, persentase Langkah 1 benar, sebaran pilihan Langkah 2, median waktu menjawab, indeks kesulitan, dan pilihan keliru yang paling sering diambil | P0 |
+| JFR-50 | Statistik per kejadian, lintas ruang dengan saringan: jumlah dijawab, persentase Langkah 1 benar, sebaran pilihan Langkah 2, median waktu menjawab, indeks kesulitan, dan pilihan keliru yang paling sering diambil. Sejak JS-27 juga bentuk Langkah 1 dan rata-rata poin Langkah 1 untuk bentuk baru | P0 |
 | JFR-51 | Statistik per label kelas dan per topik hak dan kewajiban, termasuk tren antarsesi | P1 |
 | JFR-52 | Statistik per siswa lintas sesi berdasarkan label kelas + nomor absen, hanya untuk ruang yang memakai mode nomor absen | P1 |
-| JFR-53 | Ekspor CSV (peserta dan jawaban) yang langsung terbuka rapi di Excel berbahasa Indonesia | P0 |
+| JFR-53 | Ekspor CSV (peserta dan jawaban) yang langsung terbuka rapi di Excel berbahasa Indonesia. Sejak JS-27, CSV jawaban memuat bentuk dan poin Langkah 1 di dua kolom terakhir | P0 |
 | JFR-54 | Cetak ringkasan ruang (lewat fitur cetak peramban, bisa disimpan sebagai PDF) | P1 |
 
 ### J. Pengaturan pemain, aksesibilitas, dan privasi
@@ -251,6 +251,7 @@ Prioritas: **P0** wajib ada di versi pertama, **P1** sebaiknya ada, **P2** nanti
 - Satu pemain membuka satu dialog pada satu waktu. Selama dialog, avatarnya diam dengan gelembung "…" di atas kepala.
 - Menutup dialog **sebelum** Langkah 1 dikunci diperbolehkan tanpa akibat. Sesudah Langkah 1 dikunci, jawabannya tersimpan; bila dialog ditutup, pemeriksaan berikutnya langsung membuka Langkah 2 (KT-13, dijawab 9 Nov 2026: tanpa pengurangan skor).
 - Langkah 1 boleh menanyakan hak yang terganggu, kewajiban yang diabaikan, atau peran lembaga, sesuai kejadiannya.
+- **Bentuk Langkah 1 (JS-27).** "Pilih satu" (4 pilihan, satu benar, diacak per pemain) tetap bawaan. Sejak JS-27a ada **Dua pilihan** (2 pilihan berurutan tetap, satu benar; untuk Benar atau salah dan "Siapa yang benar?") dan **Pilih kalimat** (pemain mengetuk satu dari tiga kalimat situasi, menurut urutan cerita). Chip dialog menulis "Langkah 1 dari 2 · {nama bentuk}", dan saat pertama kali bertemu sebuah bentuk dalam satu ronde, pemain melihat satu kalimat arahan cara menjawab. Bentuk lain (Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, dan Susun kata) menyusul di JS-27b sampai JS-27d. Langkah 2 tidak berubah.
 - Setiap kejadian punya sedikitnya dua titik di zonanya. Penempatan diacak sekali per ruang dengan benih (*seed*) ruang, sehingga peta tidak bisa dihafal antarsesi, tetapi adil di dalam satu ruang.
 - Di ruang dengan batas pemain lebih dari 50, setiap kejadian aktif di dua titik zonanya sekaligus, agar pemain tidak menumpuk. Pemain boleh memeriksa di titik mana pun, dan kejadian tetap dijawab sekali (keputusan Gerbang 1 JS-03, Permintaan C-8).
 
@@ -265,6 +266,7 @@ Prioritas: **P0** wajib ada di versi pertama, **P1** sebaiknya ada, **P2** nanti
 | Langkah 2 berisiko | 0 |
 
 - Paling banyak 100 poin per kejadian; 1.600 poin untuk Paket inti 16.
+- Sejak JS-27, poin Langkah 1 dihitung per bentuk (paling banyak 40). Dua pilihan dan Pilih kalimat sama dengan Pilih satu: 40 bila benar, 0 bila keliru. "Langkah 1 benar" berarti Langkah 1 mendapat 40 poin.
 - Urutan peringkat: (1) skor lebih tinggi; (2) lebih dulu mencapai skor itu; (3) lebih banyak Langkah 1 benar; (4) urutan bergabung.
 - Skor dihitung server. Angka di layar pemain hanya menampilkan hasil dari server.
 - Petunjuk tidak mengurangi skor; batasnya adalah jumlah muatan.
@@ -275,7 +277,7 @@ Prioritas: **P0** wajib ada di versi pertama, **P1** sebaiknya ada, **P2** nanti
 |---|---|---|---|---|
 | Lari cepat | Kecepatan ×1,6 selama 6 detik | Kotak sepatu (zona jalan, pasar, taman) | 2 | P0 |
 | Kompas kejadian | Panah di tepi layar menunjuk kejadian terdekat yang belum selesai, selama 20 detik atau sampai pemain tiba | Kotak kompas (zona rumah dan balai warga); +1 setiap jawaban "tepat" | 2 | P0 |
-| Petunjuk | Di Langkah 1: menampilkan satu kalimat petunjuk dan mencoret satu pilihan keliru | Kotak buku (zona sekolah, puskesmas, pojok gawai) | 2 | P0 |
+| Petunjuk | Di Langkah 1: menampilkan satu kalimat petunjuk dan mencoret satu pilihan keliru. Sejak JS-27: Pilih kalimat mencoret satu kalimat keliru (teksnya tetap terbaca), dan Dua pilihan hanya menampilkan kalimat petunjuk, tanpa coretan | Kotak buku (zona sekolah, puskesmas, pojok gawai) | 2 | P0 |
 | Teropong | Selama 30 detik, setiap titik kejadian yang belum selesai dalam radius 12 ubin dari posisi pemain saat itu terungkap dan tetap tercatat seperti kejadian yang pernah terlihat; lingkaran radiusnya tampil di peta mini dan peta besar (KT-16) | Kotak teropong (tiga di pantai Z6) | 1 | P1 (v1.1) |
 | Angkot | Dari halte (paling jauh 1,5 ubin dari titik halte), tujuan dipilih di peta besar, lalu pemain pindah seketika ke titik halte tujuan; tidak bisa dipakai selama dialog, sedangkan Lari cepat dan Kompas yang aktif tetap berjalan (KT-17) | Kotak karcis di dekat setiap halte | 1 | P1 (v1.1) |
 
@@ -369,6 +371,7 @@ Contoh ini menunjukkan bentuk yang diharapkan. Naskah final seluruh kejadian dit
 - Mengikuti aturan konten Sehari Setara: Bahasa Indonesia baku yang ramah remaja, huruf kapital hanya di awal kalimat, situasi paling banyak 3 kalimat, tidak menyalahkan korban, tanpa kekerasan fisik, dan tokoh berwenang digambarkan membantu.
 - Tokoh Sehari Setara boleh muncul dengan watak yang sama. Bayu tetap tidak bersalah dan digambarkan netral.
 - Langkah 1: tepat satu jawaban benar dan tiga pilihan keliru yang masuk akal. Umpan balik menjelaskan alasan, bukan sekadar "salah".
+- Langkah 1 berbentuk baru (JS-27, aturan lengkap di spesifikasi JS-27, bagian "Permintaan untuk Sesi B"): Benar atau salah memakai satu pernyataan yang jelas tanpa sangkalan ganda; "Siapa yang benar?" memakai teks pilihan "{Nama}: …" dari tokoh di set tokoh kejadian; Pilih kalimat memakai situasi tepat 3 kalimat, dan hanya satu kalimat yang menjawab pertanyaan.
 - Langkah 2: sedikitnya satu pilihan bertingkat tepat. "Yang terjadi" ditulis untuk setiap pilihan.
 - Kejadian bertema agama, suku, atau disabilitas ditinjau khusus agar tidak memuat stereotip (keputusan terbuka KT-10).
 - Batas panjang setiap bagian ada di Architecture bagian 5.4 dan diperiksa otomatis, baik untuk bank awal maupun untuk isian konsol.
@@ -395,7 +398,7 @@ Contoh ini menunjukkan bentuk yang diharapkan. Naskah final seluruh kejadian dit
 
 | Ukuran | Cara menghitung |
 |---|---|
-| Ketepatan Langkah 1 | Jumlah Langkah 1 benar ÷ jumlah kejadian yang dijawab |
+| Ketepatan Langkah 1 | Jumlah Langkah 1 benar ÷ jumlah kejadian yang dijawab. Sejak JS-27, Langkah 1 benar berarti Langkah 1 mendapat 40 poin, untuk semua bentuk |
 | Sebaran tingkat Langkah 2 | Persentase jawaban tepat, kurang tepat, dan berisiko |
 | Indeks kesulitan kejadian | Proporsi pemain yang mendapat poin penuh (100) di kejadian itu; makin kecil makin sulit |
 | Pilihan keliru terbanyak | Pilihan Langkah 1 keliru yang paling sering dipilih |
@@ -485,12 +488,15 @@ Semua aset gambar digambar dengan kode oleh Claude, mengikuti Design System bagi
 | Admin menambah satu kejadian baru sampai terbit | ≤ 15 menit, tanpa bantuan pengembang |
 | Biaya server bulanan | < Rp 500.000 |
 
+Uji coba kelas memakai v1.2 (KT-20 a), sehingga ukuran ketepatan Langkah 1 dari sesi pertama ke sesi kedua tidak tercampur bentuk Langkah 1 baru JS-27.
+
 ## 17. Ruang lingkup rilis
 
 - **Versi 1.0:** semua kebutuhan P0, Paket inti 16, peta 8 zona, serta kode QR dan kode masuk ulang (JFR-03 dan JFR-07, ditarik dari 1.1 di Gerbang 1 JS-16, 24 Nov 2026).
 - **Versi 1.1:** musik latar layar kelas (JS-21), peta bermedan di peta mini, peta besar, dan peta kelas (JS-23), serta Teropong dan Angkot (JFR-25, JS-18), dirilis sebelum uji coba kelas (Gerbang 1 rencana v1.1, 25 Nov 2026; KT-15).
 - **Versi 1.2 (rencana v1.2, disetujui 28 Nov 2026):** kontrol sentuh dan tombol layar penuh (JS-24) serta waktu main 5 menit (JS-25), dirilis sebelum uji coba kelas (KT-19).
-- **Versi 1.3:** P1 lainnya: bantuan gerak dan daftar "Kejadian terdekat" (JFR-13, JS-26), log audit, pengaturan umum, ruang uji, dan impor-ekspor bank (JS-19), serta statistik kelas dan per siswa dan cetak ringkasan (JS-20).
+- **Versi 1.3 (Plan JS-27, disetujui 12 Des 2026, usulan 14a):** variasi cara menjawab Langkah 1 (JS-27, dibangun dalam empat bagian JS-27a sampai JS-27d dan dirilis bersama sesudah uji coba kelas, KT-20).
+- **Versi 1.4:** P1 lainnya: bantuan gerak dan daftar "Kejadian terdekat" (JFR-13, JS-26), log audit, pengaturan umum, ruang uji, dan impor-ekspor bank (JS-19), serta statistik kelas dan per siswa dan cetak ringkasan (JS-20).
 - **Nanti (P2):** rekap pribadi sebagai gambar, mode tim, mode latihan mandiri tanpa ruang, dan paket kejadian tambahan.
 
 ## 18. Risiko dan mitigasi
@@ -548,6 +554,7 @@ Pembuatan aset dan penulisan naskah kejadian berjalan paralel sejak M1.
 | KT-17 | Aturan Angkot | Dijawab pemilik proyek (25 Nov 2026): hanya dari halte (paling jauh 1,5 ubin dari titik halte); tujuan dipilih di peta besar, pemain langsung pindah ke titik halte tujuan, dan karcis terpakai; tidak bisa selama dialog |
 | KT-18 | Halte di sisi barat | Dijawab pemilik proyek (25 Nov 2026): tetap empat halte untuk v1.1; ditinjau lagi sesudah uji coba kelas |
 | KT-19 | Lingkup v1.2 dan nomor bantuan gerak | Dijawab pemilik proyek (28 Nov 2026, Gerbang 1 rencana v1.2): v1.2 berisi JS-24 (kontrol sentuh dan tombol layar penuh) dan JS-25 (waktu main 5 menit); bantuan gerak dan daftar "Kejadian terdekat" (JFR-13) menjadi JS-26 di v1.3 bersama JS-19 dan JS-20 |
+| KT-20 | Waktu rilis JS-27 (variasi cara menjawab) terhadap uji coba kelas | Dijawab pemilik proyek (12 Des 2026, Gerbang 1 JS-27): sesudah uji coba kelas. Uji coba memakai v1.2; Plan, Specify, Build, dan Test JS-27 berjalan di lingkungan uji selama itu, dan hanya rilis produksi v1.3 yang menunggu |
 
 ## 21. Catatan keputusan
 
@@ -598,3 +605,5 @@ Pembuatan aset dan penulisan naskah kejadian berjalan paralel sejak M1.
 | 27 Nov 2026 | JS-18 Selesai: "Jejak: uji" hijau dan percobaan pemilik proyek di lingkungan uji berhasil; kenaikan kode konsol awal 0,64 KB (Temuan 1) diterima. Rilis v1.1 (JS-21, JS-23, dan JS-18) terpasang di produksi dengan `PROTOKOL_VERSI` 6 |
 | 28 Nov 2026 | Gerbang 1 dan 2 rencana v1.2 dalam satu balasan (`Setuju: JS-24, JS-25`, semua usulan dan KT-19 = a; `Spesifikasi disetujui: JS-24, JS-25`, D-1 sampai D-3 = a untuk keduanya): ikon layar penuh di bawah tombol Menu selama ronde dan tombol "Layar penuh" di Menu; tombol HUD bereaksi pada jari yang mengetuknya, juga selama analog dipegang; joystick berakhir saat lapisan muncul; waktu main 5 menit dengan peringatan "Satu menit lagi" dan `PROTOKOL_VERSI` tetap 6; bantuan gerak menjadi JS-26 di v1.3 |
 | 28 Nov 2026 | Temuan 1 JS-24 diterima pemilik proyek (pilihan a): selama jeda, kelompok Menu (termasuk ikon layar penuh) tetap di bawah lapisan jeda untuk v1.2. JS-25 dibangun dan diuji: ronde 5 menit dengan `PROTOKOL_TAMBAHAN` 1, sedangkan `PROTOKOL_VERSI` tetap 6 |
+| 12 Des 2026 | Gerbang 1 dan 2 JS-27 (`Setuju: JS-27`, `Setuju: perubahan JS-27`, `Spesifikasi disetujui: JS-27`; semua usulan, KT-20, dan D-1 sampai D-4 = a): Langkah 1 mendapat tujuh bentuk baru, dibangun dalam empat bagian dan dirilis bersama sebagai v1.3 sesudah uji coba kelas; `PROTOKOL_VERSI` tetap 6 dan `PROTOKOL_TAMBAHAN` naik ke 2, tanpa migrasi D1 |
+| 12 Des 2026 | JS-27a dibangun dan diuji: Dua pilihan dan Pilih kalimat, isian `bentuk`, validasi, penyunting, tambahan protokol 2 beserta penjaganya, rekap, pembahasan, statistik, dan CSV jawaban dengan kolom bentuk dan poin Langkah 1 |

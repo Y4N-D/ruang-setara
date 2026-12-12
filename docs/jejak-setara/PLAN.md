@@ -26,7 +26,7 @@ Status fitur dari backlog di `docs/jejak-setara/AGENTS.md` bagian 5. Setiap fitu
 | JS-23 | Selesai (26 Nov 2026); pemeriksaan manual AC-17 oleh pemilik proyek di lingkungan uji. Masuk rilis v1.1, terpasang di produksi 27 Nov 2026 | [JS-23-peta-medan.md](specs/JS-23-peta-medan.md) | [JS-23-hasil.md](tests/JS-23-hasil.md) |
 | JS-24 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 berhasil di HP sungguhan pemilik proyek (merek, tipe, dan peramban belum dilaporkan). Temuan 1 (lapisan jeda) diterima pemilik proyek (28 Nov 2026, pilihan a). Masuk rilis v1.2, terpasang di produksi (tanggal pasti belum dilaporkan; `/api/sehat` produksi menjawab `"tambahan":1` pada 12 Des 2026) | [JS-24-kontrol-sentuh.md](specs/JS-24-kontrol-sentuh.md) | [JS-24-hasil.md](tests/JS-24-hasil.md), lulus; Temuan 1 (lapisan jeda) diterima pemilik proyek (pilihan a), Temuan 2 (uji waktu di mesin agen) dicatat |
 | JS-25 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 (ronde 5 menit dari konsol sampai rekap) berhasil. Temuan 1 (rekap sekitar 1 detik sesudah 00:00) dicatat sebagai pilihan a, karena JS-25 diterima tanpa permintaan perubahan. Masuk rilis v1.2, terpasang di produksi (tanggal pasti belum dilaporkan) | [JS-25-ronde-5-menit.md](specs/JS-25-ronde-5-menit.md) | [JS-25-hasil.md](tests/JS-25-hasil.md), lulus |
-| JS-27 | Disetujui (12 Des 2026, `Setuju: JS-27` dengan semua usulan a dan KT-20 a); dua perubahan Plan disetujui 12 Des 2026 (`Setuju: perubahan JS-27`, usulan 16–19 dan 22–28 = a: tujuh bentuk, dibangun sebagai JS-27a sampai JS-27d). Spesifikasi [`specs/JS-27-variasi-jawaban.md`](specs/JS-27-variasi-jawaban.md) disetujui 12 Des 2026 (`Spesifikasi disetujui: JS-27`, D-1 sampai D-4 = a). Berikutnya Build dan Test JS-27a (Dua pilihan dan Pilih kalimat). Rencana di bagian "Plan JS-27" di akhir dokumen ini | — | — |
+| JS-27 | Disetujui (12 Des 2026, `Setuju: JS-27` dengan semua usulan a dan KT-20 a); dua perubahan Plan disetujui 12 Des 2026 (`Setuju: perubahan JS-27`, usulan 16–19 dan 22–28 = a: tujuh bentuk, dibangun sebagai JS-27a sampai JS-27d). Spesifikasi [`specs/JS-27-variasi-jawaban.md`](specs/JS-27-variasi-jawaban.md) disetujui 12 Des 2026 (`Spesifikasi disetujui: JS-27`, D-1 sampai D-4 = a). JS-27a (Dua pilihan dan Pilih kalimat) dibangun dan diuji 12 Des 2026, menunggu "Jejak: uji", AC-19, dan keputusan Temuan 1 dan 2. Berikutnya Build JS-27b sesudah commit JS-27a. Rencana di bagian "Plan JS-27" dan "Build dan Test JS-27a" di akhir dokumen ini | [JS-27-variasi-jawaban.md](specs/JS-27-variasi-jawaban.md) | [JS-27a-hasil.md](tests/JS-27a-hasil.md), lulus dengan catatan (Temuan 1 dan 2) |
 
 ## Backlog
 
@@ -3364,3 +3364,15 @@ Dikerjakan 12 Desember 2026 di luar repositori, pada salinan ZIP yang sama denga
 - **Spesifikasi:** satu berkas `specs/JS-27-variasi-jawaban.md` untuk keempat bagian, dengan perilaku dan kriteria penerimaan yang ditandai per bagian.
 - **Jadwal:** rilis v1.3 menunggu keempat bagian dan naskah Sesi B, dan tetap sesudah uji coba kelas (KT-20 a). Build JS-28 (mode solo) dimulai sesudah v1.3 dirilis, jadi ikut mundur. Pemilik proyek perlu mengabarkan hal ini ke chat JS-28.
 - **Risiko baru:** tujuh bentuk bisa membingungkan siswa. Selain chip bentuk, saat pertama kali bertemu sebuah bentuk dalam satu ronde, siswa melihat arahan singkat cara menjawab di bawah pertanyaan. Rinciannya ditulis di Specify, lalu diamati sesudah rilis.
+
+### Build dan Test JS-27a (12 Des 2026)
+
+- Dibangun dan diuji Sesi A dalam mode ZIP (`Spesifikasi disetujui: JS-27`, D-1 sampai D-4 = a). Laporan: [`tests/JS-27a-hasil.md`](tests/JS-27a-hasil.md). Penafsiran saat Build dicatat di bagian "Catatan Build JS-27a" spesifikasi.
+- Yang masuk: bentuk Dua pilihan dan Pilih kalimat di skema, validasi, skor, protokol (`PROTOKOL_TAMBAHAN` 2 dengan penjaga P-44), dialog pemain (chip, arahan, Petunjuk), server ruang, rekap, pembahasan layar kelas, statistik, rincian, CSV (dua kolom baru di akhir), pratinjau, penyunting konsol, kejadian uji K-901 dan K-902, dan `sim:beban --variasi`. Tanpa migrasi D1.
+- Perlu keputusan pemilik proyek: Temuan 1 (Pilih kalimat dengan isi terpanjang digulir 26 px di HP 640 × 360 dan 610 × 343; saran a, terima) dan Temuan 2 (konsol awal +2,13 KB dari batas 2,0 KB; saran a, terima). Temuan 3 (teks pengacakan di pratinjau dan statistik) diusulkan masuk Specify JS-27b.
+- Langkah berikutnya:
+  1. Pemilik proyek meng-commit ZIP JS-27a, menunggu "Jejak: uji" hijau, lalu memeriksa AC-19 di HP sungguhan di lingkungan uji.
+  2. Pemilik proyek membalas keputusan Temuan 1 dan 2 (misalnya `Diterima: JS-27a`, atau pilihan lain).
+  3. Sesudah commit JS-27a, PB-2b (Pilih beberapa dan Kelompokkan) untuk Sesi B boleh dimulai, dan Sesi A melanjutkan Build JS-27b.
+  4. JS-27a tidak dirilis sendiri: rilis v1.3 menunggu JS-27d (`rilis/v1.3.md` di ZIP JS-27d). Uji kejadian bentuk baru hanya di lingkungan uji.
+

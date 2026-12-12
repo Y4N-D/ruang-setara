@@ -1,0 +1,138 @@
+{
+  "catatan": "Kejadian uji JS-27 (P-70): satu per bentuk Langkah 1 baru yang sudah dibangun. Hanya untuk uji lokal; tidak pernah disemai ke lingkungan uji atau produksi.",
+  "kejadian": [
+    {
+      "kode": "K-901",
+      "judul": "Musik saat ibadah",
+      "zona": "z1",
+      "setTokoh": [
+        "npc_made_bawah_diam",
+        "npc_dimas_bawah_diam",
+        "obj_pengeras_suara"
+      ],
+      "situasi": "Keluarga Pak Made sedang menjalankan hari suci agamanya dan beribadah di rumah dengan khusyuk. Dimas datang membawa pengeras suara dan mengajakmu bermain musik keras di teras dekat rumah mereka. “Sebentar saja, mereka pasti tidak keberatan,” katanya.",
+      "langkah1": {
+        "bentuk": "dua",
+        "pertanyaan": "Bermain musik keras di dekat rumah yang sedang beribadah tetap boleh asal sebentar.",
+        "opsi": [
+          {
+            "id": "1a",
+            "teks": "Benar",
+            "benar": false,
+            "umpanBalik": "Walau sebentar, musik keras tetap mengganggu keluarga Pak Made yang sedang beribadah dengan khusyuk."
+          },
+          {
+            "id": "1b",
+            "teks": "Salah",
+            "benar": true,
+            "umpanBalik": "Hak beribadah dengan tenang perlu dihormati, jadi musik keras sebaiknya ditunda atau dimainkan di tempat lain."
+          }
+        ],
+        "petunjuk": "Pikirkan apa yang dibutuhkan keluarga yang sedang beribadah."
+      },
+      "langkah2": {
+        "pertanyaan": "Apa yang kamu lakukan?",
+        "opsi": [
+          {
+            "id": "2a",
+            "teks": "Ikut bermain musik di teras itu, tetapi meminta Dimas sedikit mengecilkan suaranya",
+            "tingkat": "kurang",
+            "terjadi": "Suara musik memang lebih kecil, tetapi masih terdengar sampai ke rumah mereka. Keluarga Pak Made sulit beribadah dengan khusyuk."
+          },
+          {
+            "id": "2b",
+            "teks": "Ikut bermain musik sekeras-kerasnya karena kalian juga punya hak untuk bersenang-senang",
+            "tingkat": "berisiko",
+            "terjadi": "Ibadah keluarga Pak Made terganggu oleh musik keras dari teras itu. Hubungan dengan tetangga pun menjadi renggang."
+          },
+          {
+            "id": "2c",
+            "teks": "Menolak dengan sopan dan mengajak Dimas bermain tanpa pengeras suara atau di tempat lain",
+            "tingkat": "tepat",
+            "terjadi": "Dimas berpikir ulang, lalu kalian bermain di tempat lain. Keluarga Pak Made dapat beribadah dengan tenang."
+          }
+        ]
+      },
+      "kartu": {
+        "hak": "Hak beribadah dengan tenang menurut agama masing-masing.",
+        "kewajiban": "Kewajiban menghormati hak orang lain untuk beribadah.",
+        "rujukan": [
+          "JR-02",
+          "JR-03",
+          "JR-04"
+        ]
+      },
+      "topik": "Kebebasan beragama",
+      "jenis": "pelanggaran_hak"
+    },
+    {
+      "kode": "K-902",
+      "judul": "Titipan Ibu",
+      "zona": "z1",
+      "setTokoh": [
+        "npc_nara_bawah_diam",
+        "npc_gita_bawah_diam",
+        "npc_siswa1_bawah_diam"
+      ],
+      "situasi": "Ibu pergi mengantar Nenek ke puskesmas dan meminta Nara menjaga Gita sampai sore. Tidak lama kemudian, seorang teman datang ke pagar dan mengajak Nara bermain ke pantai. “Ayo ikut, Gita bisa ditinggal sebentar,” katanya.",
+      "langkah1": {
+        "bentuk": "kalimat",
+        "pertanyaan": "Kalimat mana yang menunjukkan kewajiban Nara saat ini?",
+        "opsi": [
+          {
+            "id": "1a",
+            "teks": "Ibu pergi mengantar Nenek ke puskesmas dan meminta Nara menjaga Gita sampai sore.",
+            "benar": true,
+            "umpanBalik": "Kalimat ini menyebut tugas yang Ibu titipkan, yaitu menjaga Gita sampai sore. Itulah kewajiban Nara saat ini."
+          },
+          {
+            "id": "1b",
+            "teks": "Tidak lama kemudian, seorang teman datang ke pagar dan mengajak Nara bermain ke pantai.",
+            "benar": false,
+            "umpanBalik": "Kalimat ini menceritakan ajakan seorang teman, bukan tugas yang perlu Nara jalankan."
+          },
+          {
+            "id": "1c",
+            "teks": "“Ayo ikut, Gita bisa ditinggal sebentar,” katanya.",
+            "benar": false,
+            "umpanBalik": "Kalimat ini ucapan teman yang membujuk Nara, bukan kewajibannya."
+          }
+        ],
+        "petunjuk": "Cari kalimat yang menyebut permintaan Ibu sebelum pergi."
+      },
+      "langkah2": {
+        "pertanyaan": "Apa yang sebaiknya Nara lakukan terhadap ajakan itu?",
+        "opsi": [
+          {
+            "id": "2a",
+            "teks": "Tetap di rumah, tetapi asyik bermain HP dan membiarkan Gita bermain sendiri di gang",
+            "tingkat": "kurang",
+            "terjadi": "Nara memang di rumah, tetapi Gita bermain sendirian di gang tanpa diawasi. Ibu kecewa saat tahu Gita dibiarkan sendiri."
+          },
+          {
+            "id": "2b",
+            "teks": "Tetap menjaga Gita dan mengajak temannya bermain di rumah atau pergi lain hari",
+            "tingkat": "tepat",
+            "terjadi": "Temannya mau bermain di halaman bersama Nara, dan Gita senang bisa ikut. Saat Ibu pulang, Gita aman dan Ibu merasa tenang."
+          },
+          {
+            "id": "2c",
+            "teks": "Pergi ke pantai sebentar bersama temannya dan meninggalkan Gita sendirian di rumah",
+            "tingkat": "berisiko",
+            "terjadi": "Gita ketakutan sendirian di rumah dan menangis mencari kakaknya. Tetangga harus menenangkannya sampai Ibu pulang."
+          }
+        ]
+      },
+      "kartu": {
+        "hak": "Hak anak atas perlindungan serta kesempatan tumbuh dan berkembang.",
+        "kewajiban": "Kewajiban anak menghormati orang tua dan menyayangi keluarga.",
+        "rujukan": [
+          "JR-16",
+          "JR-01"
+        ]
+      },
+      "topik": "Kewajiban anak dalam keluarga",
+      "jenis": "pengabaian_kewajiban"
+    }
+  ]
+}

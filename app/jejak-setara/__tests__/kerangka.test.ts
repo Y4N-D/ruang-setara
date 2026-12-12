@@ -44,7 +44,7 @@ describe("Worker kerangka", () => {
     const jawaban = await minta("/api/sehat");
     expect(jawaban.status).toBe(200);
     periksaTajukJson(jawaban);
-    expect(await jawaban.text()).toBe(`{"ok":true,"protokol":${PROTOKOL_VERSI},"tambahan":1,"lingkungan":"lokal"}`); // JS-25 (P-8)
+    expect(await jawaban.text()).toBe(`{"ok":true,"protokol":${PROTOKOL_VERSI},"tambahan":2,"lingkungan":"lokal"}`); // JS-25 (P-8); tambahan 2 sejak JS-27 (P-44)
   });
 
   it.each(["POST", "PUT", "DELETE"])("%s /api/sehat menjawab 405 dengan Allow: GET (AC-4)", async (metode) => {
@@ -159,6 +159,7 @@ describe("Teks dan halaman", () => {
         ...Object.keys(kunciJs16b().pemain),
         ...Object.keys(kunciJs18().pemain),
         ...Object.keys(kunciJs25().pemain),
+        ...Object.keys(kunciJs27a().pemain),
       ]),
     ).toEqual({
       judulTabPemain: "Jejak Setara",
@@ -312,7 +313,7 @@ describe("Teks dan halaman", () => {
     for (const k of konsol) expect(datarKonsol[k], k).toBe(teks[k]);
     for (const k of pemain) expect(datarPemain[k], k).toBe(teks[k]);
     for (const grup of ["bank", "daftar", "sunting", "aksi", "riwayat", "pratinjau", "pustaka", "paket", "temuan"]) {
-      const ada = Object.keys(datarKonsol).filter((k) => k.startsWith(`${grup}.`) && !(k in TEKS_A14_KONSOL));
+      const ada = Object.keys(datarKonsol).filter((k) => k.startsWith(`${grup}.`) && !(k in TEKS_A14_KONSOL) && !(k in kunciJs27a().konsol));
       expect(ada.sort(), grup).toEqual(konsol.filter((k) => k.startsWith(`${grup}.`)).sort());
     }
   });
@@ -378,7 +379,8 @@ describe("Teks dan halaman", () => {
         !(k in kunciJs15().konsol) &&
         !(k in js16b.konsol) &&
         !(k in kunciJs21()) &&
-        !(k in kunciJs25().konsol),
+        !(k in kunciJs25().konsol) &&
+        !(k in kunciJs27a().konsol),
     );
     expect(kunciJs10.sort()).toEqual(Object.keys(harapan).sort());
   });
@@ -402,7 +404,7 @@ describe("Teks dan halaman", () => {
     for (const [k, t] of Object.entries({ ...konsol, ...csv })) expect(datarKonsol[k], k).toBe(t);
     // Kelompok skill tidak memuat kunci di luar spesifikasi, di luar kunci JS-18 (Teropong dan Angkot).
     const js18 = kunciJs18();
-    expect(Object.keys(datarPemain).filter((k) => k.startsWith("skill.") && !(k in js18.pemain)).sort()).toEqual(Object.keys(pemain).sort());
+    expect(Object.keys(datarPemain).filter((k) => k.startsWith("skill.") && !(k in js18.pemain) && !(k in kunciJs27a().pemain)).sort()).toEqual(Object.keys(pemain).sort());
     expect(Object.keys(datarKonsol).filter((k) => k.startsWith("skill.") && !(k in js18.konsol)).sort()).toEqual(Object.keys(konsol).sort());
   });
 
@@ -421,7 +423,7 @@ describe("Teks dan halaman", () => {
     expect(Object.keys(datarPemain).filter((k) => k.startsWith("rekap.")).sort()).toEqual(Object.keys(pemain).sort());
     const js09 = kunciJs09();
     for (const grup of ["riwayatRuang", "hasil", "csv"]) {
-      const ada = Object.keys(datarKonsol).filter((k) => k.startsWith(`${grup}.`) && !(k in js09.csv) && !(k in kunciJs25().konsol));
+      const ada = Object.keys(datarKonsol).filter((k) => k.startsWith(`${grup}.`) && !(k in js09.csv) && !(k in kunciJs25().konsol) && !(k in kunciJs27a().konsol));
       expect(ada.sort(), grup).toEqual(Object.keys({ ...konsol, ...csv }).filter((k) => k.startsWith(`${grup}.`)).sort());
     }
   });
@@ -432,7 +434,7 @@ describe("Teks dan halaman", () => {
     const datar = ratakanTeks(TEKS_KONSOL);
     for (const [kunci, teks] of Object.entries(js13)) expect(datar[kunci], kunci).toBe(kunciJs25().ubah[kunci] ?? teks); // JS-25 mengubah sesiItem
     // Kelompok baru statistik tidak memuat kunci di luar spesifikasi.
-    expect(Object.keys(datar).filter((x) => x.startsWith("statistik.")).sort()).toEqual(Object.keys(js13).filter((x) => x.startsWith("statistik.")).sort());
+    expect(Object.keys(datar).filter((x) => x.startsWith("statistik.") && !(x in kunciJs27a().konsol)).sort()).toEqual(Object.keys(js13).filter((x) => x.startsWith("statistik.")).sort());
   });
 
   it("JS-14: TEKS dan TEKS_KONSOL memuat tepat teks bagian Teks yang tampil (final) spesifikasi JS-14 (D-9)", () => {
@@ -475,6 +477,7 @@ describe("Teks dan halaman", () => {
         ...Object.keys(kunciJs15().konsol),
         ...Object.keys(kunciJs18().konsol),
         ...Object.keys(kunciJs25().konsol),
+        ...Object.keys(kunciJs27a().konsol),
       ]),
     ).toEqual({
       merek: "Jejak Setara",
@@ -1512,7 +1515,7 @@ describe("JS-18: teks Teropong dan Angkot (bagian Teks yang tampil (final); AC-1
     // Kelompok skill dan peta hanya memuat kunci JS-09, JS-23, dan JS-18.
     const js09 = kunciJs09();
     const js23 = uraiTabelTeks(baca("docs/jejak-setara/specs/JS-23-peta-medan.md"));
-    expect(Object.keys(datarPemain).filter((k) => k.startsWith("skill.")).sort()).toEqual(Object.keys({ ...js09.pemain, ...pemain }).filter((k) => k.startsWith("skill.")).sort());
+    expect(Object.keys(datarPemain).filter((k) => k.startsWith("skill.") && !(k in kunciJs27a().pemain)).sort()).toEqual(Object.keys({ ...js09.pemain, ...pemain }).filter((k) => k.startsWith("skill.")).sort());
     expect(Object.keys(datarPemain).filter((k) => k.startsWith("peta.")).sort()).toEqual(Object.keys({ ...js23, ...pemain }).filter((k) => k.startsWith("peta.")).sort());
     expect(Object.keys(datarKonsol).filter((k) => k.startsWith("skill.")).sort()).toEqual(Object.keys({ ...js09.konsol, ...konsol }).sort());
   });
@@ -1568,3 +1571,59 @@ describe("JS-25: teks final", () => {
   });
 });
 
+
+/**
+ * JS-27a: kunci teks yang dibangun JS-27a (Dua pilihan, Pilih kalimat, dan jalur bersama bagian a), dengan teksnya dari
+ * tabel "Teks yang tampil (final)" spesifikasi JS-27. Kunci bentuk JS-27b sampai JS-27d belum ada di kode.
+ */
+const KUNCI_JS27A_PEMAIN = ["dialog.langkahBentuk", "dialog.bentuk.dua", "dialog.bentuk.kalimat", "dialog.arahan.dua", "dialog.arahan.kalimat", "skill.umumPetunjukSaja"];
+const KUNCI_JS27A_KONSOL = [
+  "sunting.bentuk",
+  "sunting.bentukNama.satu",
+  "sunting.bentukNama.dua",
+  "sunting.bentukNama.kalimat",
+  "sunting.bentukKet.satu",
+  "sunting.bentukKet.dua",
+  "sunting.bentukKet.kalimat",
+  "sunting.ubahBentukJudul",
+  "sunting.ubahBentukIsi",
+  "sunting.ubahBentukYa",
+  "sunting.isiBenarSalah",
+  "sunting.teksBenar",
+  "sunting.teksSalah",
+  "sunting.kalimatKe",
+  "temuan.BENTUK_JUMLAH",
+  "temuan.KALIMAT_TIDAK_COCOK",
+  "statistik.bentuk",
+  "statistik.faktaPoin1",
+  "kelas.tepatSemua",
+  "csv.bentukL1",
+  "csv.poinL1",
+];
+function kunciJs27a(): { pemain: Record<string, string>; konsol: Record<string, string> } {
+  const isi = baca("docs/jejak-setara/specs/JS-27-variasi-jawaban.md");
+  const bagian = isi.slice(isi.indexOf("## Teks yang tampil (final)"), isi.indexOf("\n## Data, protokol"));
+  const semua: Record<string, string> = {};
+  for (const baris of bagian.split("\n")) {
+    const m = /^\| `([^`]+)`(?: \(tetap\))? \| (.+) \|$/.exec(baris);
+    if (m) semua[m[1]] = m[2];
+  }
+  const pilih = (daftar: readonly string[]) => Object.fromEntries(daftar.map((k) => [k, semua[k]]));
+  return { pemain: pilih(KUNCI_JS27A_PEMAIN), konsol: pilih(KUNCI_JS27A_KONSOL) };
+}
+
+describe("JS-27a: teks final (bagian Teks yang tampil (final); AC-7, AC-14)", () => {
+  it("TEKS dan TEKS_KONSOL memuat tepat teks spesifikasi JS-27 untuk Dua pilihan, Pilih kalimat, dan jalur bersama", () => {
+    const { pemain, konsol } = kunciJs27a();
+    for (const [k, t] of Object.entries({ ...pemain, ...konsol })) expect(t, `${k} ada di tabel spesifikasi`).toBeTypeOf("string");
+    const datarPemain = ratakanTeks(TEKS);
+    const datarKonsol = ratakanTeks(TEKS_KONSOL);
+    for (const [k, t] of Object.entries(pemain)) expect(datarPemain[k], k).toBe(t);
+    for (const [k, t] of Object.entries(konsol)) expect(datarKonsol[k], k).toBe(t);
+    // Kelompok bentuk hanya memuat bentuk yang sudah dibangun (JS-27a).
+    expect(Object.keys(datarPemain).filter((k) => k.startsWith("dialog.bentuk.") || k.startsWith("dialog.arahan.")).sort()).toEqual(
+      KUNCI_JS27A_PEMAIN.filter((k) => k.startsWith("dialog.bentuk.") || k.startsWith("dialog.arahan.")).sort(),
+    );
+    expect(Object.keys(datarKonsol).filter((k) => k.startsWith("sunting.bentuk")).sort()).toEqual(KUNCI_JS27A_KONSOL.filter((k) => k.startsWith("sunting.bentuk")).sort());
+  });
+});

@@ -151,14 +151,14 @@ describe("CSV peserta dan jawaban (P-28, P-29)", () => {
     expect(baris[3]).toBe("");
   });
 
-  it("CSV jawaban: 19 kolom (JS-09 P-47, JS-25 P-17), urut menurut peserta lalu nomor kode, Kerja untuk versi kerja, Ya dan Tidak, tingkat sebagai teks", () => {
+  it("CSV jawaban: 21 kolom (JS-09 P-47, JS-25 P-17, JS-27 P-52), urut menurut peserta lalu nomor kode, Kerja untuk versi kerja, Ya dan Tidak, tingkat sebagai teks", () => {
     const rinci = rincianJawaban([jawaban("p2", "v-10", "1a", "2c"), jawaban("p1", "v-10", "1a", "2b", 1), jawaban("p1", "v-2", "1b", null)], VERSI);
     const baris = csvJawaban(ruang, peserta, rinci).slice(1).split("\r\n");
-    expect(baris[0].split(";")).toHaveLength(19);
-    expect(baris[0].split(";").slice(15)).toEqual([T.waktuMenjawab, T.keterangan, T.petunjuk, T.durasi]);
-    expect(baris[1].split(";")).toEqual(["IX B", "2026-11-20", "Pemain p1", "7", "K-2", "Zebra cross", T.versiKerja, "C", "Hak penjual", T.tidak, "", "", "", "0", "2026-11-20 10:00:00", "", "", T.tidak, "5"]);
-    expect(baris[2].split(";")).toEqual(["IX B", "2026-11-20", "Pemain p1", "7", "K-10", "Antrean", "2", "D", "Hak ibu", T.ya, "B", "Diam saja", T.tingkatKurang, "65", "2026-11-20 10:00:00", "41,6", "", T.ya, "5"]);
-    expect(baris[3].split(";")).toEqual(["IX B", "2026-11-20", "Pemain p2", "", "K-10", "Antrean", "2", "D", "Hak ibu", T.ya, "A", "Ikut menyerobot", T.tingkatBerisiko, "40", "2026-11-20 10:00:00", "41,6", T.dikeluarkan, T.tidak, "5"]);
+    expect(baris[0].split(";")).toHaveLength(21);
+    expect(baris[0].split(";").slice(15)).toEqual([T.waktuMenjawab, T.keterangan, T.petunjuk, T.durasi, T.bentukL1, T.poinL1]);
+    expect(baris[1].split(";")).toEqual(["IX B", "2026-11-20", "Pemain p1", "7", "K-2", "Zebra cross", T.versiKerja, "C", "Hak penjual", T.tidak, "", "", "", "0", "2026-11-20 10:00:00", "", "", T.tidak, "5", "Pilih satu", "0"]);
+    expect(baris[2].split(";")).toEqual(["IX B", "2026-11-20", "Pemain p1", "7", "K-10", "Antrean", "2", "D", "Hak ibu", T.ya, "B", "Diam saja", T.tingkatKurang, "65", "2026-11-20 10:00:00", "41,6", "", T.ya, "5", "Pilih satu", "40"]);
+    expect(baris[3].split(";")).toEqual(["IX B", "2026-11-20", "Pemain p2", "", "K-10", "Antrean", "2", "D", "Hak ibu", T.ya, "A", "Ikut menyerobot", T.tingkatBerisiko, "40", "2026-11-20 10:00:00", "41,6", T.dikeluarkan, T.tidak, "5", "Pilih satu", "40"]);
     expect(T.petunjuk).toBe("Petunjuk dipakai");
     expect(T.durasi).toBe("Durasi (menit)");
   });

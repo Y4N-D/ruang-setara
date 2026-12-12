@@ -52,6 +52,7 @@ export const PANJANG_TEKS = {
   situasi: 280,
   pertanyaan: 100,
   opsi1: 90,
+  opsiKalimat: 160, // JS-27 (P-4): pilihan Pilih kalimat adalah satu kalimat situasi
   opsi2: 140,
   umpanBalik: 160,
   terjadi: 160,
@@ -61,6 +62,18 @@ export const PANJANG_TEKS = {
   rujukan: 160,
   nama: 24,
   pesanGalat: 160,
+} as const;
+
+/**
+ * JS-27 (P-1): bentuk Langkah 1 baru yang sudah dibangun (JS-27a). Pilih satu tidak punya nilai `bentuk`, sehingga
+ * pesan kejadian Pilih satu sama persis dengan v1.2. Bentuk lain menyusul di JS-27b sampai JS-27d.
+ */
+export const BENTUK_BARU = ["dua", "kalimat"] as const;
+/** JS-27 (P-2 sampai P-4): jumlah pilihan Langkah 1 dan batas teksnya menurut bentuk ("satu" = tanpa isian `bentuk`). */
+export const PILIHAN_BENTUK = {
+  satu: { jumlah: 4, panjangTeks: PANJANG_TEKS.opsi1 },
+  dua: { jumlah: 2, panjangTeks: PANJANG_TEKS.opsi1 },
+  kalimat: { jumlah: 3, panjangTeks: PANJANG_TEKS.opsiKalimat },
 } as const;
 
 const POLA_ID = /^[A-Za-z0-9_-]{1,32}$/;
@@ -87,6 +100,25 @@ export const modeNama = () => z.enum(["daftar", "bebas"]);
 export const skor = () => angkaBulat(0, 1_000_000);
 export const peringkat = () => angkaBulat(1, BATAS_PESAN.pemainMaks);
 const poin = () => angkaBulat(0, 100);
+/** JS-27: isian `bentuk` pilihan, hanya untuk kejadian berbentuk baru. */
+export const bentukBaru = () => z.enum(BENTUK_BARU);
+/** JS-27: teks pilihan Langkah 1 paling panjang semua bentuk; batas per bentuk diperiksa `periksaPilihanBentuk`. */
+export const teksOpsi1 = () => teks(PANJANG_TEKS.opsiKalimat);
+
+/**
+ * JS-27 (bagian "Data, protokol, API, dan migrasi"; P-10, P-11): jumlah pilihan Langkah 1 dan panjang teksnya harus
+ * sesuai bentuk. Tanpa `bentuk` berarti Pilih satu: tepat 4 pilihan dan teks paling banyak 90 karakter, seperti v1.2.
+ * Dipakai protokol dan skema isi kejadian; `params.kode` menjadi kode temuan `BENTUK_JUMLAH` atau `TEKS_PANJANG`.
+ */
+export function periksaPilihanBentuk(bentuk: (typeof BENTUK_BARU)[number] | undefined, opsi: readonly { teks: string }[], ctx: z.RefinementCtx, jalur: (string | number)[]): void {
+  const { jumlah, panjangTeks } = PILIHAN_BENTUK[bentuk ?? "satu"];
+  const isu = (path: (string | number)[], message: string, kode: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message, params: { kode } });
+  if (opsi.length !== jumlah) isu(jalur, `${opsi.length} pilihan; bentuk ini memakai tepat ${jumlah}.`, "BENTUK_JUMLAH");
+  opsi.forEach((o, i) => {
+    if (o.teks.length > panjangTeks) isu([...jalur, i, "teks"], `Teks ${o.teks.length} karakter, batasnya ${panjangTeks}.`, "TEKS_PANJANG");
+  });
+}
+
 export const kartu = () =>
   z
     .object({
@@ -229,17 +261,21 @@ const sKejadianTerbuka = /* @__PURE__ */ pesan("kejadian_terbuka", () => ({
   situasi: teks(PANJANG_TEKS.situasi),
   setTokoh: z.array(id()).max(4),
   pertanyaan1: teks(PANJANG_TEKS.pertanyaan),
+  // JS-27: `bentuk` hanya untuk kejadian berbentuk baru; jumlah dan panjang `opsi1` menurut bentuk (periksaPilihanBentuk).
+  bentuk: bentukBaru().optional(),
   opsi1: z
-    .array(z.object({ id: id(), teks: teks(PANJANG_TEKS.opsi1) }).strict())
-    .length(4),
+    .array(z.object({ id: id(), teks: teksOpsi1() }).strict())
+    .min(2)
+    .max(4),
   langkah: z.union([z.literal(1), z.literal(2)]),
 }));
 const sPetunjuk = /* @__PURE__ */ pesan("petunjuk", () => ({
   kejadianId: id(),
   kalimat: teks(PANJANG_TEKS.petunjuk),
-  opsiDicoret: id(),
+  opsiDicoret: id().optional(), // JS-27 (P-29): tidak ada untuk Petunjuk tanpa coretan (Dua pilihan)
 }));
 const sHasil1 = /* @__PURE__ */ pesan("hasil_1", () => ({
+  bentuk: bentukBaru().optional(), // JS-27 (P-42): hanya untuk kejadian berbentuk baru
   benar: z.boolean(),
   opsiBenar: id(),
   umpanBalik: teks(PANJANG_TEKS.umpanBalik), // untuk pilihan pemain
@@ -273,9 +309,11 @@ const sSelesai = /* @__PURE__ */ pesan("selesai", () => ({
         .object({
           kejadianId: id(),
           judul: teks(PANJANG_TEKS.judul),
-          pilihan1: teks(PANJANG_TEKS.opsi1),
+          pilihan1: teksOpsi1(), // JS-27: sampai 160 karakter untuk Pilih kalimat
           benar1: z.boolean(),
-          opsiBenar1: teks(PANJANG_TEKS.opsi1),
+          opsiBenar1: teksOpsi1(),
+          bentuk1: bentukBaru().optional(), // JS-27 (P-36): hanya untuk kejadian berbentuk baru
+          poin1: angkaBulat(0, 40).optional(),
           pilihan2: teks(PANJANG_TEKS.opsi2).nullable(), // null bila Langkah 2 belum dijawab
           tingkat2: tingkat().nullable(),
           opsiTepat2: z.array(teks(PANJANG_TEKS.opsi2)).min(1).max(3),
@@ -292,7 +330,9 @@ const sSaranNama = /* @__PURE__ */ pesan("saran_nama", () => ({ saranNama: z.arr
 const sNamaBaru = /* @__PURE__ */ pesan("nama_baru", () => ({ id: id(), nama: nama() })); // JS-14 (P-46)
 const sModeNama = /* @__PURE__ */ pesan("mode_nama", () => ({ modeNama: modeNama() })); // JS-14 (P-44, P-48)
 
-export const skemaServerPemain = /* @__PURE__ */ z.discriminatedUnion("t", [
+function buatSkemaServerPemain() {
+  return z
+    .discriminatedUnion("t", [
   sSelamatDatang,
   sStatusRuang,
   sDunia,
@@ -313,7 +353,13 @@ export const skemaServerPemain = /* @__PURE__ */ z.discriminatedUnion("t", [
   sSaranNama,
   sNamaBaru,
   sModeNama,
-]);
+    ])
+    .superRefine((p, ctx) => {
+      // JS-27: jumlah dan panjang pilihan Langkah 1 menurut bentuk.
+      if (p.t === "kejadian_terbuka") periksaPilihanBentuk(p.bentuk, p.opsi1, ctx, ["opsi1"]);
+    });
+}
+export const skemaServerPemain = /* @__PURE__ */ buatSkemaServerPemain();
 
 export type PesanPemain = z.infer<typeof skemaPemain>;
 export type PesanServerPemain = z.infer<typeof skemaServerPemain>;

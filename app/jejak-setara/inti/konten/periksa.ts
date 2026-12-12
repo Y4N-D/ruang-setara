@@ -4,7 +4,7 @@
 // kalimat yang tampil di konsol ditetapkan di JS-12.
 import type { ZodIssue } from "zod";
 import type { ZonaId } from "../tipe";
-import { BATAS_KONTEN, skemaBankAwal, skemaIsiKejadian } from "./skema";
+import { BATAS_KONTEN, bentukLangkah1, skemaBankAwal, skemaIsiKejadian } from "./skema";
 
 export const KODE_TEMUAN = [
   // dari skema
@@ -28,6 +28,9 @@ export const KODE_TEMUAN = [
   "SET_TOKOH_KEMBAR",
   "SET_TOKOH_TIDAK_ADA",
   "KAPITAL_TENGAH",
+  // JS-27a (P-11): bentuk Langkah 1
+  "BENTUK_JUMLAH",
+  "KALIMAT_TIDAK_COCOK",
   // aturan bank dan paket
   "KODE_KEMBAR",
   "RUJUKAN_ID_KEMBAR",
@@ -87,6 +90,25 @@ const POLA_AKHIR_KALIMAT = /[.!?]+[”"’)]*(?=\s|$)/g;
 /** Jumlah kalimat: tanda . ! atau ? (boleh berulang dan diikuti tanda petik atau kurung tutup) sebelum spasi atau akhir teks. */
 export function hitungKalimat(teks: string): number {
   return (teks.match(POLA_AKHIR_KALIMAT) ?? []).length;
+}
+
+/**
+ * JS-27 (P-12): memotong teks sesudah setiap akhir kalimat yang dikenali `hitungKalimat` (pola yang sama), lalu
+ * memangkas spasi. Sisa teks tanpa tanda akhir kalimat menjadi potongan terakhir. Dipakai validasi Pilih kalimat dan
+ * penyunting konsol.
+ */
+export function pecahKalimat(teks: string): string[] {
+  const hasil: string[] = [];
+  let awal = 0;
+  for (const m of teks.matchAll(POLA_AKHIR_KALIMAT)) {
+    const akhir = (m.index ?? 0) + m[0].length;
+    const potong = teks.slice(awal, akhir).trim();
+    if (potong !== "") hasil.push(potong);
+    awal = akhir;
+  }
+  const sisa = teks.slice(awal).trim();
+  if (sisa !== "") hasil.push(sisa);
+  return hasil;
 }
 
 /** Potongan sama terpanjang dari dua teks, tanpa membedakan huruf besar dan kecil; diambil dari teks pertama. */
@@ -249,6 +271,22 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
   }
   const id = [...opsi1, ...opsi2].map((o) => o.id).filter((x): x is string => typeof x === "string");
   for (const x of kembar(id)) hasil.push(temuan("OPSI_ID", sambung(awalan, []), `Id pilihan "${x}" dipakai lebih dari sekali.`));
+  // JS-27 (P-11): id pilihan Langkah 1 juga menurut urutan (1a, 1b, …), karena urutan isi dipakai bentuk berurutan tetap.
+  const id1 = opsi1.map((o) => o.id);
+  if (id1.every((x): x is string => typeof x === "string" && /^1[a-d]$/.test(x)) && kembar(id1).length === 0 && id1.some((x, i) => x !== `1${"abcd"[i]}`)) {
+    hasil.push(temuan("OPSI_ID", sambung(awalan, ["langkah1", "opsi"]), `Id pilihan Langkah 1 ${id1.join(", ")}; seharusnya 1a, 1b, … menurut urutan.`));
+  }
+
+  // JS-27 (P-4, P-11): Pilih kalimat memakai ketiga kalimat situasi menurut urutan cerita.
+  if (bentukLangkah1(isi as { langkah1?: { bentuk?: unknown } }) === "kalimat" && situasi !== undefined) {
+    const kalimat = pecahKalimat(situasi);
+    const teks1 = opsi1.map((o) => teksAtau(o.teks) ?? "");
+    if (hitungKalimat(situasi) !== 3 || kalimat.length !== 3) {
+      hasil.push(temuan("KALIMAT_TIDAK_COCOK", sambung(awalan, ["langkah1", "opsi"]), `Situasi ${kalimat.length} kalimat; Pilih kalimat memakai tepat 3 kalimat.`));
+    } else if (teks1.join(" ") !== situasi) {
+      hasil.push(temuan("KALIMAT_TIDAK_COCOK", sambung(awalan, ["langkah1", "opsi"]), "Teks pilihan Pilih kalimat tidak sama persis dengan ketiga kalimat situasi menurut urutan."));
+    }
+  }
   for (const [langkah, opsi] of [["langkah1", opsi1], ["langkah2", opsi2]] as const) {
     const teks = opsi.map((o) => teksAtau(o.teks)?.trim().toLowerCase()).filter((x): x is string => x !== undefined && x !== "");
     for (const x of kembar(teks)) hasil.push(temuan("OPSI_KEMBAR", sambung(awalan, [langkah, "opsi"]), `Dua pilihan berteks sama: "${x}".`));

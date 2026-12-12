@@ -7,6 +7,7 @@ import {
   angkaBulat,
   avatar,
   BATAS_PESAN,
+  bentukBaru,
   id,
   isiGalat,
   isiStatusRuang,
@@ -19,6 +20,7 @@ import {
   pesan,
   skor,
   teks,
+  teksOpsi1,
   tingkat,
   waktu,
   warnaTas,
@@ -99,11 +101,16 @@ const kelasDataPembahasan = /* @__PURE__ */ pesan("data_pembahasan", () => ({
   judul: teks(PANJANG_TEKS.judul),
   situasi: teks(PANJANG_TEKS.situasi),
   pertanyaan1: teks(PANJANG_TEKS.pertanyaan),
+  // JS-27 (P-37): 2 sampai 4 pilihan menurut urutan asli; `bentuk1`, `menjawab1`, dan `tepatSemua1` hanya untuk bentuk baru.
+  bentuk1: bentukBaru().optional(),
   opsi1: z
     .array(
-      z.object({ id: id(), teks: teks(PANJANG_TEKS.opsi1), benar: z.boolean(), jumlah: angkaBulat(0, BATAS_PESAN.pemainMaks) }).strict(),
+      z.object({ id: id(), teks: teksOpsi1(), benar: z.boolean(), jumlah: angkaBulat(0, BATAS_PESAN.pemainMaks) }).strict(),
     )
-    .length(4),
+    .min(2)
+    .max(4),
+  menjawab1: angkaBulat(0, BATAS_PESAN.pemainMaks).optional(),
+  tepatSemua1: angkaBulat(0, BATAS_PESAN.pemainMaks).optional(),
   pertanyaan2: teks(PANJANG_TEKS.pertanyaan),
   opsi2: z
     .array(

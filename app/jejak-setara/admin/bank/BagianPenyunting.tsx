@@ -1,25 +1,29 @@
 // Isian penyunting kejadian (spesifikasi JS-12, P-6 dan P-8): bagian identitas, tokoh dan properti, situasi, Langkah 1,
 // Langkah 2, dan kartu dampak, dengan hitungan karakter dan temuan validasi di bawah kolomnya.
+// JS-27a (P-60 sampai P-64): pilihan bentuk Langkah 1 (Pilih satu, Dua pilihan, Pilih kalimat) dengan konfirmasi pindah
+// bentuk, tombol "Isi Benar dan Salah", dan kalimat Pilih kalimat yang diambil dari situasi (hanya baca).
 import { useId, useState, type ReactNode } from "react";
 import { kolomDariLetak, type PilihanBank, type TemuanApi } from "../../inti/bank";
 import { PANJANG_KONTEN } from "../../inti/konten/skema";
-import type { IsiKejadian } from "../../inti/tipe";
+import type { IsiKejadian, Opsi1 } from "../../inti/tipe";
 import { isiTeks } from "../../teks";
 import { TEKS_KONSOL } from "../../teks-konsol";
+import Dialog from "../Dialog";
 import { gambarTokoh, namaTokoh } from "./aset-tokoh";
+import { BENTUK_PENYUNTING, bentukIsi, isianHilang, selaraskanKalimat, ubahBentukIsi, type BentukPenyunting } from "./bentuk";
 
 const t = TEKS_KONSOL.sunting;
 const tb = TEKS_KONSOL.bank;
 const HURUF = ["A", "B", "C", "D"] as const;
 
-/** Batas karakter kolom menurut kunci kolomnya (Architecture 5.4). */
-export function batasKolom(kolom: string): number | null {
+/** Batas karakter kolom menurut kunci kolomnya (Architecture 5.4). JS-27 (P-64): teks Pilih kalimat sampai 160. */
+export function batasKolom(kolom: string, bentuk: BentukPenyunting = "satu"): number | null {
   const akhir = kolom.split(".").pop() ?? "";
   if (kolom === "judul") return PANJANG_KONTEN.judul;
   if (kolom === "situasi") return PANJANG_KONTEN.situasi;
   if (kolom === "topik") return PANJANG_KONTEN.topik;
   if (akhir === "pertanyaan") return PANJANG_KONTEN.pertanyaan;
-  if (kolom.startsWith("langkah1.opsi.") && akhir === "teks") return PANJANG_KONTEN.opsi1;
+  if (kolom.startsWith("langkah1.opsi.") && akhir === "teks") return bentuk === "kalimat" ? PANJANG_KONTEN.opsiKalimat : PANJANG_KONTEN.opsi1;
   if (akhir === "umpanBalik") return PANJANG_KONTEN.umpanBalik;
   if (kolom === "langkah1.petunjuk") return PANJANG_KONTEN.petunjuk;
   if (kolom.startsWith("langkah2.opsi.") && akhir === "teks") return PANJANG_KONTEN.opsi2;
@@ -31,8 +35,13 @@ export function batasKolom(kolom: string): number | null {
 
 /** Kalimat konsol untuk satu temuan (Permintaan A-7). */
 export function pesanTemuan(x: TemuanApi): string {
+  return pesanTemuanBentuk(x, "satu");
+}
+
+/** JS-27 (P-64): kalimat temuan dengan batas karakter menurut bentuk Langkah 1. */
+export function pesanTemuanBentuk(x: TemuanApi, bentuk: BentukPenyunting): string {
   const teks = (TEKS_KONSOL.temuan as Record<string, string>)[x.kode] ?? x.pesan;
-  return isiTeks(teks, { batas: batasKolom(kolomDariLetak(x.letak)) ?? "" });
+  return isiTeks(teks, { batas: batasKolom(kolomDariLetak(x.letak), bentuk) ?? "" });
 }
 
 export type PetaTemuan = Map<string, TemuanApi[]>;
@@ -46,13 +55,13 @@ export function petakanTemuan(temuan: readonly TemuanApi[]): PetaTemuan {
   return peta;
 }
 
-function DaftarTemuan({ id, daftar }: { id: string; daftar: readonly TemuanApi[] | undefined }) {
+function DaftarTemuan({ id, daftar, bentuk = "satu" }: { id: string; daftar: readonly TemuanApi[] | undefined; bentuk?: BentukPenyunting }) {
   if (!daftar || daftar.length === 0) return null;
   return (
     <ul id={id} className="js-sunting-temuan">
       {daftar.map((x, i) => (
         <li key={i} data-tingkat={x.tingkat}>
-          {pesanTemuan(x)}
+          {pesanTemuanBentuk(x, bentuk)}
         </li>
       ))}
     </ul>
@@ -67,14 +76,25 @@ interface PropsKolomTeks {
   peta: PetaTemuan;
   nonaktif: boolean;
   baris?: number;
+  /** JS-27 (P-62): kalimat Pilih kalimat diambil dari situasi, jadi hanya dibaca. */
+  hanyaBaca?: boolean;
+  /** JS-27 (P-64): bentuk Langkah 1 untuk batas karakter. */
+  bentuk?: BentukPenyunting;
 }
 
-export function KolomTeks({ kolom, label, nilai, ubah, peta, nonaktif, baris }: PropsKolomTeks) {
+export function KolomTeks({ kolom, label, nilai, ubah, peta, nonaktif, baris, hanyaBaca, bentuk }: PropsKolomTeks) {
   const id = useId();
-  const batas = batasKolom(kolom);
+  const batas = batasKolom(kolom, bentuk);
   const daftar = peta.get(kolom);
   const panjang = [...nilai].length;
-  const umum = { id, value: nilai, disabled: nonaktif, "aria-invalid": daftar?.some((x) => x.tingkat === "galat") || undefined, "aria-describedby": daftar ? `${id}-t` : undefined };
+  const umum = {
+    id,
+    value: nilai,
+    disabled: nonaktif,
+    readOnly: hanyaBaca || undefined,
+    "aria-invalid": daftar?.some((x) => x.tingkat === "galat") || undefined,
+    "aria-describedby": daftar ? `${id}-t` : undefined,
+  };
   return (
     <div className="js-sunting-kolom">
       <label htmlFor={id}>{label}</label>
@@ -84,7 +104,7 @@ export function KolomTeks({ kolom, label, nilai, ubah, peta, nonaktif, baris }: 
           {isiTeks(t.hitung, { n: panjang, batas })}
         </span>
       ) : null}
-      <DaftarTemuan id={`${id}-t`} daftar={daftar} />
+      <DaftarTemuan id={`${id}-t`} daftar={daftar} bentuk={bentuk} />
     </div>
   );
 }
@@ -108,10 +128,25 @@ interface PropsForm {
   nonaktif: boolean;
 }
 
+/** Isi dengan setiap pilihan Langkah 1 diubah `f`; bentuk dan jumlah pilihan tetap. */
+const petakanOpsi1 = (x: IsiKejadian, f: (o: Opsi1, j: number) => Opsi1): IsiKejadian => ({
+  ...x,
+  langkah1: { ...x.langkah1, opsi: (x.langkah1.opsi as readonly Opsi1[]).map(f) } as IsiKejadian["langkah1"],
+});
+
 export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) {
   const umum = { peta, nonaktif };
-  const opsi1 = (i: number, lain: Partial<IsiKejadian["langkah1"]["opsi"][number]>) =>
-    ubah((x) => ({ ...x, langkah1: { ...x.langkah1, opsi: x.langkah1.opsi.map((o, j) => (j === i ? { ...o, ...lain } : o)) as IsiKejadian["langkah1"]["opsi"] } }));
+  const opsi1 = (i: number, lain: Partial<Opsi1>) => ubah((x) => petakanOpsi1(x, (o, j) => (j === i ? { ...o, ...lain } : o)));
+  // JS-27 (P-60, P-61): bentuk Langkah 1 dan konfirmasi pindah bentuk bila ada isian berisi yang akan hilang.
+  const bentuk = bentukIsi(isi);
+  const [pindahKe, setPindahKe] = useState<{ bentuk: BentukPenyunting; pembuka: HTMLElement } | null>(null);
+  const pilihBentuk = (baru: BentukPenyunting, pembuka: HTMLElement) => {
+    if (baru === bentuk) return;
+    if (isianHilang(isi, baru)) setPindahKe({ bentuk: baru, pembuka });
+    else ubah((x) => ubahBentukIsi(x, baru));
+  };
+  const opsiL1 = isi.langkah1.opsi as readonly Opsi1[];
+  const kosongDua = bentuk === "dua" && opsiL1.every((o) => o.teks.trim() === "");
   const opsi2 = (i: number, lain: Partial<IsiKejadian["langkah2"]["opsi"][number]>) =>
     ubah((x) => ({ ...x, langkah2: { ...x.langkah2, opsi: x.langkah2.opsi.map((o, j) => (j === i ? { ...o, ...lain } : o)) as IsiKejadian["langkah2"]["opsi"] } }));
   const idZona = useId();
@@ -149,16 +184,57 @@ export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) 
       </Bagian>
 
       <Bagian judul={t.bagianSituasi}>
-        <KolomTeks kolom="situasi" label={t.situasi} nilai={isi.situasi} baris={3} ubah={(v) => ubah((x) => ({ ...x, situasi: v }))} {...umum} />
+        <KolomTeks kolom="situasi" label={t.situasi} nilai={isi.situasi} baris={3} ubah={(v) => ubah((x) => selaraskanKalimat({ ...x, situasi: v }))} {...umum} />
       </Bagian>
 
       <Bagian judul={t.bagianLangkah1} temuan={peta.get("langkah1.opsi")}>
+        <div className="js-sunting-kolom">
+          <span id="js-sunting-bentuk">{t.bentuk}</span>
+          <div className="js-konsol-tombol-baris js-sunting-bentuk" role="group" aria-labelledby="js-sunting-bentuk" aria-describedby="js-sunting-bentuk-ket">
+            {BENTUK_PENYUNTING.map((b) => (
+              <button
+                key={b}
+                type="button"
+                className="js-konsol-tombol"
+                aria-pressed={b === bentuk}
+                disabled={nonaktif}
+                data-bentuk={b}
+                onClick={(e) => pilihBentuk(b, e.currentTarget)}
+              >
+                {t.bentukNama[b]}
+              </button>
+            ))}
+          </div>
+          <p id="js-sunting-bentuk-ket" className="js-konsol-petunjuk">
+            {t.bentukKet[bentuk]}
+          </p>
+        </div>
         <KolomTeks kolom="langkah1.pertanyaan" label={t.pertanyaan} nilai={isi.langkah1.pertanyaan} ubah={(v) => ubah((x) => ({ ...x, langkah1: { ...x.langkah1, pertanyaan: v } }))} {...umum} />
-        {isi.langkah1.opsi.map((o, i) => (
+        {bentuk === "dua" ? (
+          <div className="js-konsol-tombol-baris">
+            <button
+              type="button"
+              className="js-konsol-tombol"
+              disabled={nonaktif || !kosongDua}
+              onClick={() => ubah((x) => petakanOpsi1(x, (o, j) => ({ ...o, teks: j === 0 ? t.teksBenar : t.teksSalah })))}
+            >
+              {t.isiBenarSalah}
+            </button>
+          </div>
+        ) : null}
+        {opsiL1.map((o, i) => (
           <div key={o.id} className="js-sunting-opsi">
-            <KolomTeks kolom={`langkah1.opsi.${i}.teks`} label={isiTeks(t.pilihan, { huruf: HURUF[i] })} nilai={o.teks} ubah={(v) => opsi1(i, { teks: v })} {...umum} />
+            <KolomTeks
+              kolom={`langkah1.opsi.${i}.teks`}
+              label={isiTeks(bentuk === "kalimat" ? t.kalimatKe : t.pilihan, { huruf: HURUF[i] })}
+              nilai={o.teks}
+              ubah={(v) => opsi1(i, { teks: v })}
+              hanyaBaca={bentuk === "kalimat"}
+              bentuk={bentuk}
+              {...umum}
+            />
             <label className="js-bank-centang">
-              <input type="radio" name="kunci1" checked={o.benar} disabled={nonaktif} onChange={() => ubah((x) => ({ ...x, langkah1: { ...x.langkah1, opsi: x.langkah1.opsi.map((p, j) => ({ ...p, benar: j === i })) as IsiKejadian["langkah1"]["opsi"] } }))} />
+              <input type="radio" name="kunci1" checked={o.benar} disabled={nonaktif} onChange={() => ubah((x) => petakanOpsi1(x, (p, j) => ({ ...p, benar: j === i })))} />
               <span>{t.kunci}</span>
             </label>
             <KolomTeks kolom={`langkah1.opsi.${i}.umpanBalik`} label={t.umpanBalik} nilai={o.umpanBalik} baris={2} ubah={(v) => opsi1(i, { umpanBalik: v })} {...umum} />
@@ -166,6 +242,28 @@ export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) 
         ))}
         <KolomTeks kolom="langkah1.petunjuk" label={t.petunjuk} nilai={isi.langkah1.petunjuk} ubah={(v) => ubah((x) => ({ ...x, langkah1: { ...x.langkah1, petunjuk: v } }))} {...umum} />
       </Bagian>
+
+      {pindahKe ? (
+        <Dialog judul={t.ubahBentukJudul} tutup={() => setPindahKe(null)} kembaliKe={pindahKe.pembuka}>
+          <p>{t.ubahBentukIsi}</p>
+          <div className="js-konsol-tombol-baris">
+            <button type="button" className="js-konsol-tombol" onClick={() => setPindahKe(null)}>
+              {TEKS_KONSOL.aksi.batal}
+            </button>
+            <button
+              type="button"
+              className="js-konsol-tombol js-konsol-tombol-utama"
+              onClick={() => {
+                const baru = pindahKe.bentuk;
+                setPindahKe(null);
+                ubah((x) => ubahBentukIsi(x, baru));
+              }}
+            >
+              {t.ubahBentukYa}
+            </button>
+          </div>
+        </Dialog>
+      ) : null}
 
       <Bagian judul={t.bagianLangkah2} temuan={peta.get("langkah2.opsi")}>
         <KolomTeks kolom="langkah2.pertanyaan" label={t.pertanyaan} nilai={isi.langkah2.pertanyaan} ubah={(v) => ubah((x) => ({ ...x, langkah2: { ...x.langkah2, pertanyaan: v } }))} {...umum} />

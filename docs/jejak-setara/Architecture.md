@@ -264,12 +264,20 @@ export interface IsiKejadian {               // satu versi kejadian
   zona: ZonaId;
   setTokoh: string[];                        // kunci tokoh dan properti dari manifest
   situasi: string;                           // ≤ 3 kalimat
-  langkah1: { pertanyaan: string; opsi: [Opsi1, Opsi1, Opsi1, Opsi1]; petunjuk: string };
+  langkah1: IsiLangkah1;                     // JS-27: menurut bentuk (lihat di bawah)
   langkah2: { pertanyaan: string; opsi: [Opsi2, Opsi2, Opsi2] };
   kartu: { hak: string; kewajiban: string; rujukan: string[] };   // id rujukan JR-xx
   topik: string;                             // misalnya "Hak atas kesehatan"
   jenis: "pelanggaran_hak" | "pengabaian_kewajiban" | "keduanya";
 }
+
+// JS-27 (spesifikasi `specs/JS-27-variasi-jawaban.md`, P-1 sampai P-4). Tanpa isian `bentuk` berarti Pilih satu,
+// sehingga kejadian lama tidak berubah. JS-27a membangun `dua` dan `kalimat`; bentuk lain menyusul di JS-27b sampai JS-27d.
+export type BentukLangkah1 = "satu" | "dua" | "kalimat" | "beberapa" | "kelompok" | "urut" | "pasang" | "susun";
+export type IsiLangkah1 =
+  | { bentuk?: undefined; pertanyaan: string; opsi: [Opsi1, Opsi1, Opsi1, Opsi1]; petunjuk: string } // Pilih satu
+  | { bentuk: "dua"; pertanyaan: string; opsi: [Opsi1, Opsi1]; petunjuk: string }                   // Dua pilihan
+  | { bentuk: "kalimat"; pertanyaan: string; opsi: [Opsi1, Opsi1, Opsi1]; petunjuk: string };      // Pilih kalimat
 
 export interface PengaturanRuang {
   durasiMenit: 5 | 10 | 15 | 20; // 5 sejak JS-25
@@ -377,7 +385,9 @@ Diperiksa skema `zod` yang sama untuk bank awal (`content:check:jejak`) dan untu
 | Judul | ≤ 32 karakter |
 | Situasi | 1–3 kalimat, ≤ 280 karakter. Satu kalimat diakhiri `.`, `!`, atau `?` sebelum spasi atau akhir teks |
 | Pertanyaan Langkah 1 dan 2 | ≤ 100 karakter |
-| Opsi Langkah 1 | Tepat 4, masing-masing ≤ 90 karakter, tepat satu `benar`; id `1a`–`1d` dan teks tidak kembar |
+| Bentuk Langkah 1 (JS-27) | Isian `langkah1.bentuk` pilihan: `dua` atau `kalimat` sejak JS-27a; tanpa isian berarti Pilih satu, dan nilai `satu` tidak ditulis. Jumlah pilihan yang tidak sesuai bentuk menjadi temuan `BENTUK_JUMLAH` |
+| Opsi Langkah 1 | Pilih satu: tepat 4, masing-masing ≤ 90 karakter. Dua pilihan (JS-27a): tepat 2, ≤ 90 karakter, urutan tetap. Pilih kalimat (JS-27a): tepat 3, masing-masing satu kalimat situasi ≤ 160 karakter menurut urutan cerita. Semua bentuk: tepat satu `benar`; id `1a`, `1b`, … menurut urutan (`OPSI_ID`) dan teks tidak kembar |
+| Pilih kalimat (JS-27a) | Situasi tepat 3 kalimat, dan gabungan ketiga teks pilihan dengan satu spasi sama persis dengan situasi (`KALIMAT_TIDAK_COCOK`). Kalimat dipotong `pecahKalimat` di `konten/periksa.ts`, dengan pola akhir kalimat yang sama dengan hitungan kalimat situasi |
 | Umpan balik Langkah 1 | ≤ 160 karakter per opsi |
 | Petunjuk | ≤ 120 karakter; potongan yang sama dengan teks opsi yang benar paling banyak 20 karakter, tanpa membedakan huruf besar dan kecil |
 | Opsi Langkah 2 | Tepat 3, masing-masing ≤ 140 karakter, sedikitnya satu `tepat`; id `2a`–`2c` dan teks tidak kembar |
@@ -407,7 +417,9 @@ Worker memeriksa tajuk `Origin` (hanya domain Jejak Setara sendiri dan `localhos
 
 Setiap pesan adalah objek JSON `{ "v": 6, "t": "<tipe>", ...isi }`. `v` adalah `PROTOKOL_VERSI` di `inti/versi.ts`, yang diekspor ulang `inti/protokol.ts` (1 sampai JS-07, 2 sejak JS-08, 3 sejak JS-14, 4 sejak JS-15, 5 sejak JS-16b, 6 sejak JS-18). Pesan yang tidak lolos skema diabaikan dan dihitung sebagai pelanggaran (bagian 6.6).
 
-**Tambahan protokol (JS-25).** `PROTOKOL_TAMBAHAN` di `inti/versi.ts` (1 sejak JS-25) naik bila pesan yang sudah ada mendapat nilai baru yang tidak dikenal kode lama, tetapi kode lama tetap sah untuk ruang yang tidak memakai nilai itu. Tambahan 1: `durasiMenit` 5 di `selamat_datang` dan `info_kelas`. Layar pemain menyambung ke `/ws/ruang/{KODE}?tambahan=1`. Ruang yang memerlukan tambahan lebih tinggi daripada angka di alamat (ruang 5 menit memerlukan 1) menerima soket, mengirim `galat` `VERSI_BERBEDA` dengan `v` 6, lalu menutup 4005 sebelum `halo`, tanpa mengubah pemain, batas halo, atau alarm ruang (hanya hitungan sambungan). Worker meneruskan alamat lengkap ke Durable Object, dan Worker v1.1 mengabaikan parameter itu. `/api/sehat` memuat `"tambahan"`.
+**Tambahan protokol (JS-25).** `PROTOKOL_TAMBAHAN` di `inti/versi.ts` (1 sejak JS-25, 2 sejak JS-27) naik bila pesan yang sudah ada mendapat nilai baru yang tidak dikenal kode lama, tetapi kode lama tetap sah untuk ruang yang tidak memakai nilai itu. Tambahan 1: `durasiMenit` 5 di `selamat_datang` dan `info_kelas`. Layar pemain menyambung ke `/ws/ruang/{KODE}?tambahan=1`. Ruang yang memerlukan tambahan lebih tinggi daripada angka di alamat (ruang 5 menit memerlukan 1) menerima soket, mengirim `galat` `VERSI_BERBEDA` dengan `v` 6, lalu menutup 4005 sebelum `halo`, tanpa mengubah pemain, batas halo, atau alarm ruang (hanya hitungan sambungan). Worker meneruskan alamat lengkap ke Durable Object, dan Worker v1.1 mengabaikan parameter itu. `/api/sehat` memuat `"tambahan"`.
+
+**Tambahan 2 (JS-27).** Bentuk Langkah 1 baru: isian pilihan `bentuk` di `kejadian_terbuka` dan `hasil_1`, `opsi1` berisi 2 sampai 4 pilihan dengan teks sampai 160 karakter (jumlah dan panjangnya diperiksa menurut bentuk; tanpa `bentuk` tetap tepat 4 dan ≤ 90), `opsiDicoret` di `petunjuk` menjadi pilihan, `bentuk1` dan `poin1` di butir `selesai.rekap`, serta `bentuk1`, `menjawab1`, dan `tepatSemua1` di `data_pembahasan`. Isian baru hanya dikirim untuk kejadian berbentuk baru, sehingga pesan kejadian Pilih satu sama persis dengan v1.2. Layar pemain menyambung dengan `?tambahan=2`. `tambahanDiperlukan` (`inti/ruang.ts`) bernilai 2 bila sedikitnya satu kejadian ruang berbentuk baru, 1 untuk ruang 5 menit, dan 0 selain itu, sehingga HP dengan kode v1.1 atau v1.2 tetap bisa masuk ruang yang hanya berisi Pilih satu.
 
 ### 6.3 Pesan pemain
 
@@ -441,13 +453,13 @@ Setiap pesan adalah objek JSON `{ "v": 6, "t": "<tipe>", ...isi }`. `v` adalah `
 | `pribadi` | `skor`, `peringkat`, `selesai` (id kejadian), `terlihat`, `muatan`, `aktifSampai` (akhir masa aktif dalam jam server), dan `kotakMenunggu` (kotak yang belum muncul lagi, dengan `siapPada` dalam jam server). Sejak JS-09 dikirim juga setiap muatan, masa aktif, atau kotak pemain itu berubah |
 | `kejadian_terlihat` | `kejadianId`, `x`, `y`, `setTokoh` — satu titik aktif yang baru masuk pandangan pemain (atau terungkap Teropong), beserta tokoh dan propertinya (`setTokoh` sejak versi 2, JS-08) |
 | `kompas` | `x`, `y`, `berakhirPada`: sasaran panah Kompas (ubin titik aktif). Dikirim saat Kompas dipakai, saat menyambung ulang, dan dengan `berakhirPada` yang sama bila kejadian sasaran dijawab di titik lain lalu sasaran baru dipilih (JS-09) |
-| `kejadian_terbuka` | `kejadianId`, `judul`, `situasi`, `setTokoh`, `pertanyaan1`, `opsi1` (id dan teks, sudah diacak), `langkah` (1 atau 2) |
-| `petunjuk` | `kejadianId`, `kalimat`, `opsiDicoret` (id pilihan milik pemain itu). Dikirim lagi tanpa mengurangi muatan saat dialog yang sama dibuka ulang sebelum Langkah 1 dikunci (JS-09) |
-| `hasil_1` | `benar`, `opsiBenar`, umpan balik pilihan pemain dan pilihan benar, `poin`, `pertanyaan2`, `opsi2` (diacak) |
+| `kejadian_terbuka` | `kejadianId`, `judul`, `situasi`, `setTokoh`, `pertanyaan1`, `opsi1` (id dan teks, sudah diacak), `langkah` (1 atau 2). Sejak JS-27: `bentuk` pilihan untuk bentuk baru; Dua pilihan (2 pilihan) dan Pilih kalimat (3 kalimat) tidak diacak |
+| `petunjuk` | `kejadianId`, `kalimat`, `opsiDicoret` (id pilihan milik pemain itu). Dikirim lagi tanpa mengurangi muatan saat dialog yang sama dibuka ulang sebelum Langkah 1 dikunci (JS-09). Sejak JS-27, `opsiDicoret` tidak ada untuk Petunjuk tanpa coretan (Dua pilihan) |
+| `hasil_1` | `benar`, `opsiBenar`, umpan balik pilihan pemain dan pilihan benar, `poin`, `pertanyaan2`, `opsi2` (diacak). Sejak JS-27: `bentuk` pilihan, dan `poin` adalah poin Langkah 1 per bentuk |
 | `hasil_2` | `tingkat`, `poin`, `terjadi`, `opsiTepat`, kartu (`hak`, `kewajiban`, `rujukan` berupa teks) |
 | `koreksi` | `x`, `y`, `seq` — posisi dari server bila laporan gerak ditolak, dan sejak JS-18 sesudah pindah halte |
 | `pemberitahuan` | `kode` (misalnya `dua_menit`). Sejak JS-09: `kotak_lari`, `kotak_kompas`, dan `kotak_petunjuk` (kotak terambil), `kompas_tepat` (+1 Kompas dari jawaban "tepat"), dan `kompas_tanpa_sasaran`. Sejak JS-18: `kotak_teropong`, `kotak_angkot`, dan `angkot_tiba` (pemain tiba di halte tujuan). Layar pemain mengabaikan kode yang tidak dikenalnya |
-| `selesai` | `skor`, `peringkat`, `jumlahPemain`, `rekap`: kejadian yang Langkah 1-nya dikunci pemain itu, menurut urutan ruang, paling banyak 64 butir, dengan judul, pilihan dan kebenaran Langkah 1, pilihan dan tingkat Langkah 2 (`null` bila belum dikunci), pilihan yang tepat, poin, dan rujukan berupa teks (JS-11). Dikirim saat ronde berakhir, saat menyambung ulang di `selesai` atau `pembahasan`, dan sesudah peringkat akhir berubah |
+| `selesai` | `skor`, `peringkat`, `jumlahPemain`, `rekap`: kejadian yang Langkah 1-nya dikunci pemain itu, menurut urutan ruang, paling banyak 64 butir, dengan judul, pilihan dan kebenaran Langkah 1, pilihan dan tingkat Langkah 2 (`null` bila belum dikunci), pilihan yang tepat, poin, dan rujukan berupa teks (JS-11). Sejak JS-27, butir kejadian berbentuk baru membawa `bentuk1` dan `poin1` (poin Langkah 1), dan teks pilihan Langkah 1 boleh sampai 160 karakter. Dikirim saat ronde berakhir, saat menyambung ulang di `selesai` atau `pembahasan`, dan sesudah peringkat akhir berubah |
 | `galat` | `kode`, `pesan` (bagian 6.7) |
 | `pong` | `tKlien`, `waktuServer` |
 
@@ -465,7 +477,7 @@ Setiap pesan adalah objek JSON `{ "v": 6, "t": "<tipe>", ...isi }`. `v` adalah `
 | Server → kelas | `dunia_kelas` | Posisi semua pemain berkeidentitas, 2 kali per detik selama `main` (JS-10) |
 | Server → kelas | `papan` | 10 besar (dengan jumlah kejadian selesai) dan jumlah pemain, paling sering 1 kali per detik dan hanya bila berubah; peringkat lengkap tidak dikirim ke layar kelas (JS-10, JFR-30) |
 | Server → kelas | `kemajuan` | Jumlah jawaban dan kemungkinan |
-| Server → kelas | `data_pembahasan` | Isi kejadian, sebaran pilihan Langkah 1 dan 2, kartu dampak |
+| Server → kelas | `data_pembahasan` | Isi kejadian, sebaran pilihan Langkah 1 dan 2, kartu dampak. Sejak JS-27: 2 sampai 4 pilihan Langkah 1, dan untuk bentuk baru `bentuk1`, `menjawab1` (pemain yang mengunci Langkah 1), serta `tepatSemua1` (pemain dengan Langkah 1 benar) |
 | Server → kelas | `status_ruang` · `galat` | Seperti di atas |
 
 ### 6.5 Frekuensi dan ukuran
@@ -596,6 +608,7 @@ stateDiagram-v2
 - Bila dialog ditutup sesudah Langkah 1 dikunci, pemeriksaan berikutnya membuka Langkah 2 (KT-13, dijawab di Gerbang 1 JS-08).
 - `periksa` yang ditolak karena jarak dijawab `galat BUKAN_JANGKAUAN` dan `koreksi`. Klien menganggap kejadian dalam jangkauan pada 24 piksel logis, di bawah batas server 32.
 - Urutan dan id pilihan per pemain dibuat dari pembangkit berbenih (benih ruang, id pemain, kode kejadian), dan id unik di setiap kejadian. Benih ruang tidak pernah dikirim ke klien.
+- Sejak JS-27 (P-39 sampai P-41): Dua pilihan dan Pilih kalimat tidak diacak. Ketujuh id lama tetap diambil pertama dari pembangkit berbenih, dan Langkah 1 bentuk itu memakai id pertama dari keempat id Langkah 1, sehingga Pilih satu menghasilkan urutan dan id yang sama persis dengan v1.2. `kunci_1` diterima hanya dengan id milik pemain untuk kejadian itu. `jawaban.langkah1_opsi` tetap berisi id asli (`1b`) untuk ketiga bentuk, tanpa migrasi D1.
 
 ### 8.4 Skor dan peringkat
 
@@ -612,6 +625,7 @@ export function bandingkanPeringkat(a: DataPeringkat, b: DataPeringkat): number 
 ```
 
 - `waktuSkorMs` adalah waktu ronde (tanpa lama jeda) saat skor terakhir bertambah.
+- Sejak JS-27 (P-13 sampai P-15): `poinLangkah1(langkah1, jawaban)` menghitung poin Langkah 1 per bentuk (Pilih satu, Dua pilihan, dan Pilih kalimat: 40 bila pilihan benar). "Langkah 1 benar" berarti poin Langkah 1 = 40 (`langkah1Tepat`). Server menyimpan poin Langkah 1 di `poin` jawaban saat Langkah 1 dikunci dan menambahkan poin tingkat saat Langkah 2 dikunci, dan waktu skor bertambah saat Langkah 1 dikunci dengan poin lebih dari 0.
 - Peringkat dihitung ulang setiap skor berubah. Pemain menerima peringkatnya sendiri; layar kelas menerima seluruh daftar.
 - Sejak JS-08: `pribadi` dikirim langsung kepada pemain yang skornya berubah, dan kepada pemain lain yang peringkatnya berubah paling sering sekali per 2 detik. Layar pemain menampilkan "#–" selama skornya 0 (keputusan Gerbang 1 JS-08).
 
@@ -621,7 +635,7 @@ export function bandingkanPeringkat(a: DataPeringkat, b: DataPeringkat): number 
 - Aturan skill ruang ada di `server/jejak-setara/src/ruang/skill-ruang.ts` (murni). Semua waktu skill dan kotak disimpan dalam waktu ronde (milidetik tanpa lama jeda), sehingga jeda menggeser semuanya tanpa menulis ulang baris; pesan mengubahnya ke jam server dengan `mulaiPada + jedaMs + t`.
 - Kotak diambil dari laporan `gerak` yang diterima di status `main`: ruas dari posisi sah sebelumnya ke posisi baru lewat paling jauh 12 piksel dari pusat ubin kotak (`kotakDilewati`), kotak sudah muncul lagi untuk pemain itu (90 detik), skillnya aktif di ruang, dan muatannya kurang dari 2. Satu ruas bisa mengambil dua kotak. `ambil_kotak` diabaikan, dan gerak yang ditolak, `koreksi`, serta kait uji `pindahkan` tidak mengambil kotak.
 - Kompas: sasaran adalah titik aktif dengan jarak lurus terkecil dari posisi pemain ke pusat titik, di antara semua titik aktif kejadian yang belum selesai bagi pemain itu, termasuk yang belum terlihat dan kedua titik di ruang lebih dari 50 pemain (`sasaranKompas`); seri diputus kode kejadian, lalu id titik. Kompas berakhir saat waktunya habis (tanpa pesan) atau saat pemain tiba dalam 32 piksel dari sasaran, yang diperiksa di setiap putaran 100 ms (`kompasTiba`). Bila kejadian sasaran dijawab di titik lain, server memilih sasaran baru dengan akhir masa aktif yang sama. Tanpa kejadian yang belum selesai, pemakaian ditolak tanpa mengurangi muatan dan dijawab `pemberitahuan kompas_tanpa_sasaran`. Klien menggambar panahnya di tepi kotak aman pandangan.
-- Petunjuk: hanya di Langkah 1 dialog yang terbuka, sekali per kejadian. Server memilih satu dari tiga pilihan keliru dengan pembangkit berbenih (benih ruang, id pemain, kode kejadian, dan label `petunjuk`), menyimpannya di tabel `petunjuk`, mengirim kalimat petunjuk dan id pilihan milik pemain, lalu mengantrekan ulang baris jawaban dengan `petunjuk_dipakai` 1.
+- Petunjuk: hanya di Langkah 1 dialog yang terbuka, sekali per kejadian. Sejak JS-27: Pilih kalimat mencoret satu kalimat keliru dengan cara yang sama, dan Dua pilihan hanya mengirim kalimat petunjuk (tabel `petunjuk` menyimpan teks kosong). Server memilih satu dari tiga pilihan keliru dengan pembangkit berbenih (benih ruang, id pemain, kode kejadian, dan label `petunjuk`), menyimpannya di tabel `petunjuk`, mengirim kalimat petunjuk dan id pilihan milik pemain, lalu mengantrekan ulang baris jawaban dengan `petunjuk_dipakai` 1.
 - +1 Kompas: saat Langkah 2 dikunci dengan tingkat `tepat`, Kompas aktif di ruang, dan muatan Kompas kurang dari 2, muatan bertambah 1. Pemain menerima `hasil_2`, lalu `pemberitahuan kompas_tepat`, lalu `pribadi`.
 - Pemakaian yang ditolak tidak dijawab, kecuali Kompas tanpa sasaran, agar pesan berulang tidak memperbesar lalu lintas keluar.
 - Teropong (JS-18): selama 30 detik waktu ronde, di setiap putaran 100 ms, titik aktif kejadian yang belum selesai dan belum terlihat dalam 192 piksel (12 ubin) dari titik kaki pemain dicatat lewat jalur keterlihatan bagian 8.3 (`dalamTeropong`). Teropong berakhir hanya karena waktu.
@@ -729,7 +743,7 @@ Statistik per kejadian lintas ruang (JS-13; spesifikasi `specs/JS-13-statistik.m
 
 - **Ruang yang dihitung:** bukan ruang uji, status `selesai`, `pembahasan`, atau `ditutup`, dan rondenya sempat dimainkan (`mulai_pada` dan `selesai_pada` terisi). Guru hanya ruang miliknya. **Jawaban yang dihitung:** Langkah 1 dikunci, pemain tidak dikeluarkan, dan versi terbit.
 - **Kueri hemat** (`server/jejak-setara/src/db/statistik.ts`): ruang yang memenuhi saringan dipilih lebih dulu dalam CTE yang dimaterialisasi lewat indeks `ruang_dibuat` (atau `ruang_pemilik` bila ada guru), dengan batas tanggal selalu tertulis. Jawabannya lalu dibaca lewat `jawaban_ruang` dalam satu pernyataan, yang menghasilkan jumlah per versi dan pilihan serta jumlah per versi dan detik waktu menjawab. Satu `batch` memuat statistik, cakupan, dan pilihan paket; isi versi diambil sesudahnya dengan satu parameter JSON. Bentuk lama yang memakai `(?n IS NULL OR …)` membuat SQLite memindai seluruh jawaban (percobaan Plan JS-13: 7,9 juta baris untuk data setahun).
-- **Penyusun murni** `susunStatistik` di `app/jejak-setara/inti/statistik.ts` menghitung angka PRD 11.2 dari hasil kueri dan isi versi. **Median** dihitung dari jumlah per detik (selisih dengan median tepat paling besar setengah detik), tanpa mengirim semua durasi ke Worker.
+- **Penyusun murni** `susunStatistik` di `app/jejak-setara/inti/statistik.ts` menghitung angka PRD 11.2 dari hasil kueri dan isi versi. Sejak JS-27, "Langkah 1 benar" dihitung dengan `poinLangkah1` per bentuk, pilihan Langkah 1 berjumlah 2 sampai 4, dan kejadian berbentuk baru mendapat `bentuk1` dan `poin1Rata`. **Median** dihitung dari jumlah per detik (selisih dengan median tepat paling besar setengah detik), tanpa mengirim semua durasi ke Worker.
 - **Saringan:** rentang tanggal pembuatan ruang, label kelas (sebagian), guru (admin), dan paket. Rentang bawaan 30 hari diatur konsol, bukan server. Statistik per label kelas, topik, tren, dan per siswa (`label_kelas` dinormalkan dan `nomor_absen`, hanya ruang dengan mode nomor absen) menyusul di JS-20.
 - **Dasbor** menjumlahkan `ruang.ringkasan_json.hasil` (JS-11, P-14) untuk ringkasan 30 hari, tanpa membaca `jawaban`. Daftar sesi terakhir dan riwayat ruang memilih dan memotong ruang lebih dulu, lalu menghitung peserta hanya untuk ruang yang tampil.
 - **Ukuran pada data tiruan** (pengukuran Test JS-13, D1 lokal): saringan bawaan 30 hari untuk 300 ruang membaca sekitar 65 ribu baris dalam 21 ms; untuk 1.200 ruang (sekitar setahun dengan 100 sesi per bulan) sekitar 0,32 juta baris dalam 0,1 detik; semua waktu untuk 1.200 ruang sekitar 3,9 juta baris dalam 1,4 detik. Bila data bertambah jauh, tabel ringkasan per ruang dan versi bisa ditambah kemudian (usulan 2b Plan JS-13).
@@ -738,7 +752,7 @@ Statistik per kejadian lintas ruang (JS-13; spesifikasi `specs/JS-13-statistik.m
 
 - CSV memakai **titik koma** sebagai pemisah, koma sebagai tanda desimal, akhir baris CRLF, dan diawali BOM UTF-8, agar langsung rapi di Excel berbahasa Indonesia. Sel teks dikutip menurut RFC 4180, dan sel yang diawali `=`, `+`, `-`, `@`, tab, atau CR diberi tanda kutip tunggal agar tidak dibaca sebagai rumus. Waktu ditulis dalam WITA (JS-11).
 - Nama berkas: `jejak-setara_{label-kelas}_{tanggal}_{jenis}.csv`; label dalam huruf kecil dengan karakter selain `a`–`z` dan `0`–`9` menjadi tanda minus, paling panjang 40 karakter, atau `ruang` bila kosong; tanggal ruang dibuat dalam WITA (JS-11).
-- CSV peserta berisi 16 kolom dan CSV jawaban 17 kolom (spesifikasi JS-11, P-28 dan P-29). Pemain yang dikeluarkan ikut dengan keterangan "Dikeluarkan". Ruang yang tidak dimainkan menghasilkan baris judul saja. Sejak JS-14, judul kolom nama di kedua CSV adalah "Nama pemain". Sejak JS-25 kedua CSV mendapat kolom terakhir "Durasi (menit)": CSV peserta 17 kolom dan CSV jawaban 19 kolom.
+- CSV peserta berisi 16 kolom dan CSV jawaban 17 kolom (spesifikasi JS-11, P-28 dan P-29). Pemain yang dikeluarkan ikut dengan keterangan "Dikeluarkan". Ruang yang tidak dimainkan menghasilkan baris judul saja. Sejak JS-14, judul kolom nama di kedua CSV adalah "Nama pemain". Sejak JS-25 kedua CSV mendapat kolom terakhir "Durasi (menit)": CSV peserta 17 kolom dan CSV jawaban 19 kolom. Sejak JS-27, CSV jawaban mendapat dua kolom terakhir "Langkah 1: bentuk" (termasuk "Pilih satu") dan "Langkah 1: poin" (0–40), sehingga berisi 21 kolom.
 - Ringkasan ruang dicetak lewat fitur cetak peramban dengan gaya `@media print` di `kelas.css`: A4 tegak, ringkasan dan tabel peringkat saja (JS-11).
 
 ### 10.9 Layar kelas

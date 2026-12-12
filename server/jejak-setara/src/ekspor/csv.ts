@@ -1,7 +1,9 @@
 // Rincian jawaban dan ekspor CSV hasil ruang (spesifikasi JS-11, P-24 dan P-26 sampai P-30; Architecture 10.8).
 // Murni: menerima baris D1 yang sudah dibaca, mengembalikan objek atau teks berkas.
+import { poinLangkah1 } from "../../../../app/jejak-setara/inti/aturan";
 import { HURUF_PILIHAN, nomorKode, type JawabanRincian } from "../../../../app/jejak-setara/inti/hasil";
-import type { IsiKejadian, Tingkat } from "../../../../app/jejak-setara/inti/tipe";
+import { bentukLangkah1 } from "../../../../app/jejak-setara/inti/konten/skema";
+import type { BentukLangkah1, IsiKejadian, Tingkat } from "../../../../app/jejak-setara/inti/tipe";
 import { TEKS_KONSOL } from "../../../../app/jejak-setara/teks-konsol";
 import type { BarisJawabanHasil, BarisVersiHasil } from "../db/ruang";
 
@@ -15,6 +17,9 @@ const JAM_WITA_MS = 8 * 3_600_000;
 export interface JawabanRuangRinci extends JawabanRincian {
   pesertaId: string;
   dibukaPada: number;
+  /** JS-27 (P-52): bentuk dan poin Langkah 1 untuk dua kolom terakhir CSV jawaban, juga untuk Pilih satu. */
+  bentukL1: BentukLangkah1;
+  poinL1: number;
 }
 
 function bacaIsi(v: BarisVersiHasil): IsiKejadian | null {
@@ -51,7 +56,7 @@ export function rincianJawaban(jawaban: readonly BarisJawabanHasil[], versi: rea
       isiVersi.set(v.id, {
         v,
         isi,
-        tepat1: isi.langkah1.opsi.find((o) => o.benar)?.teks ?? "",
+        tepat1: (isi.langkah1.opsi as readonly IsiKejadian["langkah1"]["opsi"][number][]).find((o) => o.benar)?.teks ?? "",
         tepat2: isi.langkah2.opsi.filter((o) => o.tingkat === "tepat").map((o) => o.teks),
       });
   }
@@ -66,7 +71,10 @@ export function rincianJawaban(jawaban: readonly BarisJawabanHasil[], versi: rea
       urutan = bacaUrutan(j.urutan_opsi_json);
       urutanTerurai.set(j.urutan_opsi_json, urutan);
     }
-    const pilihan1 = isi.langkah1.opsi.find((o) => o.id === j.langkah1_opsi);
+    const pilihan1 = (isi.langkah1.opsi as readonly IsiKejadian["langkah1"]["opsi"][number][]).find((o) => o.id === j.langkah1_opsi);
+    // JS-27 (P-13, P-52): poin Langkah 1 dari jawaban ringkas dan isi versi yang dipakai ruang.
+    const bentukL1 = bentukLangkah1(isi);
+    const poinL1 = poinLangkah1(isi.langkah1, j.langkah1_opsi);
     const pilihan2 = j.langkah2_opsi === null ? undefined : isi.langkah2.opsi.find((o) => o.id === j.langkah2_opsi);
     const dikunci2 = j.langkah2_opsi !== null && j.langkah2_pada !== null && pilihan2 !== undefined;
     const tingkatD1 = j.tingkat !== null && TINGKAT_SAH.includes(j.tingkat) ? (j.tingkat as Tingkat) : null;
@@ -88,6 +96,8 @@ export function rincianJawaban(jawaban: readonly BarisJawabanHasil[], versi: rea
       poin: j.poin,
       waktuMenjawabMs: dikunci2 ? Math.max(0, (j.langkah2_pada as number) - j.dibuka_pada) : null,
       petunjukDipakai: j.petunjuk_dipakai === 1, // JS-09, P-46
+      bentukL1,
+      poinL1,
     });
   }
   return hasil.sort((a, b) => nomorKode(a.kode) - nomorKode(b.kode) || (a.kode < b.kode ? -1 : a.kode > b.kode ? 1 : 0));
@@ -233,6 +243,8 @@ export function csvJawaban(ruang: RuangEkspor, peserta: readonly PesertaEkspor[]
     T.keterangan,
     T.petunjuk, // JS-09 (P-47): kolom ke-18 di ujung kanan, agar kolom JS-11 tidak bergeser
     T.durasi, // JS-25 (P-17): kolom ke-19, sesudah kolom terakhir yang lama
+    T.bentukL1, // JS-27 (P-52): kolom ke-20 dan ke-21, sesudah "Durasi (menit)"
+    T.poinL1,
   ];
   const kelas = selTeks(ruang.labelKelas);
   const tanggal = selTeks(tanggalWita(ruang.dibuatPada));
@@ -268,6 +280,8 @@ export function csvJawaban(ruang: RuangEkspor, peserta: readonly PesertaEkspor[]
         ket,
         selTeks(j.petunjukDipakai ? T.ya : T.tidak),
         selBulat(ruang.durasiMenit),
+        selTeks(TEKS_KONSOL.sunting.bentukNama[j.bentukL1 as keyof typeof TEKS_KONSOL.sunting.bentukNama] ?? TEKS_KONSOL.sunting.bentukNama.satu),
+        selBulat(j.poinL1),
       ]);
     }
   }

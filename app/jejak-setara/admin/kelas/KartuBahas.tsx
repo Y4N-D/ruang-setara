@@ -53,6 +53,10 @@ const KartuBahas = forwardRef<HTMLDivElement, { data: Bahas; zona: number }>(fun
             <span className="js-kelas-angka">{isiTeks(t.persen, { n: satu.persen[i] })}</span>
           </div>
         ))}
+        {/* JS-27 (P-37): bentuk baru menambah baris "Tepat semua" dari pemain yang mengunci Langkah 1. */}
+        {data.bentuk1 !== undefined && data.menjawab1 !== undefined && data.tepatSemua1 !== undefined ? (
+          <p className="js-kelas-label js-kelas-tepat-semua">{isiTeks(t.tepatSemua, { n: data.menjawab1 > 0 ? Math.round((data.tepatSemua1 * 100) / data.menjawab1) : 0 })}</p>
+        ) : null}
         <p className="js-kelas-label">{isiTeks(t.langkah2, { pertanyaan: data.pertanyaan2 })}</p>
         {data.opsi2.map((o, i) => (
           <div key={o.id} className="js-kelas-grafik">

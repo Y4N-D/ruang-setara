@@ -340,6 +340,8 @@ export function RincianStatistik({ k }: { k: StatistikKejadian }) {
   return (
     <div className="js-statistik-rincian">
       <div className="js-statistik-grafik">
+        {/* JS-27 (P-50): bentuk Langkah 1 untuk kejadian berbentuk baru. */}
+        {k.bentuk1 ? <p className="js-statistik-bentuk">{isiTeks(t.bentuk, { bentuk: TEKS_KONSOL.sunting.bentukNama[k.bentuk1] })}</p> : null}
         <h3>{isiTeks(t.langkah1, { pertanyaan: k.pertanyaan1 })}</h3>
         <ul>
           {k.pilihan1.map((o, i) => {
@@ -400,6 +402,7 @@ export function RincianStatistik({ k }: { k: StatistikKejadian }) {
             <Ikon src={IKON_SKILL.petunjuk} /> {isiTeks(t.faktaPetunjuk, { n: SATU.format(k.petunjuk) })}
           </>
         )}
+        {k.bentuk1 && k.poin1Rata !== undefined && k.poin1Rata !== null ? ` · ${isiTeks(t.faktaPoin1, { n: SATU.format(k.poin1Rata) })}` : null}
       </p>
       <p className="js-statistik-huruf">{t.huruf}</p>
       <a className="js-statistik-bank" href={keHash("kejadian", k.kode)}>

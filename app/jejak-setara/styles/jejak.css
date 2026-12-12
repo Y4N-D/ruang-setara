@@ -1463,7 +1463,23 @@ body {
   font-size: 16px;
 }
 
-/* Pilihan Langkah 1: kisi 2 × 2; Langkah 2: bersusun (P-41, P-45). */
+/* JS-27 (P-20, D-2 a): baris arahan cara menjawab di bawah pertanyaan, hanya pada kemunculan pertama bentuk dalam ronde. */
+.js-arahan {
+  margin: 0;
+  padding: 2px 8px;
+  border-left: 4px solid var(--js-sun);
+  background: var(--js-white);
+  color: var(--js-ink);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-arahan {
+  font-size: 14px;
+}
+
+/* Pilihan Langkah 1: kisi 2 × 2; Langkah 2: bersusun (P-41, P-45). JS-27: Dua pilihan dalam satu baris kisi ini, dan
+   Pilih kalimat bersusun satu kolom (P-22, P-23). */
 .js-kisi-opsi {
   display: grid;
   grid-template-columns: 1fr 1fr;

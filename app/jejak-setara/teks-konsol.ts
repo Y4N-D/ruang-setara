@@ -147,6 +147,8 @@ export const TEKS_KONSOL = {
     fakta: "Dijawab {dijawab} · selesai {selesai} · median {median} · indeks kesulitan {indeks}",
     faktaDetik: "{n} detik",
     faktaPetunjuk: "{n}% memakai Petunjuk",
+    bentuk: "Bentuk Langkah 1: {bentuk}", // JS-27 (P-50)
+    faktaPoin1: "rata-rata poin Langkah 1 {n}", // JS-27 (P-50)
     huruf: "Huruf mengikuti urutan asli di bank kejadian. Di ronde, urutan pilihan diacak untuk setiap pemain.",
     keBank: "Buka di bank kejadian",
     memuat: "Memuat statistik…",
@@ -434,6 +436,7 @@ export const TEKS_KONSOL = {
     langkah1: "Langkah 1: {pertanyaan}",
     langkah2: "Langkah 2: {pertanyaan}",
     jawabanTepat: "Jawaban tepat", // JS-11 (P-34): tanda ✓ menjadi ikon_centang
+    tepatSemua: "Tepat semua: {n}%", // JS-27 (P-37)
     tingkatTepat: "Tepat",
     tingkatKurang: "Kurang tepat",
     tingkatBerisiko: "Berisiko",
@@ -530,6 +533,21 @@ export const TEKS_KONSOL = {
     bentrok: "Kejadian ini sudah diubah orang lain. Muat ulang untuk melihat perubahannya.",
     muatUlang: "Muat ulang",
     tidakAda: "Kejadian tidak ditemukan.",
+    // JS-27 (P-60 sampai P-62): bentuk Langkah 1 (JS-27a: Pilih satu, Dua pilihan, Pilih kalimat).
+    bentuk: "Bentuk Langkah 1",
+    bentukNama: { satu: "Pilih satu", dua: "Dua pilihan", kalimat: "Pilih kalimat" },
+    bentukKet: {
+      satu: "Empat pilihan, satu benar. Urutan pilihan diacak untuk setiap pemain.",
+      dua: "Dua pilihan, satu benar, urutan tetap. Cocok untuk Benar atau salah dan \"Siapa yang benar?\". Petunjuk hanya menampilkan kalimat petunjuk.",
+      kalimat: "Situasi harus tepat 3 kalimat. Pemain mengetuk satu kalimat yang menjawab pertanyaan. Petunjuk mencoret satu kalimat yang keliru.",
+    },
+    ubahBentukJudul: "Ubah bentuk Langkah 1?",
+    ubahBentukIsi: "Isian pilihan yang tidak dipakai bentuk baru akan dihapus. Pertanyaan dan kalimat petunjuk tetap.",
+    ubahBentukYa: "Ubah bentuk",
+    isiBenarSalah: "Isi Benar dan Salah",
+    teksBenar: "Benar",
+    teksSalah: "Salah",
+    kalimatKe: "Kalimat {huruf} (dari situasi)",
   },
   aksi: {
     ajukan: "Ajukan",
@@ -645,6 +663,8 @@ export const TEKS_KONSOL = {
     PAKET_KEJADIAN_TIDAK_ADA: "Kejadian ini tidak ada di bank.",
     PAKET_KEJADIAN_KEMBAR: "Kejadian yang sama ada dua kali di paket.",
     PAKET_TITIK_KURANG: "Terlalu banyak kejadian di satu zona untuk titik yang tersedia di peta.",
+    BENTUK_JUMLAH: "Jumlah isian Langkah 1 tidak sesuai bentuknya.", // JS-27
+    KALIMAT_TIDAK_COCOK: "Untuk Pilih kalimat, situasi harus tepat 3 kalimat.", // JS-27
   },
   galat: {
     MASUK_SALAH: "Email atau sandi salah.",
@@ -838,6 +858,8 @@ export const TEKS_KONSOL = {
     tingkatKurang: "Kurang tepat",
     tingkatBerisiko: "Berisiko",
     petunjuk: "Petunjuk dipakai", // JS-09, P-47
+    bentukL1: "Langkah 1: bentuk", // JS-27 (P-52)
+    poinL1: "Langkah 1: poin", // JS-27 (P-52)
     durasi: "Durasi (menit)", // JS-25 (P-17): kolom terakhir kedua CSV
   },
   // JS-09 (P-7, P-9, P-46): pilihan skill di dialog Ruang baru, baris "Skill", dan tanda Petunjuk di rincian.

@@ -14,9 +14,14 @@ export function durasiSah(n: unknown): DurasiRuang {
   return (DURASI_RUANG as readonly unknown[]).includes(n) ? (n as DurasiRuang) : 15;
 }
 
-/** JS-25 (P-9): tambahan protokol yang diperlukan sambungan pemain ke ruang berdurasi ini: 1 untuk ronde 5 menit. */
-export function tambahanDiperlukan(durasiMenit: number): number {
-  return durasiMenit === 5 ? 1 : 0;
+/**
+ * Tambahan protokol yang diperlukan sambungan pemain ke ruang: 2 bila sedikitnya satu kejadian ruang berbentuk Langkah 1
+ * baru (JS-27, P-44), 1 untuk ronde 5 menit (JS-25, P-9), selain itu 0.
+ */
+export function tambahanDiperlukan(ruang: number | { durasiMenit: number; kejadian: readonly { isi: { langkah1: { bentuk?: unknown } } }[] }): number {
+  const durasi = typeof ruang === "number" ? ruang : ruang.durasiMenit;
+  if (typeof ruang !== "number" && ruang.kejadian.some((k) => k.isi.langkah1.bentuk !== undefined)) return 2;
+  return durasi === 5 ? 1 : 0;
 }
 
 /** JS-25 (P-9): angka `tambahan` dari alamat sambungan pemain; tidak ada atau tidak sah berarti 0. */

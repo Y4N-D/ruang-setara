@@ -4,8 +4,8 @@
 //
 // Seperti protokol.ts, skema di tingkat atas modul ditandai /* @__PURE__ */ dan isinya dibuat oleh fungsi.
 import { z } from "zod";
-import { BATAS_PESAN, PANJANG_TEKS } from "../protokol";
-import type { IsiKejadian } from "../tipe";
+import { BATAS_PESAN, BENTUK_BARU, PANJANG_TEKS, periksaPilihanBentuk, PILIHAN_BENTUK } from "../protokol";
+import type { BentukBaru, BentukLangkah1, IsiKejadian } from "../tipe";
 
 /** Versi bentuk berkas bank awal. */
 export const VERSI_BANK = 1;
@@ -16,6 +16,7 @@ export const PANJANG_KONTEN = {
   situasi: PANJANG_TEKS.situasi,
   pertanyaan: PANJANG_TEKS.pertanyaan,
   opsi1: PANJANG_TEKS.opsi1,
+  opsiKalimat: PANJANG_TEKS.opsiKalimat, // JS-27 (P-4): satu kalimat situasi di Pilih kalimat
   umpanBalik: PANJANG_TEKS.umpanBalik,
   petunjuk: PANJANG_TEKS.petunjuk,
   opsi2: PANJANG_TEKS.opsi2,
@@ -52,6 +53,18 @@ export const POLA_KONTEN = {
   idOpsi2: /^2[a-c]$/,
   sumber: /^https:\/\/\S+( · https:\/\/\S+){0,2}$/,
 } as const;
+
+/** JS-27 (P-1): bentuk baru yang boleh ditulis di `langkah1.bentuk`; tanpa isian berarti Pilih satu. */
+export { BENTUK_BARU };
+
+/** JS-27 (P-2 sampai P-4): jumlah pilihan Langkah 1 dan batas panjang teks pilihannya menurut bentuk. */
+export const ATURAN_BENTUK: Readonly<Record<"satu" | BentukBaru, { jumlah: number; panjangTeks: number }>> = PILIHAN_BENTUK;
+
+/** Bentuk Langkah 1 sebuah isi (P-1): "satu" bila isian `bentuk` tidak ada atau tidak dikenal. */
+export function bentukLangkah1(isi: { langkah1?: { bentuk?: unknown } } | null | undefined): BentukLangkah1 {
+  const b = isi?.langkah1?.bentuk;
+  return (BENTUK_BARU as readonly unknown[]).includes(b) ? (b as BentukBaru) : "satu";
+}
 
 /** Rujukan di berkas bank awal. Tanpa kolom status: semai selalu menulis `belum` (Architecture 10.6). */
 export interface RujukanBank {
@@ -104,15 +117,32 @@ const pola = (p: RegExp, pesan: string) => z.string().regex(p, pesan);
 const kodeKejadian = () => pola(POLA_KONTEN.kodeKejadian, "Kode kejadian berbentuk K-01.");
 const idRujukan = () => pola(POLA_KONTEN.idRujukan, "Id rujukan berbentuk JR-01.");
 
+// JS-27 (P-10): batas teks pilihan terpanjang semua bentuk; batas per bentuk diperiksa `langkah1`.
 const opsi1 = () =>
   z
     .object({
       id: pola(POLA_KONTEN.idOpsi1, "Id pilihan Langkah 1 adalah 1a, 1b, 1c, atau 1d."),
-      teks: teksPolos(PANJANG_KONTEN.opsi1),
+      teks: teksPolos(PANJANG_KONTEN.opsiKalimat),
       benar: z.boolean(),
       umpanBalik: teksPolos(PANJANG_KONTEN.umpanBalik),
     })
     .strict();
+
+/**
+ * JS-27 (P-1 sampai P-4, P-10, P-11): isi Langkah 1 menurut `bentuk`. Jumlah pilihan yang tidak sesuai bentuk menjadi
+ * `BENTUK_JUMLAH`, dan teks pilihan Pilih satu atau Dua pilihan yang lebih dari 90 karakter menjadi `TEKS_PANJANG`.
+ * Kejadian tanpa `bentuk` (Pilih satu) tetap sah dengan data yang sama persis seperti sebelum JS-27.
+ */
+const langkah1 = () =>
+  z
+    .object({
+      bentuk: z.enum(BENTUK_BARU).optional(),
+      pertanyaan: teksPolos(PANJANG_KONTEN.pertanyaan),
+      opsi: z.array(opsi1()).min(1).max(6),
+      petunjuk: teksPolos(PANJANG_KONTEN.petunjuk),
+    })
+    .strict()
+    .superRefine((l, ctx) => periksaPilihanBentuk(l.bentuk, l.opsi, ctx, ["opsi"]));
 const opsi2 = () =>
   z
     .object({
@@ -134,13 +164,7 @@ function buatSkemaIsiKejadian() {
         .min(BATAS_KONTEN.setTokohMin)
         .max(BATAS_KONTEN.setTokohMaks),
       situasi: teksPolos(PANJANG_KONTEN.situasi),
-      langkah1: z
-        .object({
-          pertanyaan: teksPolos(PANJANG_KONTEN.pertanyaan),
-          opsi: z.tuple([opsi1(), opsi1(), opsi1(), opsi1()]),
-          petunjuk: teksPolos(PANJANG_KONTEN.petunjuk),
-        })
-        .strict(),
+      langkah1: langkah1(),
       langkah2: z
         .object({
           pertanyaan: teksPolos(PANJANG_KONTEN.pertanyaan),
@@ -197,10 +221,11 @@ function buatSkemaBankAwal() {
 }
 
 /** Satu versi kejadian (Architecture 5.1 dan 5.4). Dipakai bank awal dan penyunting konsol. */
-export const skemaIsiKejadian: z.ZodType<IsiKejadian> = /* @__PURE__ */ buatSkemaIsiKejadian();
+// JS-27: jumlah pilihan per bentuk diperiksa `superRefine`, jadi hasil yang lolos selalu berbentuk `IsiKejadian`.
+export const skemaIsiKejadian: z.ZodType<IsiKejadian> = /* @__PURE__ */ buatSkemaIsiKejadian() as unknown as z.ZodType<IsiKejadian>;
 /** Satu rujukan di berkas bank awal. */
 export const skemaRujukanBank: z.ZodType<RujukanBank> = /* @__PURE__ */ buatSkemaRujukanBank();
 /** Satu paket di berkas bank awal. */
 export const skemaPaketBank: z.ZodType<PaketBank> = /* @__PURE__ */ buatSkemaPaketBank();
 /** Seluruh berkas `server/jejak-setara/seed/bank-awal.json`. */
-export const skemaBankAwal: z.ZodType<BankAwal> = /* @__PURE__ */ buatSkemaBankAwal();
+export const skemaBankAwal: z.ZodType<BankAwal> = /* @__PURE__ */ buatSkemaBankAwal() as unknown as z.ZodType<BankAwal>;

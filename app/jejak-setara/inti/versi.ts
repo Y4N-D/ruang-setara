@@ -9,4 +9,6 @@ export const PROTOKOL_VERSI = 6;
 // Tambahan protokol (JS-25, P-8): naik bila pesan yang sudah ada mendapat nilai baru yang tidak dikenal kode lama, tetapi
 // kode lama tetap sah untuk ruang yang tidak memakai nilai itu. Tambahan 1 sejak JS-25: `durasiMenit` 5 di
 // `selamat_datang` dan `info_kelas`. Layar pemain menyambung dengan `?tambahan=1`, dan `/api/sehat` memuat angka ini.
-export const PROTOKOL_TAMBAHAN = 1;
+// Tambahan 2 sejak JS-27 (P-44): bentuk Langkah 1 baru di `kejadian_terbuka`, `petunjuk`, `hasil_1`, dan `selesai`.
+// Ruang yang memuat bentuk baru memerlukan tambahan 2; layar pemain menyambung dengan `?tambahan=2`.
+export const PROTOKOL_TAMBAHAN = 2;

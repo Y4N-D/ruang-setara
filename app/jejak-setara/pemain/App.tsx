@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AksiDialog } from "../bersama/DialogKejadian";
 import {
+  arahanPertama,
   aturPetunjuk,
   aturRingkas,
   bolehTekan,
@@ -147,6 +148,8 @@ export default function App() {
   const pewaktuPeriksa = useRef<number | null>(null);
   const [ruangUji, setRuangUji] = useState(false);
   const jumlahPemainRef = useRef(0);
+  /** JS-27 (P-20): bentuk Langkah 1 baru yang arahannya sudah tampil dalam ronde ini. */
+  const bentukDilihat = useRef(new Set<string>());
 
   const aturDialog = useCallback(
     (d: KeadaanDialog | null) => {
@@ -169,6 +172,7 @@ export default function App() {
 
   /** Rekap hanya disimpan di memori tab; dikosongkan saat bergabung ke ruang lain atau kembali ke awal. */
   const hapusRekap = useCallback(() => {
+    bentukDilihat.current.clear(); // JS-27 (P-20): arahan bentuk dihitung per ronde
     setRekap(null);
     rekapBerakhirRef.current = null;
     setRekapBerakhir(null);
@@ -352,7 +356,9 @@ export default function App() {
           if (ada && ada.kejadianId === p.kejadianId && (p.langkah === 1 || ada.hasil1)) break;
           // JS-09 (P-27): tombol Petunjuk hanya bila Petunjuk aktif di ruang, dengan muatan dari `pribadi` terakhir.
           const muatanPetunjuk = mesin.skill.ruang.includes("petunjuk") ? mesin.skill.muatan.petunjuk : null;
-          aturDialog(bukaDialog(p, titik ? nomorZona(titik.x, titik.y) : 1, area.ringkas, Date.now(), muatanPetunjuk));
+          // JS-27 (P-20, D-2 a): arahan bentuk baru hanya pada kemunculan pertama bentuk itu dalam ronde (memori tab).
+          const arahan = p.langkah === 1 && arahanPertama(bentukDilihat.current, p.bentuk);
+          aturDialog(bukaDialog(p, titik ? nomorZona(titik.x, titik.y) : 1, area.ringkas, Date.now(), muatanPetunjuk, arahan));
           break;
         }
         case "petunjuk": {
@@ -361,8 +367,9 @@ export default function App() {
           if (!d) break;
           const baru = terimaPetunjuk(d, p);
           if (baru === d) break;
-          if (d.petunjuk?.dicoret !== p.opsiDicoret) {
-            umumkan(isiTeks(TEKS.skill.umumPetunjuk, { kalimat: p.kalimat }));
+          if (d.petunjuk?.kalimat !== p.kalimat || d.petunjuk?.dicoret !== (p.opsiDicoret ?? null)) {
+            // JS-27 (P-32): Petunjuk tanpa coretan (Dua pilihan) hanya mengumumkan kalimatnya.
+            umumkan(isiTeks(p.opsiDicoret === undefined ? TEKS.skill.umumPetunjukSaja : TEKS.skill.umumPetunjuk, { kalimat: p.kalimat }));
             putar("skill"); // JS-14 (P-22)
           }
           aturDialog(baru);

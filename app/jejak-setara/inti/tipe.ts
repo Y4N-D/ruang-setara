@@ -23,6 +23,37 @@ export interface Opsi2 {
   terjadi: string;
 }
 
+/**
+ * Bentuk Langkah 1 (spesifikasi JS-27, P-1). "satu" (Pilih satu) tidak pernah ditulis di isi: kejadian tanpa isian
+ * `bentuk` adalah Pilih satu. JS-27a membangun `dua` dan `kalimat`; bentuk lain menyusul di JS-27b sampai JS-27d.
+ */
+export type BentukLangkah1 = "satu" | "dua" | "kalimat" | "beberapa" | "kelompok" | "urut" | "pasang" | "susun";
+/** Bentuk baru yang sudah dibangun dan boleh ditulis di isi kejadian (JS-27a). */
+export type BentukBaru = "dua" | "kalimat";
+
+/** Pilih satu (P-2): tepat 4 pilihan berid 1a–1d, tepat satu benar; tanpa isian `bentuk`. */
+export interface Langkah1Satu {
+  bentuk?: undefined;
+  pertanyaan: string;
+  opsi: [Opsi1, Opsi1, Opsi1, Opsi1];
+  petunjuk: string;
+}
+/** Dua pilihan (P-3): tepat 2 pilihan berid 1a–1b, tepat satu benar, urutan tetap. */
+export interface Langkah1Dua {
+  bentuk: "dua";
+  pertanyaan: string;
+  opsi: [Opsi1, Opsi1];
+  petunjuk: string;
+}
+/** Pilih kalimat (P-4): ketiga kalimat situasi menurut urutan cerita (id 1a–1c, teks ≤ 160), tepat satu benar. */
+export interface Langkah1Kalimat {
+  bentuk: "kalimat";
+  pertanyaan: string;
+  opsi: [Opsi1, Opsi1, Opsi1];
+  petunjuk: string;
+}
+export type IsiLangkah1 = Langkah1Satu | Langkah1Dua | Langkah1Kalimat;
+
 /** Satu versi kejadian (Architecture 5.1). */
 export interface IsiKejadian {
   kode: string; // "K-13"
@@ -30,7 +61,7 @@ export interface IsiKejadian {
   zona: ZonaId;
   setTokoh: string[]; // kunci tokoh dan properti dari manifest
   situasi: string; // paling banyak 3 kalimat
-  langkah1: { pertanyaan: string; opsi: [Opsi1, Opsi1, Opsi1, Opsi1]; petunjuk: string };
+  langkah1: IsiLangkah1; // JS-27: menurut bentuk (P-1 sampai P-4)
   langkah2: { pertanyaan: string; opsi: [Opsi2, Opsi2, Opsi2] };
   kartu: { hak: string; kewajiban: string; rujukan: string[] }; // id rujukan JR-xx
   topik: string; // misalnya "Hak atas kesehatan"

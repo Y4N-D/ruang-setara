@@ -2,7 +2,7 @@
 // Semua fungsi murni: waktu, keadaan pemain, dan benih masuk sebagai parameter, dan tidak ada yang
 // disimpan di modul ini. Server memakainya sebagai sumber kebenaran; klien hanya untuk tampilan.
 import { benih, kocok } from "./acak";
-import type { IsiKejadian, KeadaanSkill, KotakJenis, Masa, PemainRingkas, Posisi, SkillId, Tingkat, TitikPeta, ZonaId } from "./tipe";
+import type { IsiKejadian, IsiLangkah1, KeadaanSkill, KotakJenis, Masa, PemainRingkas, Posisi, SkillId, Tingkat, TitikPeta, ZonaId } from "./tipe";
 
 /** Galat aturan atau data yang dikenali, dengan kode tetap (misalnya `TITIK_TIDAK_CUKUP`, `PETA_CACAT`). */
 export class GalatInti extends Error {
@@ -82,6 +82,19 @@ export const POIN = { langkah1Benar: 40, tepat: 60, kurang: 25, berisiko: 0 } as
 /** Poin satu kejadian: Langkah 1 benar 40, ditambah poin tingkat Langkah 2; hasilnya 0–100. */
 export function poinKejadian(langkah1Benar: boolean, tingkat: Tingkat): number {
   return (langkah1Benar ? POIN.langkah1Benar : 0) + POIN[tingkat];
+}
+
+/**
+ * JS-27 (P-13): poin Langkah 1 dari isi Langkah 1 dan jawaban ringkas berisi id asli (`langkah1_opsi`, P-41). Pilih
+ * satu, Dua pilihan, dan Pilih kalimat: 40 bila pilihan itu benar, selain itu 0. Jawaban yang tidak dikenal bernilai 0.
+ */
+export function poinLangkah1(langkah1: { opsi: readonly Pick<IsiLangkah1["opsi"][number], "id" | "benar">[] }, jawaban: string): number {
+  return langkah1.opsi.some((o) => o.id === jawaban && o.benar) ? POIN.langkah1Benar : 0;
+}
+
+/** JS-27 (P-14): "Langkah 1 benar" berarti Langkah 1 mendapat 40 poin, untuk semua bentuk. */
+export function langkah1Tepat(poin: number): boolean {
+  return poin === POIN.langkah1Benar;
 }
 
 /** Nilai yang menentukan peringkat. */

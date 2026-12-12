@@ -3,6 +3,7 @@
 // jeda menggeser masa aktif, jeda 2 detik, dan kotak tanpa menulis ulang baris (P-12). Pesan memakai jam server (P-13).
 // JS-18: kelima skill di `pribadi`, 31 kotak, Teropong yang aktif, dan syarat pindah halte Angkot (P-10, P-14, P-22).
 import { acakBerbenih, benih } from "../../../../app/jejak-setara/inti/acak";
+import { bentukLangkah1 } from "../../../../app/jejak-setara/inti/konten/skema";
 import {
   bolehPakaiSkill,
   halteDekat,
@@ -250,9 +251,13 @@ export function pilihSasaran(
 // ---------------------------------------------------------------------------------------------
 // Petunjuk (P-6)
 
-/** Id asli pilihan keliru Langkah 1 yang dicoret Petunjuk: acak berbenih (benihRuang, pemainId, kode, "petunjuk"). */
+/**
+ * Id asli pilihan keliru Langkah 1 yang dicoret Petunjuk: acak berbenih (benihRuang, pemainId, kode, "petunjuk").
+ * JS-27 (P-29, P-43): Pilih kalimat juga mencoret satu kalimat keliru; Dua pilihan tanpa efek (teks kosong).
+ */
 export function pilihCoretan(benihRuang: number, pemainId: string, kode: string, isi: Pick<IsiKejadian, "langkah1">): string {
-  const keliru = isi.langkah1.opsi.filter((o) => !o.benar);
+  if (bentukLangkah1(isi) === "dua") return "";
+  const keliru = (isi.langkah1.opsi as readonly IsiKejadian["langkah1"]["opsi"][number][]).filter((o) => !o.benar);
   const acak = acakBerbenih(benih(benihRuang, pemainId, kode, "petunjuk"));
   return keliru[Math.min(keliru.length - 1, Math.floor(acak() * keliru.length))].id;
 }

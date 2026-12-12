@@ -3,7 +3,10 @@
 // konsol JS-12. Komponen DialogKejadian hanya membaca keadaan ini dan meneruskan aksi pemain.
 // JS-09: tombol Petunjuk di Langkah 1, pilihan yang dicoret, dan "+1 Kompas" di kartu dampak (spesifikasi JS-09, P-27
 // sampai P-32, P-44).
+// JS-27a (P-20 sampai P-23, P-29): bentuk Langkah 1 Dua pilihan dan Pilih kalimat, chip dan arahan bentuk, serta Petunjuk
+// tanpa coretan. Kejadian Pilih satu tidak membawa isian `bentuk` dan `arahan`, sehingga keadaannya sama dengan v1.2.
 import type { PesanServerPemain } from "../inti/protokol";
+import type { BentukBaru } from "../inti/tipe";
 
 /** Mode ringkas dipakai bila tinggi area dialog kurang dari 560 px CSS (P-39; Design System 3.5). */
 export const BATAS_DIALOG_RINGKAS_PX = 560;
@@ -35,7 +38,10 @@ export interface KeadaanPetunjuk {
   muatan: number;
   /** Jam lokal saat tombol ditekan, sampai `petunjuk` tiba (paling lama 2 detik); 0 bila tidak menunggu. */
   menunggu: number;
-  /** Sudah dipakai untuk kejadian ini: kalimat petunjuk (boleh kosong di pratinjau) dan id pilihan yang dicoret. */
+  /**
+   * Sudah dipakai untuk kejadian ini: kalimat petunjuk (boleh kosong di pratinjau) dan id pilihan yang dicoret. JS-27:
+   * `kalimat` bukan null berarti Petunjuk sudah dipakai; `dicoret` tetap null untuk Petunjuk tanpa coretan (Dua pilihan).
+   */
   kalimat: string | null;
   dicoret: string | null;
 }
@@ -65,6 +71,10 @@ export interface KeadaanDialog {
   petunjuk: KeadaanPetunjuk | null;
   /** JS-09 (P-32): "+1 Kompas" di kepala kartu dampak. */
   tambahKompas: boolean;
+  /** JS-27 (P-1, P-20): bentuk Langkah 1 baru; tidak ada untuk Pilih satu. */
+  bentuk?: BentukBaru;
+  /** JS-27 (P-20, D-2 a): baris arahan tampil karena ini kemunculan pertama bentuk itu dalam ronde. */
+  arahan?: boolean;
 }
 
 export function modeRingkas(tinggiAreaPx: number): boolean {
@@ -77,9 +87,9 @@ const tampilanLangkah2 = (ringkas: boolean): Tampilan => (ringkas ? "pilihan2" :
  * Dialog baru dari `kejadian_terbuka` (P-28, P-41, P-42). JS-09: `muatanPetunjuk` bernilai null bila Petunjuk dimatikan
  * di ruang, sehingga tombolnya tidak tampil (P-10, P-27).
  */
-export function bukaDialog(p: Pesan<"kejadian_terbuka">, zona: number, ringkas: boolean, sekarang: number, muatanPetunjuk: number | null = null): KeadaanDialog {
+export function bukaDialog(p: Pesan<"kejadian_terbuka">, zona: number, ringkas: boolean, sekarang: number, muatanPetunjuk: number | null = null, arahan = false): KeadaanDialog {
   const l2 = p.langkah === 2;
-  return {
+  const d: KeadaanDialog = {
     kejadianId: p.kejadianId,
     judul: p.judul,
     situasi: p.situasi,
@@ -98,6 +108,32 @@ export function bukaDialog(p: Pesan<"kejadian_terbuka">, zona: number, ringkas: 
     petunjuk: muatanPetunjuk === null ? null : { muatan: muatanPetunjuk, menunggu: 0, kalimat: null, dicoret: null },
     tambahKompas: false,
   };
+  // JS-27 (P-20): isian bentuk dan arahan hanya untuk bentuk baru.
+  if (p.bentuk) {
+    d.bentuk = p.bentuk;
+    d.arahan = arahan;
+  }
+  return d;
+}
+
+/**
+ * JS-27 (P-20, D-2 a): benar bila ini kemunculan pertama bentuk baru itu dalam ronde, lalu mencatatnya di `dilihat`
+ * (memori tab, tidak dikirim ke server). Pilih satu tidak punya arahan.
+ */
+export function arahanPertama(dilihat: Set<string>, bentuk: BentukBaru | undefined): boolean {
+  if (!bentuk || dilihat.has(bentuk)) return false;
+  dilihat.add(bentuk);
+  return true;
+}
+
+/** JS-27 (P-23): Pilih kalimat menampilkan pilihan Langkah 1 dalam satu kolom menurut urutan cerita. */
+export function pilihanSatuKolom(d: Pick<KeadaanDialog, "bentuk">): boolean {
+  return d.bentuk === "kalimat";
+}
+
+/** JS-27 (P-29): Petunjuk sudah dipakai untuk kejadian ini, dengan atau tanpa coretan. */
+export function petunjukDipakai(d: Pick<KeadaanDialog, "petunjuk">): boolean {
+  return d.petunjuk !== null && d.petunjuk.kalimat !== null;
 }
 
 /** Ukuran layar berubah: tampilan dipetakan ke mode baru tanpa menghapus pilihan. */
@@ -193,17 +229,20 @@ export function aturPetunjuk(d: KeadaanDialog, ubah: Partial<KeadaanPetunjuk>): 
  */
 export function tekanPetunjuk(d: KeadaanDialog, sekarang: number): KeadaanDialog | null {
   const pt = d.petunjuk;
-  return pt && pt.muatan > 0 && !pt.dicoret && !pt.menunggu && (d.tampilan === "langkah1" || d.tampilan === "pilihan1") && bolehTekan(d, sekarang) ? aturPetunjuk(d, { menunggu: sekarang }) : null;
+  return pt && pt.muatan > 0 && pt.kalimat === null && !pt.menunggu && (d.tampilan === "langkah1" || d.tampilan === "pilihan1") && bolehTekan(d, sekarang) ? aturPetunjuk(d, { menunggu: sekarang }) : null;
 }
 
 /**
  * `petunjuk` (JS-09, P-29, P-30): kalimat dan pilihan yang dicoret untuk dialog kejadian itu selama Langkah 1 belum
  * dikunci; pilihan yang dicoret dilepas bila sedang terpilih. Untuk kejadian lain atau sesudah Langkah 1: diabaikan.
+ * JS-27 (P-29): Dua pilihan menerima Petunjuk tanpa `opsiDicoret` (kalimat saja); bentuk lain wajib membawa coretan.
  */
-export function terimaPetunjuk(d: KeadaanDialog, p: { kejadianId: string; kalimat: string; opsiDicoret: string }): KeadaanDialog {
+export function terimaPetunjuk(d: KeadaanDialog, p: { kejadianId: string; kalimat: string; opsiDicoret?: string }): KeadaanDialog {
   const pt = d.petunjuk;
-  if (!pt || d.kejadianId !== p.kejadianId || d.hasil1 !== null || d.bukaLangkah2 || !d.opsi1.some((o) => o.id === p.opsiDicoret)) return d;
-  return { ...d, petunjuk: { ...pt, menunggu: 0, kalimat: p.kalimat, dicoret: p.opsiDicoret }, pilihan1: d.pilihan1 === p.opsiDicoret ? null : d.pilihan1 };
+  if (!pt || d.kejadianId !== p.kejadianId || d.hasil1 !== null || d.bukaLangkah2) return d;
+  const dicoretBaru = p.opsiDicoret ?? null;
+  if (dicoretBaru === null ? d.bentuk !== "dua" : !d.opsi1.some((o) => o.id === dicoretBaru)) return d;
+  return { ...d, petunjuk: { ...pt, menunggu: 0, kalimat: p.kalimat, dicoret: dicoretBaru }, pilihan1: dicoretBaru !== null && d.pilihan1 === dicoretBaru ? null : d.pilihan1 };
 }
 
 /** `hasil_2`: kartu dampak (P-46). */
@@ -226,7 +265,7 @@ export function tombolKaki(d: KeadaanDialog): TombolKaki[] {
   const tutup: TombolKaki = { aksi: "tutup", utama: false, aktif: true };
   const kunciTombol = (ada: boolean): TombolKaki => ({ aksi: "kunci", utama: true, aktif: ada });
   const pt = d.petunjuk;
-  const petunjuk: TombolKaki[] = pt ? [{ aksi: "petunjuk", utama: false, aktif: pt.muatan > 0 && !pt.dicoret && !pt.menunggu }] : [];
+  const petunjuk: TombolKaki[] = pt ? [{ aksi: "petunjuk", utama: false, aktif: pt.muatan > 0 && pt.kalimat === null && !pt.menunggu }] : [];
   const kunci1 = kunciTombol(d.pilihan1 !== null && !pt?.menunggu);
   switch (d.tampilan) {
     case "langkah1":

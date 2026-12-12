@@ -2,7 +2,7 @@
 import type { RingkasanHasilRuang } from "../../../../app/jejak-setara/inti/hasil";
 import { BATAS_PESAN, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
 import type { KejadianRuang } from "../../../../app/jejak-setara/inti/tipe";
-import type { JawabanRuang } from "./kejadian-ruang";
+import { poinLangkah1Jawaban, type JawabanRuang } from "./kejadian-ruang";
 
 export type ButirRekap = Extract<PesanServerPemain, { t: "selesai" }>["rekap"][number];
 
@@ -17,7 +17,7 @@ export function susunRekap(kejadian: readonly KejadianRuang[], jawaban: Readonly
   for (const kj of kejadian) {
     const j = jawaban.get(kj.kode);
     if (!j || j.langkah1Opsi === null || j.langkah1Benar === null || j.langkah1Pada === null) continue;
-    const opsi1 = kj.isi.langkah1.opsi;
+    const opsi1: readonly KejadianRuang["isi"]["langkah1"]["opsi"][number][] = kj.isi.langkah1.opsi;
     const pilihan1 = opsi1.find((o) => o.id === j.langkah1Opsi);
     const benar1 = opsi1.find((o) => o.benar);
     if (!pilihan1 || !benar1) continue;
@@ -29,6 +29,8 @@ export function susunRekap(kejadian: readonly KejadianRuang[], jawaban: Readonly
       pilihan1: pilihan1.teks,
       benar1: j.langkah1Benar,
       opsiBenar1: benar1.teks,
+      // JS-27 (P-36): bentuk dan poin Langkah 1 hanya untuk kejadian berbentuk baru.
+      ...(kj.isi.langkah1.bentuk ? { bentuk1: kj.isi.langkah1.bentuk, poin1: poinLangkah1Jawaban(j) } : {}),
       pilihan2: pilihan2?.teks ?? null,
       tingkat2: pilihan2?.tingkat ?? null,
       opsiTepat2: opsi2.filter((o) => o.tingkat === "tepat").map((o) => o.teks),

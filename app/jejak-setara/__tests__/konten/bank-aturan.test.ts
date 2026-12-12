@@ -59,7 +59,8 @@ const CONTOH_KEJADIAN: [KodeTemuan, string, unknown][] = [
   ["FORMAT", "kunci NPC_Bayu", ubah((k) => (k.setTokoh = ["NPC_Bayu"]))],
   ["FORMAT", "id pilihan x1", ubah((k) => (k.langkah1.opsi[0].id = "x1"))],
   ["FORMAT", "id rujukan R-08", ubah((k) => (k.kartu.rujukan = ["R-08"]))],
-  ["JUMLAH", "tiga pilihan Langkah 1", mentah((k) => (k.langkah1 as { opsi: unknown[] }).opsi.pop())],
+  ["BENTUK_JUMLAH", "tiga pilihan Langkah 1", mentah((k) => (k.langkah1 as { opsi: unknown[] }).opsi.pop())], // JS-27 (P-11): sebelumnya JUMLAH
+  ["KALIMAT_TIDAK_COCOK", "Pilih kalimat dengan pilihan yang bukan kalimat situasi", mentah((k) => ((k.langkah1 as { bentuk?: string; opsi: unknown[] }).bentuk = "kalimat"))], // JS-27
   ["JUMLAH", "set tokoh kosong", ubah((k) => (k.setTokoh = []))],
   ["JUMLAH", "lima kunci set tokoh", ubah((k) => (k.setTokoh = ["obj_bola", "obj_dompet", "obj_gerobak", "obj_motor", "obj_halte"]))],
   ["JUMLAH", "rujukan kosong", ubah((k) => (k.kartu.rujukan = []))],
@@ -185,9 +186,9 @@ describe("periksaPaketPeta (P-16)", () => {
 });
 
 describe("kode temuan", () => {
-  it("27 kode unik; dua peringatan (tabel kode temuan)", () => {
-    expect(KODE_TEMUAN).toHaveLength(27);
-    expect(new Set(KODE_TEMUAN).size).toBe(27);
+  it("29 kode unik; dua peringatan (tabel kode temuan; JS-27a menambah BENTUK_JUMLAH dan KALIMAT_TIDAK_COCOK)", () => {
+    expect(KODE_TEMUAN).toHaveLength(29);
+    expect(new Set(KODE_TEMUAN).size).toBe(29);
     expect([...KODE_PERINGATAN].sort()).toEqual(["KAPITAL_TENGAH", "RUJUKAN_TIDAK_DIPAKAI"]);
   });
 

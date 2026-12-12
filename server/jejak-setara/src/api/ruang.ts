@@ -488,6 +488,8 @@ async function rincian(request: Request, env: Env, id: string, bagian: string): 
     poin: j.poin,
     waktuMenjawabMs: j.waktuMenjawabMs,
     petunjukDipakai: j.petunjukDipakai, // JS-09, P-46
+    // JS-27 (P-51): bentuk dan poin Langkah 1 hanya untuk kejadian berbentuk baru.
+    ...(j.bentukL1 === "dua" || j.bentukL1 === "kalimat" ? { bentuk1: j.bentukL1, poin1: j.poinL1 } : {}),
   }));
   return jawabJson({ peserta: { id: p.id, nama: p.nama_samaran }, jawaban: daftar }, 200);
 }

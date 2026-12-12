@@ -123,6 +123,13 @@ export const TEKS = {
     tepat: "Tepat",
     belumTepat: "Belum tepat",
     poin: "+{poin}",
+    // JS-27 (P-20): chip dan arahan bentuk Langkah 1 baru (JS-27a: Dua pilihan dan Pilih kalimat).
+    langkahBentuk: "Langkah {n} dari 2 · {bentuk}",
+    bentuk: { dua: "Dua pilihan", kalimat: "Pilih kalimat" },
+    arahan: {
+      dua: "Pilih satu dari dua pilihan, lalu kunci jawaban.",
+      kalimat: "Ketuk kalimat dari situasi yang menjawab pertanyaan, lalu kunci jawaban.",
+    },
   },
   kartu: {
     tingkat: { tepat: "Tepat", kurang: "Kurang tepat", berisiko: "Berisiko" },
@@ -225,6 +232,7 @@ export const TEKS = {
     dipakai: "Petunjuk dipakai",
     dicoret: "dicoret Petunjuk",
     umumPetunjuk: "Petunjuk: {kalimat} Satu pilihan dicoret.",
+    umumPetunjukSaja: "Petunjuk: {kalimat}", // JS-27 (P-29, P-32): Petunjuk tanpa coretan (Dua pilihan)
     // JS-18 (spesifikasi JS-18, bagian "Teks yang tampil (final)"): Teropong dan Angkot.
     teropong: "Teropong",
     angkot: "Angkot",

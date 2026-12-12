@@ -2,10 +2,11 @@
 // Architecture 8.3 dan 8.4). Murni: tanpa API Workers, jam, atau acak langsung. Inti ruang (inti-ruang.ts) memakai
 // fungsi-fungsi ini untuk penempatan, keterlihatan, urutan dan id pilihan per pemain, kunci, poin, skor, dan isi pesan.
 import { acakBerbenih, benih, kocok } from "../../../../app/jejak-setara/inti/acak";
-import { jarak, JANGKAUAN_PERIKSA_PX, POIN, tempatkanKejadian, terlihatDiLayar } from "../../../../app/jejak-setara/inti/aturan";
+import { jarak, JANGKAUAN_PERIKSA_PX, langkah1Tepat, POIN, poinLangkah1, tempatkanKejadian, terlihatDiLayar } from "../../../../app/jejak-setara/inti/aturan";
+import { bentukLangkah1 } from "../../../../app/jejak-setara/inti/konten/skema";
 import { pusatUbin } from "../../../../app/jejak-setara/inti/peta";
 import { PROTOKOL_VERSI, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
-import type { IsiKejadian, KejadianRuang, Posisi, Tingkat, TitikPeta, ZonaId } from "../../../../app/jejak-setara/inti/tipe";
+import type { BentukLangkah1, IsiKejadian, IsiLangkah1, KejadianRuang, Posisi, Tingkat, TitikPeta, ZonaId } from "../../../../app/jejak-setara/inti/tipe";
 
 /** Paket inti 16 yang dimuat ruang coba (P-1): sama dengan idPaket("Paket inti 16") di semai.mjs. */
 export const PAKET_RUANG_COBA = "9880c4d5-8294-51c9-971a-e95531a2e039";
@@ -37,11 +38,11 @@ export interface JawabanRuang {
   id1: string[];
   id2: string[];
   status: StatusJawaban;
-  langkah1Opsi: string | null; // id asli 1a–1d
-  langkah1Benar: boolean | null;
+  langkah1Opsi: string | null; // id asli 1a–1d; JS-27: jawaban ringkas per bentuk (P-41)
+  langkah1Benar: boolean | null; // JS-27 (P-14): poin Langkah 1 = 40
   langkah2Opsi: string | null; // id asli 2a–2c
   tingkat: Tingkat | null;
-  poin: number; // Langkah 1 + Langkah 2
+  poin: number; // Langkah 1 + Langkah 2; JS-27 (P-15): sebelum Langkah 2 dikunci berisi poin Langkah 1 saja
   dibukaPada: number;
   langkah1Pada: number | null;
   langkah2Pada: number | null;
@@ -132,9 +133,11 @@ export function titikBaruTerlihat(
 /**
  * Urutan dan id pilihan satu pemain untuk satu kejadian (P-29): urutan dikocok dengan benih (benihRuang, pemainId,
  * kode, "1" atau "2"), dan tujuh id 8 karakter diambil dari pembangkit berbenih (…, "id"); id kembar diambil ulang.
+ * JS-27 (P-39): Dua pilihan dan Pilih kalimat tidak diacak; Langkah 1-nya memakai id pertama dari keempat id Langkah 1,
+ * sehingga Pilih satu menghasilkan urutan dan id yang sama persis dengan v1.2.
  */
-export function urutanPilihan(benihRuang: number, pemainId: string, kode: string): Pick<JawabanRuang, "urutan1" | "urutan2" | "id1" | "id2"> {
-  const urutan1 = kocok([0, 1, 2, 3], benih(benihRuang, pemainId, kode, "1"));
+export function urutanPilihan(benihRuang: number, pemainId: string, kode: string, bentuk: BentukLangkah1 = "satu"): Pick<JawabanRuang, "urutan1" | "urutan2" | "id1" | "id2"> {
+  const urutan1 = bentuk === "dua" ? [0, 1] : bentuk === "kalimat" ? [0, 1, 2] : kocok([0, 1, 2, 3], benih(benihRuang, pemainId, kode, "1"));
   const urutan2 = kocok([0, 1, 2], benih(benihRuang, pemainId, kode, "2"));
   const acak = acakBerbenih(benih(benihRuang, pemainId, kode, "id"));
   const id: string[] = [];
@@ -143,15 +146,15 @@ export function urutanPilihan(benihRuang: number, pemainId: string, kode: string
     for (let i = 0; i < 8; i++) s += ABJAD_ID[Math.floor(acak() * ABJAD_ID.length)];
     if (!id.includes(s)) id.push(s);
   }
-  return { urutan1, urutan2, id1: id.slice(0, 4), id2: id.slice(4) };
+  return { urutan1, urutan2, id1: id.slice(0, urutan1.length), id2: id.slice(4) };
 }
 
-/** Jawaban baru saat kejadian pertama kali dibuka pemain (P-27). */
-export function jawabanBaru(benihRuang: number, pemainId: string, kode: string, sekarang: number): JawabanRuang {
+/** Jawaban baru saat kejadian pertama kali dibuka pemain (P-27). JS-27: `isi` menentukan bentuk Langkah 1 (P-39). */
+export function jawabanBaru(benihRuang: number, pemainId: string, kode: string, sekarang: number, isi?: Pick<IsiKejadian, "langkah1">): JawabanRuang {
   return {
     pemainId,
     kode,
-    ...urutanPilihan(benihRuang, pemainId, kode),
+    ...urutanPilihan(benihRuang, pemainId, kode, isi ? bentukLangkah1(isi) : "satu"),
     status: "langkah1",
     langkah1Opsi: null,
     langkah1Benar: null,
@@ -173,16 +176,24 @@ export function pilihanDariId<T>(opsi: readonly T[], urutan: readonly number[], 
 /** Mengunci Langkah 1 (P-31). Mengembalikan jawaban baru, atau null bila id pilihan tidak sah. */
 export function kunciLangkah1(k: KejadianRuang, j: JawabanRuang, opsiId: string, sekarang: number): JawabanRuang | null {
   if (j.status !== "langkah1") return null;
-  const pilihan = pilihanDariId(k.isi.langkah1.opsi, j.urutan1, j.id1, opsiId);
+  const opsi: readonly IsiLangkah1["opsi"][number][] = k.isi.langkah1.opsi;
+  const pilihan = pilihanDariId(opsi, j.urutan1, j.id1, opsiId);
   if (!pilihan) return null;
+  // JS-27 (P-13 sampai P-15): poin Langkah 1 per bentuk disimpan di `poin` sampai Langkah 2 dikunci.
+  const poin = poinLangkah1(k.isi.langkah1, pilihan.id);
   return {
     ...j,
     status: "langkah2",
     langkah1Opsi: pilihan.id,
-    langkah1Benar: pilihan.benar,
-    poin: pilihan.benar ? POIN.langkah1Benar : 0,
+    langkah1Benar: langkah1Tepat(poin),
+    poin,
     langkah1Pada: sekarang,
   };
+}
+
+/** JS-27 (P-15): poin Langkah 1 sebuah jawaban; sesudah Langkah 2 dikunci, poin tingkatnya dikurangkan. */
+export function poinLangkah1Jawaban(j: Pick<JawabanRuang, "poin" | "status" | "tingkat">): number {
+  return j.status === "selesai" && j.tingkat !== null ? Math.max(0, j.poin - POIN[j.tingkat]) : j.poin;
 }
 
 /** Mengunci Langkah 2 (P-32). Mengembalikan jawaban baru, atau null bila id pilihan tidak sah. */
@@ -195,7 +206,7 @@ export function kunciLangkah2(k: KejadianRuang, j: JawabanRuang, opsiId: string,
     status: "selesai",
     langkah2Opsi: pilihan.id,
     tingkat: pilihan.tingkat,
-    poin: (j.langkah1Benar ? POIN.langkah1Benar : 0) + POIN[pilihan.tingkat],
+    poin: j.poin + POIN[pilihan.tingkat], // JS-27 (P-15): poin Langkah 1 yang tersimpan, ditambah poin tingkat
     langkah2Pada: sekarang,
   };
 }
@@ -216,6 +227,8 @@ export function pesanTerbuka(k: KejadianRuang, j: JawabanRuang): PesanServer<"ke
     situasi: k.isi.situasi,
     setTokoh: [...k.isi.setTokoh],
     pertanyaan1: k.isi.langkah1.pertanyaan,
+    // JS-27: isian `bentuk` hanya untuk bentuk baru, sehingga pesan Pilih satu sama persis dengan v1.2.
+    ...(k.isi.langkah1.bentuk ? { bentuk: k.isi.langkah1.bentuk } : {}),
     opsi1: j.urutan1.map((i, p) => ({ id: j.id1[p], teks: k.isi.langkah1.opsi[i].teks })),
     langkah: j.status === "langkah1" ? 1 : 2,
   };
@@ -223,27 +236,31 @@ export function pesanTerbuka(k: KejadianRuang, j: JawabanRuang): PesanServer<"ke
 
 /**
  * JS-09 (P-28, P-30): `petunjuk` berisi kalimat petunjuk isi kejadian ruang dan id pilihan milik pemain untuk pilihan
- * yang dicoret (`opsiAsli` = id asli 1a–1d); null bila id asli itu tidak ada di isi.
+ * yang dicoret (`opsiAsli` = id asli 1a–1d); null bila id asli itu tidak ada di isi. JS-27 (P-29, P-41): `opsiAsli`
+ * kosong berarti Petunjuk tanpa efek (Dua pilihan), jadi `opsiDicoret` tidak dikirim.
  */
 export function pesanPetunjuk(k: KejadianRuang, j: JawabanRuang, opsiAsli: string): PesanServer<"petunjuk"> | null {
-  const posisi = j.urutan1.findIndex((i) => k.isi.langkah1.opsi[i]?.id === opsiAsli);
+  if (opsiAsli === "") return { v: PROTOKOL_VERSI, t: "petunjuk", kejadianId: k.kode, kalimat: k.isi.langkah1.petunjuk };
+  const opsi: readonly IsiLangkah1["opsi"][number][] = k.isi.langkah1.opsi;
+  const posisi = j.urutan1.findIndex((i) => opsi[i]?.id === opsiAsli);
   if (posisi < 0) return null;
   return { v: PROTOKOL_VERSI, t: "petunjuk", kejadianId: k.kode, kalimat: k.isi.langkah1.petunjuk, opsiDicoret: j.id1[posisi] };
 }
 
 /** `hasil_1` dari jawaban yang Langkah 1-nya sudah dikunci; juga untuk ulangan saat dibuka lagi (KT-13). */
 export function pesanHasil1(k: KejadianRuang, j: JawabanRuang): PesanServer<"hasil_1"> {
-  const opsi = k.isi.langkah1.opsi;
+  const opsi: readonly IsiLangkah1["opsi"][number][] = k.isi.langkah1.opsi;
   const posisiBenar = j.urutan1.findIndex((i) => opsi[i].benar);
   const dipilih = opsi.find((o) => o.id === j.langkah1Opsi) ?? opsi[j.urutan1[0]];
   const benar = j.langkah1Benar === true;
   const pesan: PesanServer<"hasil_1"> = {
     v: PROTOKOL_VERSI,
     t: "hasil_1",
+    ...(k.isi.langkah1.bentuk ? { bentuk: k.isi.langkah1.bentuk } : {}), // JS-27 (P-42)
     benar,
     opsiBenar: j.id1[posisiBenar],
     umpanBalik: dipilih.umpanBalik,
-    poin: benar ? POIN.langkah1Benar : 0,
+    poin: poinLangkah1Jawaban(j), // JS-27 (P-13): poin Langkah 1 per bentuk
     pertanyaan2: k.isi.langkah2.pertanyaan,
     opsi2: j.urutan2.map((i, p) => ({ id: j.id2[p], teks: k.isi.langkah2.opsi[i].teks })),
   };
@@ -285,10 +302,9 @@ export function hitungSkor(jawaban: Iterable<JawabanRuang>, waktuRondePada: (jam
   const h: SkorPemain = { skor: 0, waktuSkorMs: 0, langkah1Benar: 0, selesai: 0 };
   for (const j of jawaban) {
     h.skor += j.poin;
-    if (j.langkah1Benar && j.langkah1Pada !== null) {
-      h.langkah1Benar++;
-      h.waktuSkorMs = Math.max(h.waktuSkorMs, waktuRondePada(j.langkah1Pada));
-    }
+    if (j.langkah1Benar && j.langkah1Pada !== null) h.langkah1Benar++;
+    // JS-27 (P-15): waktu skor bertambah saat Langkah 1 dikunci dengan poin lebih dari 0, tidak hanya saat 40.
+    if (j.langkah1Pada !== null && j.status !== "langkah1" && poinLangkah1Jawaban(j) > 0) h.waktuSkorMs = Math.max(h.waktuSkorMs, waktuRondePada(j.langkah1Pada));
     if (j.status === "selesai") {
       h.selesai++;
       if (j.tingkat !== null && POIN[j.tingkat] > 0 && j.langkah2Pada !== null) h.waktuSkorMs = Math.max(h.waktuSkorMs, waktuRondePada(j.langkah2Pada));

@@ -1657,6 +1657,11 @@
   color: var(--js-dusk);
   font-size: 13px;
 }
+/* JS-27 (P-50): baris "Bentuk Langkah 1" di atas grafik Langkah 1. */
+.js-statistik-bentuk {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
 .js-statistik-rincian > a {
   justify-self: start;
 }

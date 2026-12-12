@@ -2,6 +2,7 @@
 // hanya menampilkan keadaan dari dialogKeadaan.ts dan meneruskan aksi pemain lewat `saatAksi`; aturan pilihan,
 // penguncian, dan masa tunggu ada di modul murni itu. Dipakai layar pemain dan, di JS-12, pratinjau konsol.
 // JS-09 (P-27 sampai P-32): tombol Petunjuk, kotak petunjuk, pilihan yang dicoret, dan "+1 Kompas" di kartu dampak.
+// JS-27a (P-20 sampai P-23): chip bentuk, baris arahan, Dua pilihan dalam satu baris, dan Pilih kalimat dalam satu kolom.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useKetik } from "../pemain/ketik";
 import { IKON } from "../assets/manifest";
@@ -15,6 +16,8 @@ import {
   langkahPilihan,
   opsiLangkah,
   opsiUmpanBalik,
+  petunjukDipakai,
+  pilihanSatuKolom,
   teksPilihanTepat,
   tombolKaki,
   type AksiKaki,
@@ -43,8 +46,17 @@ const EMOSI_KARTU: Readonly<Record<Tingkat, string>> = {
 
 /** Label tombol Petunjuk (JS-09, P-27): "Petunjuk ({n})", atau "Petunjuk dipakai" sesudah dipakai. */
 function labelPetunjuk(d: KeadaanDialog): string {
-  return d.petunjuk?.dicoret ? TEKS.skill.dipakai : isiTeks(TEKS.skill.tombolDialog, { n: d.petunjuk?.muatan ?? 0 });
+  return petunjukDipakai(d) ? TEKS.skill.dipakai : isiTeks(TEKS.skill.tombolDialog, { n: d.petunjuk?.muatan ?? 0 });
 }
+
+/** JS-27 (P-20): chip "Langkah 1 dari 2 · {bentuk}" selama Langkah 1 bentuk baru; selain itu "Langkah n dari 2". */
+function labelChip(d: KeadaanDialog): string {
+  const n = langkahChip(d);
+  return d.bentuk && n === 1 ? isiTeks(TEKS.dialog.langkahBentuk, { n, bentuk: TEKS.dialog.bentuk[d.bentuk] }) : isiTeks(TEKS.dialog.langkah, { n });
+}
+
+/** Id baris arahan bentuk; juga deskripsi kelompok pilihan Langkah 1 untuk pembaca layar (P-20). */
+const ID_ARAHAN = "js-dialog-arahan";
 
 export interface PropsDialogKejadian {
   d: KeadaanDialog;
@@ -175,8 +187,23 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
 
   const situasi = <KotakSituasi key={d.kejadianId} teks={d.situasi} kunci={d.kejadianId} aktif={ketik === true} saatHuruf={saatHurufKetik} />;
   const pertanyaan = (teks: string | undefined) => (teks ? <p className="js-pertanyaan">{teks}</p> : null);
+  // JS-27 (P-20, D-2 a): arahan tampil di bawah pertanyaan Langkah 1 pada kemunculan pertama bentuk itu dalam ronde, dan
+  // selalu menjadi deskripsi kelompok pilihan; bila tidak tampil, teksnya hanya untuk pembaca layar.
+  const teksArahan = d.bentuk ? TEKS.dialog.arahan[d.bentuk] : null;
+  const arahan = (tampil: boolean) =>
+    teksArahan ? (
+      <p id={ID_ARAHAN} className={tampil && d.arahan ? "js-arahan" : "js-sr"}>
+        {teksArahan}
+      </p>
+    ) : null;
+  const kolom1 = pilihanSatuKolom(d) ? "js-susun-opsi" : "js-kisi-opsi";
   const pilihan = (l: 1 | 2) => (
-    <div className={l === 1 ? "js-kisi-opsi" : "js-susun-opsi"} role="group" aria-label={l === 1 ? d.pertanyaan1 : d.hasil1?.pertanyaan2}>
+    <div
+      className={l === 1 ? kolom1 : "js-susun-opsi"}
+      role="group"
+      aria-label={l === 1 ? d.pertanyaan1 : d.hasil1?.pertanyaan2}
+      aria-describedby={l === 1 && teksArahan ? ID_ARAHAN : undefined}
+    >
       {opsi.map((o, i) => {
         const coret = l === 1 && dicoret(d, o.id);
         return (
@@ -227,6 +254,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
         <>
           {situasi}
           {pertanyaan(d.pertanyaan1)}
+          {arahan(true)}
           {kotakPetunjuk}
           {pilihan(1)}
         </>
@@ -237,6 +265,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
         <>
           {situasi}
           {pertanyaan(d.pertanyaan1)}
+          {arahan(true)}
         </>
       );
       break;
@@ -244,6 +273,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
       isi = (
         <>
           {kotakPetunjuk ?? pertanyaan(d.pertanyaan1)}
+          {arahan(kotakPetunjuk === null)}
           {pilihan(1)}
         </>
       );
@@ -256,7 +286,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
         </>
       ) : (
         <>
-          <div className="js-kisi-opsi">{terkunci}</div>
+          <div className={kolom1}>{terkunci}</div>
           {pita}
         </>
       );
@@ -326,7 +356,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
           <img className="js-ikon-zona" src={IKON[`ikon_zona_${d.zona}`]?.url} alt="" width={16} height={16} />
           <h2 id="js-dialog-judul">{d.judul}</h2>
           <span id="js-dialog-chip" className="js-chip">
-            {isiTeks(TEKS.dialog.langkah, { n: langkahChip(d) })}
+            {labelChip(d)}
           </span>
         </header>
         <div className="js-dialog-isi">{isi}</div>
@@ -336,7 +366,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
               key={b.aksi}
               type="button"
               data-aksi={b.aksi}
-              data-dipakai={b.aksi === "petunjuk" && d.petunjuk?.dicoret ? "ya" : undefined}
+              data-dipakai={b.aksi === "petunjuk" && petunjukDipakai(d) ? "ya" : undefined}
               className={`js-tombol js-tombol-dialog${b.utama ? " js-tombol-utama" : ""}`}
               aria-disabled={!b.aktif || d.mengunci ? true : undefined}
               onClick={() => {

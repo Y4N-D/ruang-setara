@@ -1,6 +1,6 @@
 # JS-27 — Variasi cara menjawab
 
-Status: **Disetujui (12 Des 2026)**: `Spesifikasi disetujui: JS-27` tanpa pilihan lain, jadi D-1 sampai D-4 = a. Berikutnya Build JS-27a. Dasarnya Plan JS-27 yang disetujui 12 Des 2026 (`Setuju: JS-27`, usulan 1 sampai 15 dan KT-20 = a), ditambah dua perubahan Plan yang disetujui pada hari yang sama (`Setuju: perubahan JS-27`, usulan 16 sampai 19 dan 22 sampai 28 = a). Bila usulan lama dan baru berbeda, usulan baru yang berlaku: 16 (nama "Dua pilihan", kunci data `dua`), 22 (empat bagian), 27 (data bentuk baru), dan 28 (16 naskah).
+Status: **Disetujui (12 Des 2026)**: `Spesifikasi disetujui: JS-27` tanpa pilihan lain, jadi D-1 sampai D-4 = a. JS-27a dibangun dan diuji 12 Des 2026 ([laporan](../tests/JS-27a-hasil.md); bagian "Catatan Build JS-27a" di akhir dokumen ini). Berikutnya keputusan Temuan 1 JS-27a, lalu Build JS-27b. Dasarnya Plan JS-27 yang disetujui 12 Des 2026 (`Setuju: JS-27`, usulan 1 sampai 15 dan KT-20 = a), ditambah dua perubahan Plan yang disetujui pada hari yang sama (`Setuju: perubahan JS-27`, usulan 16 sampai 19 dan 22 sampai 28 = a). Bila usulan lama dan baru berbeda, usulan baru yang berlaku: 16 (nama "Dua pilihan", kunci data `dua`), 22 (empat bagian), 27 (data bentuk baru), dan 28 (16 naskah).
 
 ## Ringkasan
 
@@ -718,3 +718,17 @@ Contoh Pilih kalimat memakai situasi tiga kalimat dengan `opsi[].teks` berisi ke
 | pasang | 3, 2, 1, 0 pasangan benar | 40, 25, 10, 0 |
 | susun | Sama dengan salah satu susunan benar | 40 |
 | | Selain itu | 0 |
+
+## Catatan Build JS-27a (12 Des 2026)
+
+Penafsiran Sesi A saat Build JS-27a, tanpa mengubah perilaku yang disetujui:
+
+1. **Hanya bentuk yang sudah dibangun.** Skema isi (`skema.ts`) dan protokol (`BENTUK_BARU` di `protokol.ts`) menerima `bentuk` `dua` dan `kalimat` saja; nilai bentuk JS-27b sampai JS-27d ditolak (`NILAI`) sampai bagiannya dibangun. Penyunting (P-60) menampilkan tiga tombol bentuk (Pilih satu, Dua pilihan, Pilih kalimat), dan tombol bentuk lain ditambahkan bagiannya masing-masing. `PROTOKOL_TAMBAHAN` tetap 2 untuk seluruh JS-27, karena keempat bagian dirilis bersama.
+2. **Isian protokol khusus bentuk lain ditunda** ke bagian yang membangunnya: `kanan1`, `kelompok1`, `awalan1`, `pilihanIds`, `kelompokIsi`, `pasanganIsi`, `jumlahBenar`, `tetap`, `rincian1`, `baris1`, dan `tepat` di `data_pembahasan`. JS-27a memasang `bentuk` di `kejadian_terbuka` dan `hasil_1`, `opsi1` 2 sampai 4 pilihan (teks sampai 160), `opsiDicoret` pilihan, `bentuk1` dan `poin1` di rekap, serta `bentuk1`, `menjawab1`, dan `tepatSemua1` di `data_pembahasan`. Jumlah dan panjang `opsi1` menurut bentuk diperiksa `superRefine` pada `skemaServerPemain`.
+3. **Teks.** Hanya kunci yang dipakai JS-27a ditambahkan (daftar `KUNCI_JS27A_*` di `kerangka.test.ts`). Teks "Sebagian benar" dan teks bentuk lain masuk bersama bagiannya, karena Dua pilihan dan Pilih kalimat tidak punya skor sebagian.
+4. **`tambahanDiperlukan`** menerima angka durasi (pemanggilan JS-25) atau `{ durasiMenit, kejadian }` (P-44), agar uji JS-25 tetap sah.
+5. **Kode temuan.** `BENTUK_JUMLAH` juga berlaku untuk Pilih satu, jadi contoh lama "tiga pilihan Langkah 1" di uji JS-05 kini menghasilkan `BENTUK_JUMLAH`, bukan `JUMLAH`; jumlah kode temuan menjadi 29. `KALIMAT_TIDAK_COCOK` selalu diletakkan di `langkah1.opsi`, sehingga tampil di bagian Langkah 1 penyunting. Urutan id (`OPSI_ID`) diperiksa untuk id Langkah 1; bank awal dan bank tambahan sudah memenuhinya.
+6. **Uji lama yang disesuaikan** hanya karena keluaran yang memang berubah: isi `/api/sehat` (`tambahan` 2), alamat sambungan `?tambahan=2`, jumlah kolom CSV jawaban (21), jumlah kode temuan, daftar kunci teks per spesifikasi, dan cara `protokol.test.ts` membaca daftar pesan `skemaServerPemain` (lewat `innerType`, karena skema itu kini dibungkus `superRefine`).
+7. **Kejadian uji P-70** di `e2e/jejak-setara/data/kejadian-variasi.json` memuat K-901 (Dua pilihan, Benar atau salah) dan K-902 (Pilih kalimat); K-903 sampai K-907 ditambahkan bagian berikutnya. Uji server dan ujung ke ujung menonaktifkan paket ujinya sesudah dipakai, agar uji lain yang membaca daftar paket aktif tidak terpengaruh.
+8. **Pita pratinjau** konsol tetap "Pratinjau. Di ronde, urutan pilihan diacak untuk setiap pemain." (teks JS-12), walaupun Dua pilihan dan Pilih kalimat tidak diacak. Teks itu tidak diubah karena tidak ada di bagian "Teks yang tampil" spesifikasi ini (Temuan 2 laporan JS-27a).
+

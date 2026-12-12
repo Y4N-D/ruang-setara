@@ -852,7 +852,7 @@ function terimaPeriksa(k: KeadaanRuang, o: Keluaran, p: PemainRuang, sid: string
   }
   if (!terlihatPemain(k, p.id).has(titik.id)) catatTerlihat(k, o, p, sid, kj, titik, sekarang);
   if (!j) {
-    j = jawabanBaru(k.ruang.benih, p.id, kj.kode, sekarang);
+    j = jawabanBaru(k.ruang.benih, p.id, kj.kode, sekarang, kj.isi); // JS-27 (P-39): urutan menurut bentuk
     simpanJawaban(k, o, kj, j);
   }
   bukaDialog(k, o, p, sid, kj.kode);
@@ -1985,13 +1985,20 @@ function kirimPapanKelas(k: KeadaanRuang, o: Keluaran, paksa: boolean): void {
 export function pesanDataPembahasan(k: KeadaanRuang, kj: KejadianRuang): PesanServerKelas {
   const hitung1 = new Map<string, number>();
   const hitung2 = new Map<string, number>();
+  let menjawab1 = 0;
+  let tepatSemua1 = 0;
   for (const p of pemainKelas(k)) {
     const j = k.jawaban.get(p.id)?.get(kj.kode);
     if (!j) continue;
-    if (j.langkah1Opsi) hitung1.set(j.langkah1Opsi, (hitung1.get(j.langkah1Opsi) ?? 0) + 1);
+    if (j.langkah1Opsi) {
+      hitung1.set(j.langkah1Opsi, (hitung1.get(j.langkah1Opsi) ?? 0) + 1);
+      menjawab1++;
+      if (j.langkah1Benar) tepatSemua1++;
+    }
     if (j.langkah2Opsi) hitung2.set(j.langkah2Opsi, (hitung2.get(j.langkah2Opsi) ?? 0) + 1);
   }
   const isi = kj.isi;
+  const opsi1: readonly KejadianRuang["isi"]["langkah1"]["opsi"][number][] = isi.langkah1.opsi;
   return {
     v: V,
     t: "data_pembahasan",
@@ -1999,7 +2006,9 @@ export function pesanDataPembahasan(k: KeadaanRuang, kj: KejadianRuang): PesanSe
     judul: isi.judul,
     situasi: isi.situasi,
     pertanyaan1: isi.langkah1.pertanyaan,
-    opsi1: isi.langkah1.opsi.map((x) => ({ id: x.id, teks: x.teks, benar: x.benar, jumlah: hitung1.get(x.id) ?? 0 })),
+    // JS-27 (P-37): bentuk, jumlah pemain yang mengunci Langkah 1, dan "Tepat semua" hanya untuk bentuk baru.
+    ...(isi.langkah1.bentuk ? { bentuk1: isi.langkah1.bentuk, menjawab1, tepatSemua1 } : {}),
+    opsi1: opsi1.map((x) => ({ id: x.id, teks: x.teks, benar: x.benar, jumlah: hitung1.get(x.id) ?? 0 })),
     pertanyaan2: isi.langkah2.pertanyaan,
     opsi2: isi.langkah2.opsi.map((x) => ({ id: x.id, teks: x.teks, tingkat: x.tingkat, terjadi: x.terjadi, jumlah: hitung2.get(x.id) ?? 0 })),
     kartu: { hak: isi.kartu.hak, kewajiban: isi.kartu.kewajiban, rujukan: kj.rujukan },

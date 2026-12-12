@@ -2,7 +2,9 @@
 // penyusun murni dari baris agregat, median dari hitungan per detik, kategori indeks kesulitan, dan urutan tabel.
 // Murni: tanpa DOM, React, jam, atau API Workers; dipakai server, konsol, dan uji.
 import { z } from "zod";
-import { persen, WAKTU_MAKS } from "./hasil";
+import { langkah1Tepat, poinLangkah1 } from "./aturan";
+import { persen, rataRata, WAKTU_MAKS } from "./hasil";
+import { BENTUK_BARU } from "./protokol";
 import { labelSah, normalkanLabel } from "./ruang";
 
 /** Versi dengan jawaban selesai kurang dari ini bertanda "Data sedikit" (P-19, usulan 7a). */
@@ -26,7 +28,7 @@ export const skemaStatistikKejadian = z.object({
   selesai: bulat(),
   benar1: bulat(),
   ketepatan1: persenNull,
-  pilihan1: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean(), n: bulat() })).length(4),
+  pilihan1: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean(), n: bulat() })).min(2).max(4), // JS-27: 2–4 menurut bentuk
   pilihan2: z.array(z.object({ id: z.string(), teks: z.string(), tingkat, n: bulat() })).length(3),
   tingkat: z.object({ tepat: persenNull, kurang: persenNull, berisiko: persenNull }),
   penuh: bulat(),
@@ -34,6 +36,9 @@ export const skemaStatistikKejadian = z.object({
   medianDetik: bulat().nullable(),
   keliruTerbanyak: z.string().nullable(),
   petunjuk: persenNull,
+  // JS-27 (P-50): hanya untuk kejadian berbentuk baru; pilihan agar konsol tetap membaca Worker lama.
+  bentuk1: z.enum(BENTUK_BARU).optional(),
+  poin1Rata: z.number().min(0).max(40).nullable().optional(),
 });
 export type StatistikKejadian = z.infer<typeof skemaStatistikKejadian>;
 
@@ -109,7 +114,11 @@ export interface BarisAgregat {
 const skemaIsiStatistik = z.object({
   judul: z.string(),
   zona: z.string(),
-  langkah1: z.object({ pertanyaan: z.string(), opsi: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean() })).length(4) }),
+  langkah1: z.object({
+    bentuk: z.enum(BENTUK_BARU).optional(), // JS-27: tanpa isian berarti Pilih satu
+    pertanyaan: z.string(),
+    opsi: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean() })).min(2).max(4),
+  }),
   langkah2: z.object({ pertanyaan: z.string(), opsi: z.array(z.object({ id: z.string(), teks: z.string(), tingkat })).length(3) }),
 });
 
@@ -156,6 +165,8 @@ interface Kumpulan {
   dijawab: number;
   selesai: number;
   benar1: number;
+  /** JS-27 (P-50): jumlah poin Langkah 1 semua jawaban, untuk rata-rata. */
+  poin1: number;
   penuh: number;
   np: number;
   pt: number;
@@ -174,7 +185,7 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
     }
     const hasil = skemaIsiStatistik.safeParse(data);
     if (!hasil.success) continue;
-    isi.set(v.id, { versi: v, isi: hasil.data, n1: new Map(), n2: new Map(), dijawab: 0, selesai: 0, benar1: 0, penuh: 0, np: 0, pt: 0, detik: [] });
+    isi.set(v.id, { versi: v, isi: hasil.data, n1: new Map(), n2: new Map(), dijawab: 0, selesai: 0, benar1: 0, poin1: 0, penuh: 0, np: 0, pt: 0, detik: [] });
   }
   for (const b of baris) {
     const x = isi.get(b.v);
@@ -185,16 +196,20 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
     }
     const o1 = x.isi.langkah1.opsi.find((o) => o.id === b.o1);
     if (!o1) continue;
+    // JS-27 (P-14): Langkah 1 benar berarti 40 poin; satu, dua, dan kalimat memakai satu id seperti sebelumnya.
+    const poin1 = poinLangkah1(x.isi.langkah1, o1.id);
+    const tepat1 = langkah1Tepat(poin1);
     x.dijawab += b.n;
     x.n1.set(o1.id, (x.n1.get(o1.id) ?? 0) + b.n);
-    if (o1.benar) x.benar1 += b.n;
+    x.poin1 += poin1 * b.n;
+    if (tepat1) x.benar1 += b.n;
     x.np += b.np ?? 0;
     x.pt += b.pt ?? 0;
     const o2 = b.o2 === null ? undefined : x.isi.langkah2.opsi.find((o) => o.id === b.o2);
     if (!o2) continue;
     x.selesai += b.n;
     x.n2.set(o2.id, (x.n2.get(o2.id) ?? 0) + b.n);
-    if (o1.benar && o2.tingkat === "tepat") x.penuh += b.n;
+    if (tepat1 && o2.tingkat === "tepat") x.penuh += b.n;
   }
   const daftar: StatistikKejadian[] = [];
   for (const x of isi.values()) {
@@ -223,6 +238,7 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
       medianDetik: x.selesai > 0 ? medianDetik(x.detik) : null,
       keliruTerbanyak: keliru?.id ?? null,
       petunjuk: persen(x.pt, x.np),
+      ...(x.isi.langkah1.bentuk ? { bentuk1: x.isi.langkah1.bentuk, poin1Rata: rataRata(x.poin1, x.dijawab) } : {}),
     });
   }
   return urutStatistik(daftar, "kode");

@@ -23,7 +23,8 @@ interface PropsBahas {
 const Pembahasan = forwardRef<HTMLDivElement, PropsBahas>(function Pembahasan({ info, indeks, bahas, pindah, tutup, tombolPemain }, ref) {
   const kejadian = info.kejadian[indeks];
   const data = kejadian ? bahas[kejadian.id] : undefined;
-  const menjawab = data ? persenPilihan(data.opsi1.map((o) => o.jumlah)).menjawab : 0;
+  // JS-27 (P-37): jumlah pemain yang mengunci Langkah 1 (`menjawab1`), atau jumlah batang untuk kejadian Pilih satu.
+  const menjawab = data ? (data.menjawab1 ?? persenPilihan(data.opsi1.map((o) => o.jumlah)).menjawab) : 0;
   return (
     <div className="js-kelas-layar js-kelas-malam">
       <header className="js-kelas-kepala js-kelas-kepala-malam">

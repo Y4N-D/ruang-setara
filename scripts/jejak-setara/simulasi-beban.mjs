@@ -29,6 +29,11 @@
 // `pakai_skill` Angkot dengan halte lain yang dipilih acak dan menyelaraskan posisinya dari `koreksi`. Ringkasan mencatat
 // kotak dan pemakaian kedua skill itu, `kejadian_terlihat` selama Teropong aktif yang titiknya di luar pandangan,
 // `angkot_tiba`, gerak yang dikoreksi dalam 1 detik sesudah pindah (terpisah dari koreksi lain), dan selang putaran.
+// JS-27 (P-71): --variasi menyimpan kejadian uji e2e/jejak-setara/data/kejadian-variasi.json lewat API konsol (status
+// tinjau, versi kerja), membuat paket "Uji variasi" berisi kejadian itu ditambah 9 kejadian Paket inti, lalu memakai
+// ruang uji dengan paket itu. Bot menyambung dengan ?tambahan dari /api/sehat (2 sejak JS-27), menjawab setiap bentuk
+// dengan pilihan acak yang sah (termasuk sesudah Petunjuk), mendahulukan kejadian bentuk baru yang pernah terlihat
+// (tanpa batas 12 ubin), dan ringkasan mencatat jawaban Langkah 1 per bentuk.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
@@ -61,6 +66,7 @@ const DIAM_DETIK = Number(ambil("--diam-detik", "5"));
 const SASARAN = ambil("--sasaran", SK?.sasaran ?? "lokal");
 const PORT = Number(ambil("--port", "4330"));
 const MODE_NAMA = ambil("--mode-nama", "daftar") === "bebas" ? "bebas" : "daftar"; // JS-14
+const VARIASI = arg.includes("--variasi"); // JS-27 (P-71)
 // JS-15: alamat lingkungan uji, laju bergabung, jam mulai bersama, dan identitas run untuk alur kerja "Jejak: uji beban".
 const ALAMAT_UJI = "https://jejak-setara-uji.ruangsetara.workers.dev";
 const LAJU_GABUNG = Number(ambil("--laju-gabung", SASARAN === "uji" ? "4" : "0"));
@@ -154,7 +160,10 @@ if (SASARAN === "uji") {
 }
 
 /** Versi protokol server, dibaca dari /api/sehat, agar skrip tidak perlu diubah saat protokol naik (JS-08: versi 2). */
-const V = (await (await fetch(`${alamat}/api/sehat`)).json()).protokol;
+const SEHAT = await (await fetch(`${alamat}/api/sehat`)).json();
+const V = SEHAT.protokol;
+/** JS-27 (P-71): tambahan protokol server; bot menyambung seperti layar pemain versi terbaru. */
+const TAMBAHAN = Number(SEHAT.tambahan ?? 1);
 const KUNCI_ADMIN_LOKAL = "lokal-kunci-admin-bukan-rahasia";
 const PAKET_INTI = "9880c4d5-8294-51c9-971a-e95531a2e039";
 let cookie = "";
@@ -248,11 +257,40 @@ async function bukaLayarKelas(id, kode) {
 }
 
 const idRuangKode = new Map();
+/** JS-27 (P-70, P-71): paket "Uji variasi" berisi kejadian uji bentuk baru dan 9 kejadian Paket inti; dibuat sekali. */
+let paketVariasi = null;
+/** Kode kejadian bentuk baru di paket "Uji variasi"; bot mendahulukannya agar setiap bentuk cukup sering dijawab (AC-15). */
+const kodeVariasi = new Set();
+async function siapkanPaketVariasi() {
+  if (paketVariasi) return paketVariasi;
+  const data = JSON.parse(readFileSync(join(akar, "e2e/jejak-setara/data/kejadian-variasi.json"), "utf8"));
+  const kode = [];
+  for (const isi of data.kejadian) {
+    const j = await fetch(`${alamat}/api/kejadian`, { method: "POST", headers: tajukKonsol(), body: JSON.stringify({ isi }) });
+    if (j.status !== 201) throw await galatJawaban("kejadian variasi", j);
+    const { kode: k } = await j.json();
+    const a = await fetch(`${alamat}/api/kejadian/${k}/aksi`, { method: "POST", headers: tajukKonsol(), body: JSON.stringify({ aksi: "ajukan" }) });
+    if (a.status !== 200) throw await galatJawaban("ajukan kejadian variasi", a);
+    kode.push(k);
+    kodeVariasi.add(k);
+  }
+  const inti = ["K-03", "K-04", "K-05", "K-06", "K-07", "K-08", "K-09", "K-10", "K-11"];
+  const p = await fetch(`${alamat}/api/paket`, {
+    method: "POST",
+    headers: tajukKonsol(),
+    body: JSON.stringify({ nama: `Uji variasi ${process.pid}`, deskripsi: "Kejadian uji JS-27 dan sembilan kejadian Paket inti.", aktif: true, kejadian: [...kode, ...inti] }),
+  });
+  if (p.status !== 201) throw await galatJawaban("paket variasi", p);
+  paketVariasi = (await p.json()).id;
+  return paketVariasi;
+}
+
 async function buatRuang() {
+  const paketId = VARIASI ? await siapkanPaketVariasi() : PAKET_INTI;
   const j = await fetch(`${alamat}/api/ruang`, {
     method: "POST",
     headers: tajukKonsol(),
-    body: JSON.stringify({ labelKelas: "Uji beban", paketId: PAKET_INTI, durasiMenit: DURASI_RUANG, batasPemain: Math.max(2, Math.min(100, BOT)), batasTerlambatMenit: 10, modeNomorAbsen: false, uji: true , modeNama: MODE_NAMA }),
+    body: JSON.stringify({ labelKelas: "Uji beban", paketId, durasiMenit: DURASI_RUANG, batasPemain: Math.max(2, Math.min(100, BOT)), batasTerlambatMenit: 10, modeNomorAbsen: false, uji: true , modeNama: MODE_NAMA }),
   });
   if (j.status !== 201) throw await galatJawaban("ruang", j);
   const { ruang } = await j.json();
@@ -401,7 +439,9 @@ function buatBot(kode, nomor) {
     tujuanKompas: null, lariSampaiLokal: 0, kotak: { sepatu: 0, kompas: 0, buku: 0, teropong: 0, karcis: 0 }, dipakai: { lari: 0, kompas: 0, petunjuk: 0, teropong: 0, angkot: 0 },
     pesanKompas: 0, pesanPetunjuk: 0, kompasTanpaSasaran: 0, kompasTepat: 0, bytePribadi: 0, jumlahPribadi: 0, koreksiLari: 0,
     // JS-18 (P-38): Angkot yang menunggu jawaban (halte tujuan), halte yang sedang dituju, saat pindah, dan hitungan.
-    angkot: null, menujuHalte: null, pindahPada: -Infinity, koreksiPindah: 0, angkotTiba: 0, terlihatTeropong: 0 };
+    angkot: null, menujuHalte: null, pindahPada: -Infinity, koreksiPindah: 0, angkotTiba: 0, terlihatTeropong: 0,
+    // JS-27 (P-71): jawaban Langkah 1 yang dikunci per bentuk ("satu" untuk kejadian tanpa isian bentuk).
+    perBentuk: {} };
   return new Promise((ok, gagal) => {
     // Di lokal, setiap ruang dianggap sekolah sendiri (alamat IP berbeda) agar pembatas 300 sambungan per menit
     // per alamat (D-5) tidak menahan simulasi; di Cloudflare tajuk ini diisi jaringan Cloudflare, bukan klien.
@@ -495,7 +535,7 @@ function buatBot(kode, nomor) {
         if (b.dialog && b.dialog.kode === m.kejadianId) b.dialog.coret = m.opsiDicoret;
       } else if (m.t === "kejadian_terbuka") {
         b.terbuka++;
-        b.dialog = { kode: m.kejadianId, coret: null };
+        b.dialog = { kode: m.kejadianId, coret: null, bentuk: m.bentuk ?? "satu" };
         b.menungguSampai = 0;
         // JS-09 (P-50): bermuatan Petunjuk (dan di luar jeda 2 detik): pakai lebih dulu, lalu pilih yang tidak dicoret.
         if (b.muatan.petunjuk > 0 && Date.now() - (b.pakaiTerakhir.petunjuk ?? 0) > JEDA_SKILL_MS + 100) {
@@ -508,6 +548,7 @@ function buatBot(kode, nomor) {
           b.kirim({ v: V, t: "kunci_1", kejadianId: m.kejadianId, opsiId: opsi });
         }, 1000 + Math.random() * 2000);
       } else if (m.t === "hasil_1") {
+        if (b.dialog) b.perBentuk[b.dialog.bentuk] = (b.perBentuk[b.dialog.bentuk] ?? 0) + 1; // JS-27 (P-71)
         if (b.dialog) {
           const kode = b.dialog.kode;
           const opsi = m.opsi2[Math.floor(Math.random() * m.opsi2.length)].id;
@@ -568,7 +609,8 @@ function buatBot(kode, nomor) {
     const AKHIR = new Set([4000, 4003, 4004, 4005]);
     const sambung = () => {
       // JS-25 (P-8): bot menyambung seperti layar pemain v1.2, dengan tambahan protokol.
-      const ws = new WebSocket(`${alamat.replace(/^http/, "ws")}/ws/ruang/${kode}?tambahan=1`, { headers: tajuk });
+      // JS-27 (P-71): tambahan dari /api/sehat (2 sejak JS-27), agar ruang Uji variasi menerima bot.
+      const ws = new WebSocket(`${alamat.replace(/^http/, "ws")}/ws/ruang/${kode}?tambahan=${TAMBAHAN}`, { headers: tajuk });
       b.ws = ws;
       ws.onopen = () => kirim(b.token ? { v: V, t: "halo", peran: "pemain", token: b.token } : { v: V, t: "halo", peran: "pemain" });
       ws.onmessage = terima;
@@ -664,14 +706,16 @@ function langkahBot(b, sekarang, hz, fase) {
   }
   if (fase === "jelajah" && b.jalur.length === 0) {
     // Kejadian terlihat yang belum selesai, paling jauh 12 ubin (atau sasaran yang jalurnya terputus koreksi):
-    // jalur ke ubin titiknya.
+    // jalur ke ubin titiknya. JS-27 (P-71): dengan --variasi, kejadian bentuk baru yang pernah terlihat didahulukan
+    // tanpa batas jarak.
     const ux = Math.floor(b.x / 16);
     const uy = Math.floor(b.y / 16);
+    const jarak = (a, c) => Math.hypot(a.x - ux, a.y - uy) - Math.hypot(c.x - ux, c.y - uy);
+    const belum = [...b.lihat.values()].filter((k) => !b.selesai.has(k.kode));
     const dekat =
       b.sasaran ??
-      [...b.lihat.values()]
-        .filter((k) => !b.selesai.has(k.kode) && Math.max(Math.abs(k.x - ux), Math.abs(k.y - uy)) <= 12)
-        .sort((a, c) => Math.hypot(a.x - ux, a.y - uy) - Math.hypot(c.x - ux, c.y - uy))[0];
+      belum.filter((k) => kodeVariasi.has(k.kode)).sort(jarak)[0] ??
+      belum.filter((k) => Math.max(Math.abs(k.x - ux), Math.abs(k.y - uy)) <= 12).sort(jarak)[0];
     if (dekat) {
       const jalur = jalurUbin(GRID, [ux, uy], [dekat.x, dekat.y]);
       b.sasaran = jalur ? dekat : null;
@@ -1009,6 +1053,12 @@ try {
       jawabanSelesaiServer: stat.map((x) => x.jawabanSelesai ?? 0),
       pribadiServer: stat.map((x) => x.pribadi ?? 0),
       antreanKirimanSaatAkhir: stat.map((x) => x.antreanKiriman ?? 0),
+      // JS-27 (P-71, AC-15): Langkah 1 yang dikunci bot per bentuk.
+      variasi: VARIASI,
+      langkah1PerBentuk: bot.reduce((h, b) => {
+        for (const [k, n] of Object.entries(b.perBentuk)) h[k] = (h[k] ?? 0) + n;
+        return h;
+      }, {}),
     },
     // JS-09 (P-50): kotak dan skill per ruang, ukuran rata-rata `pribadi`, dan gerak yang dikoreksi selama lari atau
     // sampai 1 detik sesudahnya.

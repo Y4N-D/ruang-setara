@@ -328,7 +328,9 @@ describe("versi dan daftar pesan (P-33 sampai P-37)", () => {
   });
 
   it("setiap skema memuat tepat pesan Architecture 6.3 dan 6.4", () => {
-    const tipe = (s: { optionsMap: Map<unknown, unknown> }) => [...s.optionsMap.keys()].map(String).sort();
+    // JS-27: skemaServerPemain dibungkus superRefine (jumlah pilihan menurut bentuk), jadi union-nya dibaca lewat innerType.
+    const tipe = (s: { optionsMap: Map<unknown, unknown> } | { innerType: () => { optionsMap: Map<unknown, unknown> } }) =>
+      [...("optionsMap" in s ? s : s.innerType()).optionsMap.keys()].map(String).sort();
     expect(tipe(skemaPemain)).toEqual(
       ["halo", "pilih_identitas", "minta_nama", "gerak", "periksa", "kunci_1", "kunci_2", "tutup_dialog", "pakai_skill", "ambil_kotak", "ping"].sort(),
     );

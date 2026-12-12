@@ -578,7 +578,8 @@ export class RuangJejak {
     const server = pasangan[1];
     // JS-25 (P-9): ruang 5 menit menolak kode lama sebelum `halo`, agar HP dengan tab lama langsung diminta memuat ulang.
     // Hanya hitungan sambungan yang berubah: tanpa pemain, batas halo, atau alarm, dan pesan dari soket ini tidak diproses.
-    if (bacaTambahan(new URL(request.url).searchParams.get("tambahan")) < tambahanDiperlukan(k.ruang.pengaturan.durasiMenit)) {
+    // JS-27 (P-44): ruang yang memuat kejadian berbentuk Langkah 1 baru memerlukan tambahan 2.
+    if (bacaTambahan(new URL(request.url).searchParams.get("tambahan")) < tambahanDiperlukan({ durasiMenit: k.ruang.pengaturan.durasiMenit, kejadian: k.kejadian })) {
       server.accept();
       this.pemakaian.sambungan++;
       server.send(JSON.stringify({ v: PROTOKOL_VERSI, t: "galat", kode: "VERSI_BERBEDA", pesan: TEKS.galat.VERSI_BERBEDA } satisfies PesanServerPemain));
