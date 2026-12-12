@@ -20,7 +20,7 @@ Mesin agen membatasi satu perintah paling lama 5 menit. Karena itu `test:e2e:jej
 | AC-12 Ukuran | Lulus | Layar pemain: JS +0,90 KB (batas 1,2 KB) dan gaya +0,03 KB (batas 0,15 KB). Konsol awal +0,03 KB (batas 0,3 KB). Isi potongan layar kelas sama persis sesudah nama berkas berhash disamakan; gzip-nya +2 bita karena nama berkas berhash di dalamnya berubah (bagian "Anggaran") |
 | AC-13 Perintah resmi | Lulus, dengan Temuan 2 | Bagian "Perintah yang dijalankan" |
 | AC-14 Tangkapan layar | Lulus | `tests/JS-24/` (daftar di bawah) |
-| AC-15 Manual di HP | Menunggu pemilik proyek | Butir "Manual di HP" spesifikasi, di lingkungan uji sesudah push |
+| AC-15 Manual di HP | Lulus (12 Des 2026) | Pemilik proyek: "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; analog ditahan sambil mengetuk skill, Periksa, peta mini, dan Menu, serta ikon layar penuh di HUD dan Menu, berhasil di HP sungguhan (merek, tipe, dan peramban belum dilaporkan) |
 | AC-16 Dokumen | Lulus | Design System 3.3, 3.4, 10, dan 13; Architecture 9; PRD 17, 20 (KT-19), dan 21; AGENTS 5 (versi 0.11); `PLAN.md`; status dan Catatan Build spesifikasi |
 
 ## Perintah yang dijalankan dan hasilnya
@@ -100,3 +100,9 @@ Di `docs/jejak-setara/tests/JS-24/`:
 ## Keputusan: Lulus
 
 Semua kriteria yang bisa diuji agen lulus. Temuan 1 diterima pemilik proyek (pilihan a, 28 Nov 2026). AC-15 diperiksa pemilik proyek di lingkungan uji sesudah "Jejak: uji" hijau.
+
+## Penutupan (12 Des 2026)
+
+- "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf` (laporan pemilik proyek).
+- AC-15 berhasil di HP sungguhan pemilik proyek. Merek, tipe, dan peramban HP belum dilaporkan.
+- Pemilik proyek membalas `Diterima: JS-24, JS-25`. JS-24 berstatus Selesai dan masuk rilis v1.2, yang terpasang di produksi (tanggal pasti belum dilaporkan; lihat `rilis/v1.2.md`).

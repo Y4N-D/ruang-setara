@@ -24,9 +24,9 @@ Status fitur dari backlog di `docs/jejak-setara/AGENTS.md` bagian 5. Setiap fitu
 | JS-21 | Selesai (26 Nov 2026, dinyatakan pemilik proyek di awal Plan lanjutan JS-23; dibangun dan diuji 25 Nov 2026). Masuk rilis v1.1, terpasang di produksi 27 Nov 2026 | [JS-21-musik.md](specs/JS-21-musik.md) | [JS-21-hasil.md](tests/JS-21-hasil.md) |
 | JS-22 | Selesai (16 Nov 2026) | [JS-22-biaya.md](specs/JS-22-biaya.md) | [JS-22-hasil.md](tests/JS-22-hasil.md), lulus (AC-18 diterima) |
 | JS-23 | Selesai (26 Nov 2026); pemeriksaan manual AC-17 oleh pemilik proyek di lingkungan uji. Masuk rilis v1.1, terpasang di produksi 27 Nov 2026 | [JS-23-peta-medan.md](specs/JS-23-peta-medan.md) | [JS-23-hasil.md](tests/JS-23-hasil.md) |
-| JS-24 | Dibangun dan diuji (28 Nov 2026; `Setuju: JS-24, JS-25` dan `Spesifikasi disetujui: JS-24, JS-25` dalam satu balasan, semua usulan, KT-19, dan D-1 sampai D-3 = a). Temuan 1 diterima pemilik proyek (28 Nov 2026, pilihan a). Menunggu "Jejak: uji" hijau dan percobaan pemilik proyek di HP sungguhan (AC-15) | [JS-24-kontrol-sentuh.md](specs/JS-24-kontrol-sentuh.md) | [JS-24-hasil.md](tests/JS-24-hasil.md), lulus; Temuan 1 (lapisan jeda) diterima pemilik proyek (pilihan a), Temuan 2 (uji waktu di mesin agen) dicatat |
-| JS-25 | Dibangun dan diuji (28 Nov 2026; `Setuju: JS-24, JS-25` dan `Spesifikasi disetujui: JS-24, JS-25`, D-1 sampai D-3 = a). Menunggu "Jejak: uji" hijau dan percobaan pemilik proyek: ronde 5 menit dari konsol sampai rekap (AC-15) | [JS-25-ronde-5-menit.md](specs/JS-25-ronde-5-menit.md) | [JS-25-hasil.md](tests/JS-25-hasil.md) |
-| JS-27 | Direncanakan (12 Des 2026); menunggu `Setuju: JS-27`. Rencana di bagian "Plan JS-27" di akhir dokumen ini | — | — |
+| JS-24 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 berhasil di HP sungguhan pemilik proyek (merek, tipe, dan peramban belum dilaporkan). Temuan 1 (lapisan jeda) diterima pemilik proyek (28 Nov 2026, pilihan a). Masuk rilis v1.2, terpasang di produksi (tanggal pasti belum dilaporkan; `/api/sehat` produksi menjawab `"tambahan":1` pada 12 Des 2026) | [JS-24-kontrol-sentuh.md](specs/JS-24-kontrol-sentuh.md) | [JS-24-hasil.md](tests/JS-24-hasil.md), lulus; Temuan 1 (lapisan jeda) diterima pemilik proyek (pilihan a), Temuan 2 (uji waktu di mesin agen) dicatat |
+| JS-25 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 (ronde 5 menit dari konsol sampai rekap) berhasil. Temuan 1 (rekap sekitar 1 detik sesudah 00:00) dicatat sebagai pilihan a, karena JS-25 diterima tanpa permintaan perubahan. Masuk rilis v1.2, terpasang di produksi (tanggal pasti belum dilaporkan) | [JS-25-ronde-5-menit.md](specs/JS-25-ronde-5-menit.md) | [JS-25-hasil.md](tests/JS-25-hasil.md), lulus |
+| JS-27 | Disetujui (12 Des 2026, `Setuju: JS-27` dengan semua usulan a dan KT-20 a); perubahan Plan 12 Des 2026 (tujuh bentuk, dibangun sebagai JS-27a sampai JS-27d) menunggu `Setuju: perubahan JS-27`; sesudah itu Specify (`specs/JS-27-variasi-jawaban.md`). Rencana di bagian "Plan JS-27" di akhir dokumen ini | — | — |
 
 ## Backlog
 
@@ -51,12 +51,14 @@ Salinan backlog AGENTS bagian 5 (versi 0.1, 4 November 2026), ditambah kolom ses
 | JS-15 | Uji beban dan ketahanan jaringan, anggaran ukuran, perbaikan kinerja | PRD bagian 12 | M | JS-11 | Sesi A (jalur utama) |
 | JS-16 | Tautan dari galeri, panduan guru satu halaman, uji coba kelas, rilis 1.0; sejak Gerbang 1 JS-16 juga lingkungan produksi, huruf VT323, kode QR, dan kode masuk ulang, dipecah JS-16a, JS-16b, JS-16c, dan JS-16d | KT-06, KT-07, KT-08; PRD bagian 16 dan 17; JFR-03, JFR-07 | L | JS-13, JS-14, JS-15 | Sesi A (jalur utama) |
 | JS-22 | Pengaman biaya: pengaman alarm dan percobaan ulang, alur kerja "Jejak: hentikan", penghitung pemakaian per ruang, serta peringatan anggaran dan batas biaya (ditambahkan 14 Nov 2026, usulan 14a JS-10) | Architecture 12.1 dan 13 | M | JS-10 | Sesi A (sesudah JS-10) |
-| JS-27 | Variasi cara menjawab: bentuk "Benar atau salah" dan "Pilih beberapa" di Langkah 1 (Plan 12 Des 2026, menunggu Gerbang 1) | JFR-16, 17, 19, 21, 31, 32, 42, 50 (diubah) | L | JS-24 dan JS-25 Selesai (penutupan) | Sesi A (jalur utama) |
+| JS-27 | Variasi cara menjawab di Langkah 1: Dua pilihan (termasuk Benar atau salah dan "Siapa yang benar?"), Pilih kalimat, Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, dan Susun kata (Gerbang 1 disetujui 12 Des 2026, perubahan menunggu persetujuan; dibangun sebagai JS-27a sampai JS-27d; rilis v1.3) | JFR-16, 17, 19, 21, 31, 32, 42, 50 (diubah) | L | JS-24 dan JS-25 (Selesai 12 Des 2026) | Sesi A (jalur utama) |
 | JS-28 | Mode solo. Status: Plan dan spesifikasi disusun di chat terpisah; Build sesudah JS-27 | Ditetapkan di Plan JS-28 | Ditetapkan di Plan JS-28 | JS-27 (rilis) | Plan dan spesifikasi: chat terpisah (`specs/JS-28-mode-solo.md`) |
 
 **Versi 1.1 (P1):** ~~JS-17 kode QR dan kode masuk ulang (JFR-03, 07)~~, dikerjakan di JS-16b untuk rilis 1.0 (Gerbang 1 JS-16, 24 Nov 2026); JS-18 Teropong, Angkot, dan bantuan gerak (JFR-13, 25); JS-19 log audit, pengaturan umum, ruang uji, impor dan ekspor bank (JFR-39, 40, 47, 48); JS-20 statistik kelas dan per siswa serta cetak ringkasan (JFR-51, 52, 54); JS-21 musik latar (berkas M-01 `app/jejak-setara/assets/sfx/musik_kelas.wav` sudah Disetujui 21 Nov 2026; JS-21 memutarnya di layar kelas dan menghentikannya saat jeda, hitung mundur, dan jingle akhir; Permintaan C-16). **Rencana v1.1 (disetujui 25 Nov 2026, `Setuju: JS-21`):** atas permintaan pemilik proyek, v1.1 berisi JS-21, fitur baru JS-23 (peta bermedan), dan JS-18 (Teropong dan Angkot), dan dirilis sebelum uji coba kelas; bantuan gerak pindah ke JS-24 di v1.2 bersama JS-19 dan JS-20 (KT-15 a) (entri "Rencana v1.1" di akhir dokumen ini).
 
 **Rencana v1.2 (disetujui 28 Nov 2026, `Setuju: JS-24, JS-25` dengan semua usulan a dan KT-19 a):** atas permintaan pemilik proyek sesudah rilis v1.1, v1.2 berisi fitur baru JS-24 (kontrol sentuh dan tombol layar penuh) dan JS-25 (waktu main 5 menit), dan dirilis sebelum uji coba kelas. Bantuan gerak dan daftar "Kejadian terdekat" (JFR-13) mendapat nomor **JS-26** di v1.3 bersama JS-19 dan JS-20 (KT-19 a; entri "Rencana v1.2" di akhir dokumen ini).
+
+**Rencana v1.3 (disetujui 12 Des 2026, `Setuju: JS-27` dengan semua usulan a dan KT-20 a):** v1.3 hanya berisi JS-27 (variasi cara menjawab), dibangun dalam dua bagian, JS-27a (Benar atau salah) lalu JS-27b (Pilih beberapa), dan dirilis **sesudah** uji coba kelas; uji coba memakai v1.2. JS-26, JS-19, dan JS-20 bergeser ke v1.4. Tempat JS-28 (mode solo) ditetapkan di Plan JS-28, yang Build-nya menunggu rilis JS-27 (entri "Plan JS-27" di akhir dokumen ini).
 
 - Pembuatan aset gambar (Sesi C) dan penulisan naskah kejadian (Sesi B) berjalan paralel dengan backlog ini. Selama aset belum "Disetujui", fitur memakai *placeholder* berupa kotak warna palet dengan label kunci aset. *Placeholder* wajib diganti sebelum rilis 1.0.
 - Sebelum Build JS-03, pemilik proyek menyelesaikan langkah 1 dan 3–6 Architecture bagian 18 dengan paket gratis. Langkah 2 (Workers Paid) dikerjakan sebelum JS-15 atau uji coba kelas pertama (bagian "Keputusan server" di bawah). Sesi A mengingatkannya di Plan JS-03 dan Plan JS-15.
@@ -3010,16 +3012,17 @@ Ditulis bersama Plan, atas instruksi pemilik proyek, dengan saran (a) untuk semu
 
 ## Plan JS-27 — Variasi cara menjawab (Benar atau salah, Pilih beberapa)
 
-- Status: **Direncanakan (12 Des 2026)**, menunggu `Setuju: JS-27`. Ditulis Sesi A dalam mode ZIP dari ZIP `main` yang dilampirkan pemilik proyek pada 12 Des 2026. Spesifikasi dan kode belum ditulis.
+- Status: **Disetujui (12 Des 2026)**: `Setuju: JS-27` tanpa pilihan lain, jadi semua usulan 1 sampai 15 = a dan KT-20 = a. Spesifikasi berikutnya ditulis di `specs/JS-27-variasi-jawaban.md`. Plan ditulis Sesi A dalam mode ZIP dari ZIP `main` yang dilampirkan pemilik proyek pada 12 Des 2026.
 - Permintaan pemilik proyek (12 Des 2026): cara menjawab lebih bervariasi daripada Langkah 1 "tepat 4 pilihan, satu benar" dan Langkah 2 "tepat 3 pilihan bertingkat". Saran pemilik proyek: Benar/Salah (pilih satu dari 2) dan "pilih beberapa yang benar" masuk JS-27; urutkan langkah, pasangkan, dan seret ke kelompok menjadi pilihan fitur lanjutan; isian bebas (siswa mengetik) tidak dipakai.
 - Memenuhi: JFR-16, JFR-17, JFR-19, JFR-21, JFR-31, JFR-32, JFR-42, JFR-49, JFR-50, dan JFR-53 (semuanya diubah); PRD 8.3, 8.4, 8.5 (Petunjuk), 10 (aturan menulis kejadian), dan 11.2; Architecture 5.1, 5.4, 6.2, 6.3, 6.4, 8.3, dan 8.4; Design System 10.
-- Bergantung pada: JS-08, JS-09, JS-10, JS-11, JS-12, JS-13 (Selesai), serta penutupan JS-24 dan JS-25 (belum dicatat, lihat "Pemeriksaan awal"). Build JS-27 dimulai dari ZIP `main` sesudah penutupan itu di-commit.
+- Bergantung pada: JS-08, JS-09, JS-10, JS-11, JS-12, JS-13, JS-24, dan JS-25 (Selesai; penutupan JS-24 dan JS-25 dicatat 12 Des 2026). Build JS-27 dimulai dari ZIP `main` sesudah penutupan itu di-commit.
 - Pekerjaan paralel: Plan dan spesifikasi JS-28 "mode solo" disusun di chat terpisah, di `specs/JS-28-mode-solo.md`. Berkas itu tidak dibuat dan tidak diubah di sini. Build JS-28 dimulai sesudah JS-27 dirilis (baris JS-28 di backlog).
 
 ### Pemeriksaan awal (12 Des 2026)
 
 - ZIP memuat keadaan sesudah Build JS-25: baris JS-24 dan JS-25 "Dibangun dan diuji", `rilis/v1.2.md` berstatus "belum dirilis", dan kedua laporan uji menulis AC-15 "Menunggu pemilik proyek". Nomor JS-27 dan JS-28 belum dipakai di dokumen mana pun.
 - **Penutupan JS-24 dan JS-25 belum dicatat.** Laporan pemilik proyek di awal sesi ini (Tugas 0) masih berisi isian kosong untuk hasil "Jejak: uji" commit `77f083d` dan `2c19ebf`, tanggal rilis v1.2, merek dan tipe HP serta peramban, dan hasil AC-15 kedua fitur. Hanya jawaban `/api/sehat` produksi yang terisi: `{"ok":true,"protokol":6,"tambahan":1,"lingkungan":"produksi"}`. Karena itu JS-24 dan JS-25 belum ditandai Selesai dan rilis v1.2 belum dicatat; keduanya dicatat sesudah pemilik proyek mengirim isian lengkap.
+- **Penutupan dicatat kemudian (12 Des 2026).** Laporan kedua pemilik proyek: "Jejak: uji" hijau untuk kedua commit, AC-15 JS-24 berhasil, dan AC-15 JS-25 berhasil, dengan `Diterima: JS-24, JS-25`. JS-24 dan JS-25 ditandai Selesai, dan rilis v1.2 dicatat terpasang di produksi. Tanggal rilis serta merek, tipe, dan peramban HP masih berupa isian kosong di laporan itu, jadi ditulis "belum dilaporkan" dan bisa dilengkapi kemudian.
 - `naskah/STATUS.md` (23 Nov 2026) tanpa permintaan baru (tidak ada A-19). `Daftar_Aset.md` (versi 1.6, 26 Nov 2026) tanpa permintaan baru; C-19 dan C-20 masih tertulis "Diajukan" seperti di Plan v1.2.
 - `install --frozen-lockfile` berhasil dalam 10 detik dan `build:jejak` berhasil di salinan percobaan.
 
@@ -3162,7 +3165,7 @@ Dikerjakan 12 Desember 2026 di luar repositori, pada salinan ZIP yang sama denga
 
 ### Keputusan terbuka yang perlu dijawab
 
-- **KT-20 Waktu rilis JS-27 terhadap uji coba kelas.**
+- **KT-20 Waktu rilis JS-27 terhadap uji coba kelas.** Diputuskan 12 Des 2026: **a** (sesudah uji coba kelas).
   - (a, saran) **Sesudah uji coba kelas.** Uji coba memakai v1.2 (sesudah penutupan JS-24 dan JS-25) dan JS-16d. Plan, Specify, Build, dan Test JS-27 tetap berjalan di lingkungan uji selama itu; hanya rilis produksi yang menunggu. Alasannya: uji coba tidak tertunda; kode baru tidak dicoba pertama kali di depan kelas; ukuran PRD 16 (ketepatan Langkah 1 naik dari sesi pertama ke sesi kedua) tidak tercampur perubahan bentuk soal; dan K-41 sampai K-48 masih harus ditulis, diverifikasi Peninjau, dan diterbitkan.
   - (b) **Sebelum uji coba kelas:** uji coba sekaligus mencoba bentuk baru, tetapi menunggu JS-27a, JS-27b, naskah dan semai Sesi B, verifikasi rujukan, dan penerbitan, sehingga uji coba mundur beberapa minggu.
   - (c) Kode dirilis sebelum uji coba, tetapi uji coba tetap memakai Paket inti 16 tanpa bentuk baru: kode baru terpasang lebih awal, tetapi risikonya tetap ada di kelas tanpa manfaat bentuk baru.
@@ -3217,7 +3220,7 @@ Dikerjakan 12 Desember 2026 di luar repositori, pada salinan ZIP yang sama denga
 |---|---|---|---|
 | A-1 sampai A-18 (Sesi B) | Berbagai permintaan sampai 23 Nov 2026 | Semuanya sudah diterapkan; tidak ada A-19 | Tidak ada |
 | C-19 dan C-20 (Sesi C) | Uji 31 kotak dan dokumen gambar medan | Sudah diterapkan di JS-18 dan JS-23; status di `Daftar_Aset.md` masih "Diajukan" | Tidak ada |
-| PB-2 (untuk Sesi B) | Naskah K-41 sampai K-48 dan semai tambahan kedua | Diajukan sesudah Gerbang 2 JS-27 bila usulan 12a dipilih | Belum diajukan |
+| PB-2 (untuk Sesi B) | Naskah K-41 sampai K-48 dan semai tambahan kedua | Usulan 12a dipilih. Isi lengkapnya ditulis di spesifikasi JS-27, bagian "Permintaan untuk Sesi B (PB-2)", dan berlaku sesudah `Spesifikasi disetujui: JS-27` | Belum diajukan |
 
 ### Catatan Plan yang ditanggapi
 
@@ -3226,3 +3229,138 @@ Dikerjakan 12 Desember 2026 di luar repositori, pada salinan ZIP yang sama denga
 | Temuan 1 JS-24 (kelompok Menu di bawah lapisan jeda) | Tidak tersentuh JS-27; catatan tetap |
 | Fokus tombol Menu sesudah panel ditutup (dari Build JS-24) | Tidak tersentuh JS-27; catatan tetap |
 | Semua fitur: `build:pages` identik dengan galeri | Percobaan 7: 178 berkas identik byte |
+
+### Perubahan Plan JS-27 (12 Des 2026, permintaan pemilik proyek)
+
+- Status: **menunggu `Setuju: perubahan JS-27`** (boleh dengan pilihan untuk usulan 16 sampai 21). Usulan 1 sampai 15 dan KT-20 tetap seperti yang disetujui, kecuali bagian yang diganti di bawah.
+- Permintaan: sesudah Gerbang 1, pemilik proyek meminta dua saran tambahan Sesi A masuk JS-27: nomor 1 ("Siapa yang benar?", dua tokoh berbeda pendapat) dan nomor 4 ("Ketuk kalimat di situasi").
+- Saran lain di percakapan yang sama tidak masuk JS-27 dan dicatat sebagai calon fitur sesudah uji coba kelas: tingkat keyakinan sesudah Langkah 1, alasan bertingkat (two-tier), coba lagi untuk setengah poin, "Hak atau kewajiban?" (setiap pernyataan diberi tombol Hak atau Kewajiban), dan pasangkan dengan "ketuk kiri lalu ketuk kanan". Pasangkan dengan garis seret dan menyusun kata tidak disarankan (garis seret sulit di HP 610 × 343 dan pasangan bisa ditebak dari kata yang sama; susunan kata bisa benar dengan lebih dari satu urutan). Pemilik proyek tidak memilih di antara pilihan "Hak atau kewajiban?", sehingga dicatat sebagai pilihan a (calon fitur).
+
+#### Hasil percobaan tambahan
+
+8. **Bank sekarang dan "Pilih kalimat":** 37 dari 40 situasi berisi 3 kalimat dan 3 berisi 2 kalimat. Situasi 3 kalimat terpanjang K-39 (265 karakter; kalimat 98, 125, dan 40 karakter). Kalimat terpanjang di seluruh bank 132 karakter.
+9. **Maket "Pilih kalimat"** (pratinjau `?pratinjau=1` dengan isi K-39, pertanyaan 58 karakter, tiga kalimat sebagai tombol dalam satu kolom; angka = tinggi yang harus digulir terhadap tinggi area isi):
+
+   | Tampilan | HP 731 × 411 | HP 640 × 360 | HP 610 × 343 | Laptop 1280 × 720 | Laptop 1024 × 768 |
+   |---|---|---|---|---|---|
+   | Pilihan Langkah 1 (HP) atau kotak situasi + tiga tombol kalimat (laptop) | 0 / 285 | 0 / 234 | 0 / 217 | 0 / 329 | 0 / 370 |
+   | Laptop: tiga tombol kalimat tanpa kotak situasi | – | – | – | 0 / 223 | 0 / 238 |
+
+   Di HP, tampilan situasi (dengan efek ketik) tetap seperti sekarang, lalu "Lihat pilihan" menampilkan tiga kalimat sebagai tombol. Semuanya muat tanpa digulir.
+
+#### Usulan tambahan
+
+16. **"Siapa yang benar?" dan nama bentuk dua pilihan.** "Siapa yang benar?" adalah bentuk dua pilihan dengan teks pilihan berupa ucapan dua tokoh, jadi tidak perlu kode tambahan.
+    - (a, saran) Bentuk dua pilihan dinamai **"Dua pilihan"** di chip dialog ("Langkah 1 dari 2 · Dua pilihan") dan di penyunting ("Dua pilihan, misalnya Benar/Salah atau Siapa yang benar?"), karena chip "Benar atau salah" keliru untuk ucapan tokoh. Kunci data menjadi `dua` (menggantikan `bs` di usulan 9 dan 11). Aturan naskah: teks pilihan berbentuk "{Nama}: …" (paling banyak 90 karakter termasuk nama), kedua tokoh ada di set tokoh kejadian, dan urutan pilihan tetap (tidak diacak).
+    - (b) Nama "Benar atau salah" tetap, dan pertanyaan "Siapa yang benar?" yang menjelaskan bentuknya.
+17. **Bentuk "Pilih kalimat" (saran nomor 4).** Pertanyaan meminta siswa memilih satu kalimat situasi, misalnya "Kalimat mana yang menunjukkan hak seseorang tidak dipenuhi?".
+    - (a, saran) Situasi wajib tepat 3 kalimat. Pilihan Langkah 1 adalah ketiga kalimat itu, menurut urutan cerita dan tidak diacak (id `1a`–`1c`), tepat satu benar, masing-masing dengan umpan balik. Isi menyimpan kalimat secara eksplisit di `langkah1.opsi[].teks` (paling banyak 160 karakter), dan validasi memastikan gabungan ketiganya dengan satu spasi sama persis dengan teks situasi (kode temuan baru). Penyunting mengisi teks pilihan sendiri dari situasi, jadi admin hanya menandai kunci dan menulis umpan balik.
+    - (b) Isi hanya menyimpan nomor kalimat yang benar dan umpan balik, dan server memecah situasi saat ronde: datanya lebih ringkas, tetapi pemecah kalimat di konsol dan server bisa berbeda untuk singkatan seperti "dr." atau "Pak.".
+18. **Skor, Petunjuk, dan data "Pilih kalimat".**
+    - (a, saran) Sama dengan pilih satu: Langkah 1 benar 40 poin; Petunjuk berisi kalimat petunjuk dan mencoret satu kalimat keliru; statistik, pembahasan layar kelas, rekap, dan CSV memakai 3 pilihan (huruf A–C). Kalimat situasi yang dicoret tetap terbaca, sama seperti pilihan yang dicoret sekarang.
+    - (b) Petunjuk hanya kalimat, tanpa coretan, seperti "Dua pilihan".
+19. **Tampilan "Pilih kalimat"** (percobaan 9).
+    - (a, saran) Di HP, tidak ada perubahan alur: situasi tampil dengan efek ketik, lalu "Lihat pilihan" menampilkan tiga kalimat sebagai tombol satu kolom. Di laptop, kotak situasi tetap tampil di atas tiga tombol kalimat, sama seperti bentuk lain. Chip: "Langkah 1 dari 2 · Pilih kalimat".
+    - (b) Di laptop, kotak situasi disembunyikan dan cerita dibaca langsung dari tombol kalimat: lebih pendek, tetapi tanpa efek ketik dan berbeda dari bentuk lain.
+20. **Pemecahan dan ukuran** (menggantikan usulan 13).
+    - (a, saran) Tetap dua bagian, dengan satu rilis v1.3:
+      - **JS-27a Bentuk berjawaban satu (M ke L):** "Dua pilihan" (termasuk Benar atau salah dan "Siapa yang benar?") dan "Pilih kalimat". Keduanya memakai jalur yang sama: jumlah pilihan 2 atau 3, urutan tetap, dan skor seperti pilih satu. Bagian ini juga memuat isian `bentuk`, validasi, penyunting, tambahan protokol 2, rekap, pembahasan, statistik, dan CSV.
+      - **JS-27b Pilih beberapa (M ke L):** seperti usulan 13a.
+      - Ukuran JS-27 menjadi L dengan dua bagian.
+    - (b) "Pilih kalimat" menjadi bagian tersendiri, JS-27c: setiap ZIP lebih kecil, tetapi ada tiga laporan uji sebelum rilis.
+21. **Permintaan ke Sesi B (PB-2)** (menggantikan usulan 12).
+    - (a, saran) **12 naskah, K-41 sampai K-52:** 4 "Dua pilihan" (2 Benar atau salah dan 2 "Siapa yang benar?"), 4 "Pilih beberapa", dan 4 "Pilih kalimat". Setiap zona mendapat 1 atau 2 kejadian baru. Semai tambahan kedua memuat ke-12 kejadian dan "Paket variasi 8" (satu kejadian per zona, setiap bentuk sedikitnya dua kali), yang juga pas untuk ronde 5 menit. Aturan tambahan untuk "Pilih kalimat": situasi tepat 3 kalimat, setiap kalimat paling banyak 160 karakter, hanya satu kalimat yang menjawab pertanyaan, dan kalimat lain tetap bagian cerita yang masuk akal, bukan pengecoh yang jelas salah.
+    - (b) Tetap 8 naskah: 3 "Dua pilihan", 3 "Pilih beberapa", dan 2 "Pilih kalimat".
+
+#### Dampak pada bagian lain Plan
+
+- Protokol (usulan 11a): `bentuk` di `kejadian_terbuka` bernilai `dua`, `kalimat`, atau `beberapa`; `opsi1` berisi 2 sampai 4 pilihan, dan teks pilihan boleh sampai 160 karakter (hanya "Pilih kalimat" yang memakai lebih dari 90). `PROTOKOL_TAMBAHAN` tetap naik ke 2 dan `PROTOKOL_VERSI` tetap 6.
+- Data (usulan 10a): tetap tanpa migrasi D1. `langkah1_opsi` untuk "Pilih kalimat" berisi satu id seperti pilih satu.
+- Ukuran kode: perkiraan kenaikan layar pemain menjadi +1,5 sampai +2,5 KB dan konsol +2 sampai +3 KB; batasnya ditetapkan di Specify.
+- Rencana rilis v1.3 dan KT-20 a (rilis sesudah uji coba kelas) tidak berubah.
+
+### Perubahan kedua Plan JS-27: semua bentuk masuk JS-27 (12 Des 2026)
+
+- Status: **menunggu `Setuju: perubahan JS-27`** untuk usulan 16 sampai 19 dan 22 sampai 28 (boleh dengan pilihan). Usulan 20 dan 21 diganti usulan 22 dan 28.
+- Permintaan pemilik proyek: semua cara menjawab yang pernah disebut dibangun di permainan. Dari tiga pilihan yang ditawarkan Sesi A, pemilik proyek memilih **(b): semua masuk JS-27, dibagi menjadi JS-27a sampai JS-27d**. Pilihan lain yang ditolak: (a) bentuk sisanya menjadi fitur JS-29, dan (c) hanya sebagian bentuk sisanya.
+- Tujuh bentuk Langkah 1 di JS-27: **Dua pilihan** (termasuk Benar atau salah dan "Siapa yang benar?"), **Pilih kalimat**, **Pilih beberapa**, **Kelompokkan** (misalnya hak atau kewajiban), **Urutkan**, **Pasangkan**, dan **Susun kata**. "Pilih satu" (bentuk sekarang) tetap menjadi bawaan. Isian bebas tetap tidak dipakai.
+- Catatan Sesi A yang tetap berlaku: garis seret dan susunan 4 + 4 seperti contoh gambar pemilik proyek tidak muat di HP, dan pasangannya bisa ditebak dari kata yang sama. Karena itu Pasangkan memakai ketuk kiri lalu ketuk kanan (usulan 25). Susun kata bisa benar dalam lebih dari satu urutan dan lebih banyak menguji tata bahasa; usulan 26 membatasi risikonya.
+
+#### Hasil percobaan tambahan
+
+10. **Maket empat bentuk baru** (pratinjau `?pratinjau=1`, bentuk lembar di HP dan panel di laptop; angka = tinggi yang harus digulir terhadap tinggi area isi; semua tombol sentuh sedikitnya 44 px):
+
+    | Bentuk dan isi maket | HP 731 × 411 | HP 640 × 360 | HP 610 × 343 | Laptop 1280 × 720 | Laptop 1024 × 768 |
+    |---|---|---|---|---|---|
+    | Kelompokkan: 4 baris pernyataan dengan tombol Hak dan Kewajiban | 12 | 63 | 80 | 0 | 0 |
+    | Kelompokkan: 3 baris pernyataan | 0 | 0 | 14 | 0 | 0 |
+    | Kelompokkan: satu pernyataan per layar ("Pernyataan 2 dari 4") | 0 | 0 | 0 | 0 | 0 |
+    | Urutkan: 4 langkah (48–52 karakter) dengan nomor | 0 | 15 | 32 | 0 | 0 |
+    | Pasangkan: 3 butir kiri dan 4 butir kanan, dua kolom | 0 | 0 | 16 | 0 | 0 |
+    | Susun kata: baris kalimat dan 6 kepingan | 0 | 0 | 0 | 0 | 0 |
+
+    - Pernyataan Kelompokkan sepanjang 43–45 karakter tetap menjadi dua baris karena tombol Hak dan Kewajiban memakan lebar, jadi memendekkan teks tidak membantu; yang membantu adalah satu pernyataan per layar di HP.
+    - Gulir 15–32 px di dua HP terkecil sama besarnya dengan umpan balik pilih satu sekarang (percobaan 3).
+
+#### Usulan tambahan
+
+22. **Pembagian JS-27** (menggantikan usulan 13 dan 20).
+    - (a, saran) Empat bagian berurutan, masing-masing dengan ZIP dan laporan uji sendiri, lalu satu rilis v1.3 sesudah keempatnya selesai, dengan `PROTOKOL_TAMBAHAN` 2:
+      - **JS-27a Bentuk berjawaban satu (M ke L):** Dua pilihan dan Pilih kalimat. Bagian ini juga memasang isian `bentuk`, validasi per bentuk, penyunting, penjaga tambahan protokol, dan jalur rekap, pembahasan, statistik, serta CSV yang dipakai bagian lain.
+      - **JS-27b Penilaian per butir (L):** Pilih beberapa dan Kelompokkan. Keduanya menilai setiap butir sendiri dan memberi skor sebagian.
+      - **JS-27c Jawaban berupa susunan (L):** Urutkan dan Pasangkan. Keduanya diisi dengan ketukan berurutan dan dinilai dari susunannya.
+      - **JS-27d Susun kata (M).**
+    - (b) Dua rilis: v1.3 berisi JS-27a dan JS-27b (tambahan 2), lalu v1.4 berisi JS-27c dan JS-27d (tambahan 3). Bentuk pertama lebih cepat sampai ke kelas dan risiko setiap rilis lebih kecil, tetapi rilis di luar jam pelajaran dua kali.
+23. **Kelompokkan.**
+    - (a, saran) Empat pernyataan (masing-masing paling banyak 70 karakter) dan dua kelompok yang labelnya ditulis naskah (paling banyak 16 karakter; bawaan "Hak" dan "Kewajiban", bisa juga misalnya "Menghormati hak" dan "Melanggar hak"). Setiap kelompok berisi sedikitnya satu pernyataan.
+      - Di HP (mode ringkas), satu pernyataan per layar dengan dua tombol besar dan baris penanda "1 2 3 4" untuk kembali ke pernyataan mana pun; sesudah memilih, layar pindah ke pernyataan berikutnya. Di laptop, keempat baris tampil sekaligus, masing-masing dengan dua tombol.
+      - "Kunci jawaban" aktif bila keempat pernyataan sudah diberi kelompok.
+      - Skor 10 per pernyataan yang benar (paling banyak 40). "Langkah 1 benar" bila keempatnya benar.
+      - Petunjuk: kalimat petunjuk, lalu satu pernyataan langsung ditempatkan di kelompok yang benar dan dikunci.
+      - Statistik: persen benar setiap pernyataan dan "Paling sering salah kelompok".
+    - (b) Tiga pernyataan dalam baris di semua layar: tanpa tampilan per layar, tetapi gulir 14 px di 610 × 343 dan skornya 40 ÷ 3.
+24. **Urutkan.**
+    - (a, saran) Empat langkah (masing-masing paling banyak 55 karakter), tampil teracak. Siswa mengetuk langkah sesuai urutan, dan nomor 1 sampai 4 muncul di langkah itu. Mengetuk langkah bernomor melepas nomornya, dan nomor sesudahnya bergeser. "Kunci jawaban" aktif bila keempatnya bernomor.
+      - Skor dari pasangan langkah yang urutannya benar: 40 × pasangan benar ÷ 6, dibulatkan ke bawah ke kelipatan 5. Contoh untuk urutan benar 1-2-3-4: jawaban 2-1-3-4 mendapat 30 (5 dari 6 pasangan), dan jawaban 4-3-2-1 mendapat 0. "Langkah 1 benar" hanya bila urutan tepat.
+      - Petunjuk: kalimat petunjuk, lalu langkah pertama langsung ditempatkan di nomor 1.
+      - Aturan naskah: hanya untuk tindakan yang urutannya benar-benar satu (misalnya cara melapor), bukan sikap yang boleh dilakukan dalam urutan apa pun.
+      - Statistik: persen urutan tepat, dan langkah yang paling sering salah tempat.
+    - (b) Skor 10 per langkah di posisi yang tepat: lebih mudah dijelaskan, tetapi satu langkah yang salah tempat di awal bisa membuat semua posisi lain bergeser dan bernilai 0.
+    - (c) Tiga langkah: tanpa gulir, tetapi hanya ada 6 urutan yang mungkin, jadi mudah ditebak.
+25. **Pasangkan.**
+    - (a, saran) Tiga butir kiri (masing-masing paling banyak 50 karakter) dan empat butir kanan (masing-masing paling banyak 40 karakter, satu di antaranya tidak berpasangan), dalam dua kolom. Siswa mengetuk butir kiri lalu butir kanan, dan garis antara keduanya digambar otomatis. Mengetuk butir yang sudah berpasangan melepasnya. "Kunci jawaban" aktif bila ketiga butir kiri sudah berpasangan.
+      - Butir kanan keempat membuat pasangan terakhir tidak otomatis benar.
+      - Skor: 40 × pasangan benar ÷ 3, dibulatkan ke bawah ke kelipatan 5 (1 pasangan 10, 2 pasangan 25, 3 pasangan 40).
+      - Petunjuk: kalimat petunjuk, lalu butir kanan yang tidak berpasangan dicoret.
+      - Validasi: peringatan baru bila butir kiri dan pasangannya memakai kata yang sama (5 huruf atau lebih), agar jawaban tidak bisa ditebak dari kata.
+      - Statistik: persen benar setiap butir kiri dan pasangan keliru terbanyak.
+    - (b) Empat butir kiri dan empat butir kanan seperti contoh gambar: gulir lebih panjang di HP, dan pasangan terakhir selalu benar sesudah tiga pasangan lain benar.
+26. **Susun kata.**
+    - (a, saran) Awalan kalimat yang tetap (pilihan, paling banyak 30 karakter) dan 4 sampai 6 kepingan (masing-masing paling banyak 15 karakter). Naskah menulis 1 sampai 3 susunan yang benar. Siswa mengetuk kepingan untuk menambahkannya ke kalimat, dan mengetuk kepingan di kalimat untuk mengembalikannya. "Kunci jawaban" aktif bila semua kepingan terpakai.
+      - Skor semua atau tidak: 40 bila susunannya sama dengan salah satu susunan benar.
+      - Umpan balik: satu kalimat untuk jawaban benar, satu kalimat untuk jawaban keliru, ditambah susunan benar yang pertama.
+      - Petunjuk: kalimat petunjuk, lalu kepingan pertama langsung ditempatkan.
+      - Aturan naskah: kalimat menyatakan hak atau kewajiban di kartu dampak kejadian itu, dan semua susunan lain yang tetap benar wajib ditulis.
+      - Statistik: persen benar dan susunan keliru terbanyak.
+    - (b) Skor sebagian per kepingan di posisi yang benar terhadap susunan benar terdekat: lebih lunak, tetapi sulit dijelaskan kepada siswa.
+27. **Data dan protokol untuk bentuk baru** (melengkapi usulan 10a dan 11a).
+    - (a, saran) Isi `langkah1` mengikuti bentuknya: Kelompokkan menyimpan dua label dan kelompok setiap pernyataan; Urutkan menyimpan langkah menurut urutan benar; Pasangkan menyimpan butir kiri beserta pasangannya dan butir kanan; Susun kata menyimpan awalan, kepingan, susunan benar, dan dua umpan balik. Kejadian tanpa `bentuk` tetap pilih satu, jadi ke-40 kejadian lama tidak berubah.
+      - Jawaban disimpan sebagai teks ringkas per bentuk di kolom `jawaban.langkah1_opsi` yang sudah ada. `langkah1_benar` 1 bila semuanya tepat, dan `poin` berisi total, sehingga **tetap tanpa migrasi D1**. Format teks ringkas ditetapkan di Specify.
+      - Pesan `kejadian_terbuka`, `kunci_1`, `petunjuk`, `hasil_1`, `selesai`, dan `data_pembahasan` mendapat isian pilihan khusus bentuk baru, dan isian itu hanya dikirim untuk kejadian berbentuk baru. `PROTOKOL_VERSI` tetap 6, dan `PROTOKOL_TAMBAHAN` 2 (atau 2 lalu 3 bila usulan 22b).
+      - Setiap bentuk menampilkan arahan satu kalimat di chip dialog, misalnya "Langkah 1 dari 2 · Urutkan".
+    - (b) Tabel D1 baru untuk jawaban bentuk baru: data lebih rapi untuk kueri, tetapi butuh migrasi produksi.
+28. **Permintaan ke Sesi B (PB-2)** (menggantikan usulan 12 dan 21).
+    - (a, saran) **16 naskah, K-41 sampai K-56, dua per zona:** 4 Dua pilihan (2 Benar atau salah dan 2 "Siapa yang benar?"), lalu masing-masing 2 untuk Pilih kalimat, Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, dan Susun kata. Naskah ditulis bertahap mengikuti Build:
+      - PB-2a: 6 naskah (Dua pilihan dan Pilih kalimat) sesudah `Spesifikasi disetujui: JS-27`;
+      - PB-2b: 4 naskah (Pilih beberapa dan Kelompokkan);
+      - PB-2c: 4 naskah (Urutkan dan Pasangkan);
+      - PB-2d: 2 naskah (Susun kata).
+      - Semai tambahan kedua di akhir memuat ke-16 kejadian dan "Paket variasi 8" (satu kejadian per zona, ketujuh bentuk terwakili).
+    - (b) 28 naskah (4 per bentuk): bahan uji lebih kaya, tetapi pekerjaan Sesi B dan verifikasi Peninjau hampir dua kali lipat.
+
+#### Dampak pada bagian lain Plan
+
+- **Ukuran:** JS-27 menjadi fitur terbesar sejak 1.0: empat bagian (M ke L, L, L, dan M). Perkiraan kenaikan kode sesudah keempatnya: layar pemain +4 sampai +6 KB, konsol +5 sampai +7 KB (batas 200 KB dan 350 KB; dasar 144,48 KB dan 138,07 KB). Batas per bagian ditetapkan di Specify.
+- **Spesifikasi:** satu berkas `specs/JS-27-variasi-jawaban.md` untuk keempat bagian, dengan perilaku dan kriteria penerimaan yang ditandai per bagian.
+- **Jadwal:** rilis v1.3 menunggu keempat bagian dan naskah Sesi B, dan tetap sesudah uji coba kelas (KT-20 a). Build JS-28 (mode solo) dimulai sesudah v1.3 dirilis, jadi ikut mundur. Pemilik proyek perlu mengabarkan hal ini ke chat JS-28.
+- **Risiko baru:** tujuh bentuk bisa membingungkan siswa. Selain chip bentuk, saat pertama kali bertemu sebuah bentuk dalam satu ronde, siswa melihat arahan singkat cara menjawab di bawah pertanyaan. Rinciannya ditulis di Specify, lalu diamati sesudah rilis.

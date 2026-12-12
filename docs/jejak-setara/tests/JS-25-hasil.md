@@ -20,7 +20,7 @@ Satu perintah di mesin agen paling lama 5 menit, jadi uji panjang dijalankan di 
 | AC-12 Uji | Lulus | Bagian "Perintah yang dijalankan" |
 | AC-13 Beban | Lulus, dengan Temuan 1 | Bagian "Simulasi beban" |
 | AC-14 Ukuran | Lulus | Layar pemain +0,11 KB (batas 0,6 KB), konsol awal +0,32 KB (batas 0,8 KB), layar kelas +0,03 KB (batas 0,3 KB) |
-| AC-15 Manual | Menunggu pemilik proyek | Ronde 5 menit dari konsol sampai rekap di lingkungan uji, termasuk bunyi peringatan layar kelas |
+| AC-15 Manual | Lulus (12 Des 2026) | Pemilik proyek: ronde 5 menit dari konsol sampai rekap berhasil di lingkungan uji, sesudah "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf` |
 | AC-16 Dokumen | Lulus | PRD (JFR-01, 11.2, 21), Design System, Architecture (pengaturan ruang, 6.2 tambahan protokol, rute riwayat dan dasbor, CSV), AGENTS 7 butir 14 (versi 0.12), `PLAN.md`, `rilis/v1.2.md`, status dan Catatan Build spesifikasi |
 
 ## Perintah yang dijalankan dan hasilnya
@@ -93,3 +93,9 @@ Di `docs/jejak-setara/tests/JS-25/`:
 ## Keputusan: Lulus
 
 Semua kriteria yang bisa diuji agen lulus, dengan Temuan 1 untuk diputuskan pemilik proyek. AC-15 diperiksa pemilik proyek di lingkungan uji sesudah "Jejak: uji" hijau.
+
+## Penutupan (12 Des 2026)
+
+- "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`, dan AC-15 berhasil (laporan pemilik proyek).
+- Pemilik proyek membalas `Diterima: JS-24, JS-25` tanpa meminta perubahan. Temuan 1 dicatat sebagai pilihan a (rekap tampil sekitar 1 detik sesudah 00:00, seperti v1.1). Bila pemilik proyek memilih b, perubahan itu masuk Plan berikutnya.
+- JS-25 berstatus Selesai dan masuk rilis v1.2, yang terpasang di produksi (tanggal pasti belum dilaporkan; lihat `rilis/v1.2.md`).
