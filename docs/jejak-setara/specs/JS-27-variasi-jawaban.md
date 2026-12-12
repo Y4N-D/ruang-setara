@@ -1,6 +1,6 @@
 # JS-27 — Variasi cara menjawab
 
-Status: **Spesifikasi (12 Des 2026)**, menunggu `Spesifikasi disetujui: JS-27`. Dasarnya Plan JS-27 yang disetujui 12 Des 2026 (`Setuju: JS-27`, usulan 1 sampai 15 dan KT-20 = a), ditambah dua perubahan Plan yang disetujui pada hari yang sama (`Setuju: perubahan JS-27`, usulan 16 sampai 19 dan 22 sampai 28 = a). Bila usulan lama dan baru berbeda, usulan baru yang berlaku: 16 (nama "Dua pilihan", kunci data `dua`), 22 (empat bagian), 27 (data bentuk baru), dan 28 (16 naskah).
+Status: **Disetujui (12 Des 2026)**: `Spesifikasi disetujui: JS-27` tanpa pilihan lain, jadi D-1 sampai D-4 = a. Berikutnya Build JS-27a. Dasarnya Plan JS-27 yang disetujui 12 Des 2026 (`Setuju: JS-27`, usulan 1 sampai 15 dan KT-20 = a), ditambah dua perubahan Plan yang disetujui pada hari yang sama (`Setuju: perubahan JS-27`, usulan 16 sampai 19 dan 22 sampai 28 = a). Bila usulan lama dan baru berbeda, usulan baru yang berlaku: 16 (nama "Dua pilihan", kunci data `dua`), 22 (empat bagian), 27 (data bentuk baru), dan 28 (16 naskah).
 
 ## Ringkasan
 
