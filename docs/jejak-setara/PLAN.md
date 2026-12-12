@@ -26,6 +26,7 @@ Status fitur dari backlog di `docs/jejak-setara/AGENTS.md` bagian 5. Setiap fitu
 | JS-23 | Selesai (26 Nov 2026); pemeriksaan manual AC-17 oleh pemilik proyek di lingkungan uji. Masuk rilis v1.1, terpasang di produksi 27 Nov 2026 | [JS-23-peta-medan.md](specs/JS-23-peta-medan.md) | [JS-23-hasil.md](tests/JS-23-hasil.md) |
 | JS-24 | Dibangun dan diuji (28 Nov 2026; `Setuju: JS-24, JS-25` dan `Spesifikasi disetujui: JS-24, JS-25` dalam satu balasan, semua usulan, KT-19, dan D-1 sampai D-3 = a). Temuan 1 diterima pemilik proyek (28 Nov 2026, pilihan a). Menunggu "Jejak: uji" hijau dan percobaan pemilik proyek di HP sungguhan (AC-15) | [JS-24-kontrol-sentuh.md](specs/JS-24-kontrol-sentuh.md) | [JS-24-hasil.md](tests/JS-24-hasil.md), lulus; Temuan 1 (lapisan jeda) diterima pemilik proyek (pilihan a), Temuan 2 (uji waktu di mesin agen) dicatat |
 | JS-25 | Dibangun dan diuji (28 Nov 2026; `Setuju: JS-24, JS-25` dan `Spesifikasi disetujui: JS-24, JS-25`, D-1 sampai D-3 = a). Menunggu "Jejak: uji" hijau dan percobaan pemilik proyek: ronde 5 menit dari konsol sampai rekap (AC-15) | [JS-25-ronde-5-menit.md](specs/JS-25-ronde-5-menit.md) | [JS-25-hasil.md](tests/JS-25-hasil.md) |
+| JS-27 | Direncanakan (12 Des 2026); menunggu `Setuju: JS-27`. Rencana di bagian "Plan JS-27" di akhir dokumen ini | — | — |
 
 ## Backlog
 
@@ -50,6 +51,8 @@ Salinan backlog AGENTS bagian 5 (versi 0.1, 4 November 2026), ditambah kolom ses
 | JS-15 | Uji beban dan ketahanan jaringan, anggaran ukuran, perbaikan kinerja | PRD bagian 12 | M | JS-11 | Sesi A (jalur utama) |
 | JS-16 | Tautan dari galeri, panduan guru satu halaman, uji coba kelas, rilis 1.0; sejak Gerbang 1 JS-16 juga lingkungan produksi, huruf VT323, kode QR, dan kode masuk ulang, dipecah JS-16a, JS-16b, JS-16c, dan JS-16d | KT-06, KT-07, KT-08; PRD bagian 16 dan 17; JFR-03, JFR-07 | L | JS-13, JS-14, JS-15 | Sesi A (jalur utama) |
 | JS-22 | Pengaman biaya: pengaman alarm dan percobaan ulang, alur kerja "Jejak: hentikan", penghitung pemakaian per ruang, serta peringatan anggaran dan batas biaya (ditambahkan 14 Nov 2026, usulan 14a JS-10) | Architecture 12.1 dan 13 | M | JS-10 | Sesi A (sesudah JS-10) |
+| JS-27 | Variasi cara menjawab: bentuk "Benar atau salah" dan "Pilih beberapa" di Langkah 1 (Plan 12 Des 2026, menunggu Gerbang 1) | JFR-16, 17, 19, 21, 31, 32, 42, 50 (diubah) | L | JS-24 dan JS-25 Selesai (penutupan) | Sesi A (jalur utama) |
+| JS-28 | Mode solo. Status: Plan dan spesifikasi disusun di chat terpisah; Build sesudah JS-27 | Ditetapkan di Plan JS-28 | Ditetapkan di Plan JS-28 | JS-27 (rilis) | Plan dan spesifikasi: chat terpisah (`specs/JS-28-mode-solo.md`) |
 
 **Versi 1.1 (P1):** ~~JS-17 kode QR dan kode masuk ulang (JFR-03, 07)~~, dikerjakan di JS-16b untuk rilis 1.0 (Gerbang 1 JS-16, 24 Nov 2026); JS-18 Teropong, Angkot, dan bantuan gerak (JFR-13, 25); JS-19 log audit, pengaturan umum, ruang uji, impor dan ekspor bank (JFR-39, 40, 47, 48); JS-20 statistik kelas dan per siswa serta cetak ringkasan (JFR-51, 52, 54); JS-21 musik latar (berkas M-01 `app/jejak-setara/assets/sfx/musik_kelas.wav` sudah Disetujui 21 Nov 2026; JS-21 memutarnya di layar kelas dan menghentikannya saat jeda, hitung mundur, dan jingle akhir; Permintaan C-16). **Rencana v1.1 (disetujui 25 Nov 2026, `Setuju: JS-21`):** atas permintaan pemilik proyek, v1.1 berisi JS-21, fitur baru JS-23 (peta bermedan), dan JS-18 (Teropong dan Angkot), dan dirilis sebelum uji coba kelas; bantuan gerak pindah ke JS-24 di v1.2 bersama JS-19 dan JS-20 (KT-15 a) (entri "Rencana v1.1" di akhir dokumen ini).
 
@@ -3005,3 +3008,221 @@ Ditulis bersama Plan, atas instruksi pemilik proyek, dengan saran (a) untuk semu
 - Rilis v1.2: catatan rilis [rilis/v1.2.md](rilis/v1.2.md) (protokol tetap 6, tanpa migrasi D1, cara kembali ke v1.1).
 - Berikutnya: pemilik proyek commit dan push ZIP JS-24 lalu ZIP JS-25, memastikan "Jejak: uji" hijau, mencoba AC-15 JS-24 dan JS-25 di lingkungan uji, lalu menjalankan "Jejak: produksi" `v1.2` di luar jam pelajaran.
 
+## Plan JS-27 — Variasi cara menjawab (Benar atau salah, Pilih beberapa)
+
+- Status: **Direncanakan (12 Des 2026)**, menunggu `Setuju: JS-27`. Ditulis Sesi A dalam mode ZIP dari ZIP `main` yang dilampirkan pemilik proyek pada 12 Des 2026. Spesifikasi dan kode belum ditulis.
+- Permintaan pemilik proyek (12 Des 2026): cara menjawab lebih bervariasi daripada Langkah 1 "tepat 4 pilihan, satu benar" dan Langkah 2 "tepat 3 pilihan bertingkat". Saran pemilik proyek: Benar/Salah (pilih satu dari 2) dan "pilih beberapa yang benar" masuk JS-27; urutkan langkah, pasangkan, dan seret ke kelompok menjadi pilihan fitur lanjutan; isian bebas (siswa mengetik) tidak dipakai.
+- Memenuhi: JFR-16, JFR-17, JFR-19, JFR-21, JFR-31, JFR-32, JFR-42, JFR-49, JFR-50, dan JFR-53 (semuanya diubah); PRD 8.3, 8.4, 8.5 (Petunjuk), 10 (aturan menulis kejadian), dan 11.2; Architecture 5.1, 5.4, 6.2, 6.3, 6.4, 8.3, dan 8.4; Design System 10.
+- Bergantung pada: JS-08, JS-09, JS-10, JS-11, JS-12, JS-13 (Selesai), serta penutupan JS-24 dan JS-25 (belum dicatat, lihat "Pemeriksaan awal"). Build JS-27 dimulai dari ZIP `main` sesudah penutupan itu di-commit.
+- Pekerjaan paralel: Plan dan spesifikasi JS-28 "mode solo" disusun di chat terpisah, di `specs/JS-28-mode-solo.md`. Berkas itu tidak dibuat dan tidak diubah di sini. Build JS-28 dimulai sesudah JS-27 dirilis (baris JS-28 di backlog).
+
+### Pemeriksaan awal (12 Des 2026)
+
+- ZIP memuat keadaan sesudah Build JS-25: baris JS-24 dan JS-25 "Dibangun dan diuji", `rilis/v1.2.md` berstatus "belum dirilis", dan kedua laporan uji menulis AC-15 "Menunggu pemilik proyek". Nomor JS-27 dan JS-28 belum dipakai di dokumen mana pun.
+- **Penutupan JS-24 dan JS-25 belum dicatat.** Laporan pemilik proyek di awal sesi ini (Tugas 0) masih berisi isian kosong untuk hasil "Jejak: uji" commit `77f083d` dan `2c19ebf`, tanggal rilis v1.2, merek dan tipe HP serta peramban, dan hasil AC-15 kedua fitur. Hanya jawaban `/api/sehat` produksi yang terisi: `{"ok":true,"protokol":6,"tambahan":1,"lingkungan":"produksi"}`. Karena itu JS-24 dan JS-25 belum ditandai Selesai dan rilis v1.2 belum dicatat; keduanya dicatat sesudah pemilik proyek mengirim isian lengkap.
+- `naskah/STATUS.md` (23 Nov 2026) tanpa permintaan baru (tidak ada A-19). `Daftar_Aset.md` (versi 1.6, 26 Nov 2026) tanpa permintaan baru; C-19 dan C-20 masih tertulis "Diajukan" seperti di Plan v1.2.
+- `install --frozen-lockfile` berhasil dalam 10 detik dan `build:jejak` berhasil di salinan percobaan.
+
+### Keadaan sekarang (v1.2)
+
+- **Isi kejadian** (`inti/tipe.ts`, `inti/konten/skema.ts`): `langkah1.opsi` berupa tupel tepat 4 (id `1a`–`1d`, tepat satu `benar`), `langkah2.opsi` tupel tepat 3 (id `2a`–`2c`, sedikitnya satu `tepat`). Skema memakai `.strict()`, jadi isian yang tidak dikenal ditolak. Isi disimpan di `kejadian_versi.isi_json` dan disalin ke Durable Object saat ruang dibuat.
+- **Protokol:** `kejadian_terbuka.opsi1` dan `data_pembahasan.opsi1` `.length(4)`, `hasil_1.opsi2` dan `data_pembahasan.opsi2` `.length(3)`, `kunci_1.opsiId` satu id, `petunjuk.opsiDicoret` wajib, dan `selesai.rekap` berisi satu `pilihan1` dan satu `opsiBenar1`. Semua pesan `.strict()` dengan `v` 6.
+- **Skor:** `POIN` di `inti/aturan.ts` (Langkah 1 benar 40; tepat 60, kurang tepat 25, berisiko 0). Peringkat seri memakai jumlah Langkah 1 benar.
+- **Petunjuk:** kalimat dan satu pilihan keliru dicoret (acak berbenih, `skill-ruang.ts`).
+- **D1 `jawaban`:** `langkah1_opsi TEXT`, `langkah1_benar` 0 atau 1, `poin` 0–100, dan `urutan_opsi_json`.
+- **Statistik dan konsol:** `inti/statistik.ts` memeriksa isi dengan `.length(4)` dan `.length(3)`; pilihan keliru terbanyak, sebaran Langkah 1, huruf A–D di CSV, dan pratinjau penyunting (`bacaPesanPratinjau` menolak isi yang Langkah 1-nya bukan 4 pilihan) semuanya menganggap 4 pilihan.
+
+### Hasil percobaan risiko
+
+Dikerjakan 12 Desember 2026 di luar repositori, pada salinan ZIP yang sama dengan dependensi terpasang dan Chromium 1243. Skrip dan maket tidak ikut ZIP.
+
+1. **Kode lama dan pesan baru** (skema `inti/protokol.ts` v1.2, dijalankan dengan `tsx`):
+   - `kejadian_terbuka` dengan 4 pilihan seperti sekarang: diterima;
+   - `kejadian_terbuka` yang ditambah isian `bentuk`: ditolak (`unrecognized_keys`);
+   - `kejadian_terbuka` dengan 2 pilihan: ditolak (`too_small` pada `opsi1`);
+   - server v1.2 menerima `kunci_1` dengan satu `opsiId`, tetapi menolak `opsiId` berupa larik, `opsiId` ditambah `opsiIds`, dan id berkoma.
+   - Kesimpulan: HP dengan kode v1.1 atau v1.2 tidak bisa membuka kejadian berbentuk baru, dan pesan yang ditolak hanya diabaikan. Tanpa penjaga, pemain menekan Periksa tetapi dialog tidak pernah terbuka. Penjaga tambahan protokol (usulan 11) wajib.
+2. **Bank sekarang** (`bank-awal.json` dan `bank-tambahan-1.json`): 40 kejadian, lima per zona. Langkah 1 terberat K-24 (pertanyaan dan empat pilihan 374 karakter), teringan K-15 (278). Pilihan Langkah 1 terpanjang 87 karakter (median 70), umpan balik terpanjang 156 karakter (median 121).
+3. **Maket dialog** (halaman pratinjau `?pratinjau=1` dengan isi K-24, bentuk lembar di HP dan panel di laptop; angka = tinggi isi dialog yang harus digulir, dalam px, terhadap tinggi area isi):
+
+   | Tampilan | HP 731 × 411 | HP 640 × 360 | HP 610 × 343 | Laptop 1280 × 720 | Laptop 1024 × 768 |
+   |---|---|---|---|---|---|
+   | Pilihan Langkah 1 sekarang | 0 / 285 | 0 / 234 | 0 / 217 | 0 | 0 |
+   | Umpan balik sekarang (pilihan keliru) | 0 | **46** | **79** | 0 | 0 |
+   | Pilih beberapa, baris arahan di atas pilihan | 0 | 8 | 25 | 0 | 0 |
+   | Pilih beberapa, arahan di chip kepala dan kotak di depan huruf | 0 | 0 | 0 | 0 | 0 |
+   | Benar atau salah, dua pilihan | 0 | 0 | 0 | 0 (area isi 201 px, sekarang 288) | 0 |
+   | Umpan balik Pilih beberapa: 4 baris dengan teks pilihan dan status | 87 | 155 | 189 | 0 | 0 |
+   | Umpan balik Pilih beberapa: kisi 2 kolom berisi huruf dan status, satu paragraf umpan balik | 0 | 0 | 15 | 0 | 0 |
+
+   - Umpan balik pilih satu dengan kejadian terberat sudah harus digulir sedikit di HP 640 dan 610 sejak v1.0.
+   - Kisi 2 kolom tanpa teks pilihan (usulan 7a) lebih pendek daripada umpan balik pilih satu sekarang.
+   - Pratinjau memakai seluruh jendela sebagai area dialog, jadi angka HP adalah pendekatan area dunia; ukuran pasti diukur di Specify dengan layar dunia sungguhan (termasuk 915 × 356 dengan dunia 610 × 343).
+4. **Kode yang menyentuh Langkah 1:** 34 berkas produksi dan 42 berkas uji memuat `langkah1`, `opsi1`, `pilihan1`, `hasil_1`, atau `kunci_1`. Anggapan "4 pilihan" tertulis di 6 tempat: `tipe.ts`, `skema.ts`, `protokol.ts`, `protokol-kelas.ts`, `statistik.ts` (dua skema), ditambah `pratinjau.ts`.
+5. **D1:** `langkah1_opsi` bertipe teks tanpa batas bentuk, `langkah1_benar` dibatasi 0 atau 1, dan `poin` 0–100. Jawaban Pilih beberapa muat di kolom yang sudah ada tanpa migrasi (usulan 10a).
+6. **Ukuran kode:** belum diukur dengan prototipe. Perkiraan kasar dari besar perubahan: layar pemain +1 sampai +2 KB dan konsol awal +1 sampai +2 KB (dasar sesudah JS-25: 144,48 KB dan 138,07 KB, batas 200 KB dan 350 KB). Batas kenaikan ditetapkan di Specify sesudah prototipe.
+7. **Galeri:** `build:pages` sebelum dan sesudah entri ini menghasilkan 178 berkas yang identik byte (SHA-256).
+
+### Usulan
+
+**Bentuk dan aturan isi**
+
+1. **Bentuk yang masuk JS-27.**
+   - (a, saran) Dua bentuk baru: **"Benar atau salah"** (2 pilihan, satu benar) dan **"Pilih beberapa"** (4 pilihan, beberapa benar). Bentuk lama dinamai **"Pilih satu"** dan tetap menjadi bawaan. Urutkan langkah, pasangkan, dan seret ke kelompok dicatat sebagai calon fitur lanjutan tanpa nomor, dan isian bebas tidak dipakai.
+   - (b) Hanya Benar atau salah di JS-27 (M), Pilih beberapa menyusul: lebih cepat, tetapi tambahan protokol naik dua kali.
+   - (c) Ditambah "Urutkan langkah" sekarang: perlu seret atau tombol naik-turun yang muat di HP 343 px, aturan skor urutan, dan statistik baru; ukuran melebihi L.
+2. **Langkah yang memakai bentuk baru.**
+   - (a, saran) Hanya Langkah 1. Langkah 2 tetap 3 pilihan bertingkat dengan "yang terjadi" per pilihan, karena kisah akibat satu tindakan adalah isi kartu dampak dan dasar skor 60, 25, dan 0.
+   - (b) Benar atau salah juga di Langkah 2 ("tindakan ini tepat?"): tingkat "kurang tepat" dan "yang terjadi" per pilihan hilang.
+   - (c) Pilih beberapa di Langkah 2: "yang terjadi" harus ditulis untuk setiap gabungan pilihan (sampai 7 gabungan dari 3 pilihan), sehingga naskah tidak lagi masuk akal.
+3. **Isi Benar atau salah.**
+   - (a, saran) Pertanyaan Langkah 1 berupa satu pernyataan (paling banyak 100 karakter). Dua pilihan dengan teks sendiri (id `1a` dan `1b`, masing-masing paling banyak 90 karakter, tepat satu benar, masing-masing dengan umpan balik). Penyunting punya tombol isi cepat "Benar / Salah", jadi pasangan lain seperti "Boleh / Tidak boleh" juga bisa. Skor Langkah 1 tetap 40. Peluang menebak (50%, sedangkan pilih satu 25%) diimbangi porsi di paket: naskah Sesi B membuat Benar atau salah paling banyak separuh kejadian baru.
+   - (b) Teks pilihan selalu "Benar" dan "Salah" dari `teks.ts`, tidak disimpan di isi: lebih sederhana, tetapi pasangan lain tidak bisa.
+   - (c) Seperti (a), tetapi Langkah 1 Benar atau salah bernilai 20: menebak tidak lebih menguntungkan, tetapi skor paling banyak per kejadian tidak lagi selalu 100.
+4. **Isi Pilih beberapa.**
+   - (a, saran) Tepat 4 pilihan (id `1a`–`1d`), 2 atau 3 di antaranya benar, dan setiap pilihan tetap punya umpan balik. Jumlah yang benar tidak ditulis di layar; arahannya "Pilih semua yang benar".
+   - (b) Selalu tepat 2 benar, dan layar menulis "Pilih 2": lebih mudah, tetapi mirip dua kali pilih satu.
+   - (c) 1 sampai 3 benar: jumlah tidak bisa ditebak, tetapi soal dengan 1 benar sama dengan pilih satu dan membingungkan.
+5. **Skor Pilih beberapa, termasuk benar sebagian.** Langkah 1 tetap paling banyak 40, sehingga satu kejadian tetap paling banyak 100.
+   - (a, saran) **Benar dikurangi keliru:** poin = 40 × (benar yang dipilih ÷ jumlah benar − keliru yang dipilih ÷ jumlah keliru), paling kecil 0, dibulatkan ke bawah ke kelipatan 5. Memilih keempatnya selalu 0. "Langkah 1 benar" (untuk statistik, peringkat seri, dan pita "Tepat") hanya bila semua yang benar dipilih tanpa satu pun yang keliru; bila poin lebih dari 0 tetapi belum tepat semua, pita menulis "Sebagian benar".
+
+     | Soal | Tepat semua | Sebagian benar tanpa keliru | Dengan pilihan keliru | Keempatnya |
+     |---|---|---|---|---|
+     | 2 benar, 2 keliru | 40 | 1 benar: 20 | 2 benar + 1 keliru: 20; 1 benar + 1 keliru: 0 | 0 |
+     | 3 benar, 1 keliru | 40 | 2 benar: 25; 1 benar: 10 | 0 | 0 |
+
+   - (b) Semua atau tidak sama sekali: 40 hanya bila tepat semua. Paling sederhana dan sebanding dengan pilih satu, tetapi siswa yang hampir benar mendapat 0.
+   - (c) Per pilihan: 10 poin untuk setiap pilihan yang dinilai benar (dipilih bila benar, dibiarkan bila keliru). Memilih keempatnya tetap mendapat 20 atau 30, jadi menebak "pilih semua" menguntungkan.
+6. **Petunjuk untuk setiap bentuk.** Muatan tetap terpakai satu, dan skor tidak berkurang (PRD 8.4).
+   - (a, saran) Pilih satu: tetap (kalimat dan satu pilihan keliru dicoret). Benar atau salah: kalimat saja, tanpa coretan, karena mencoret satu dari dua sama dengan memberi jawaban. Pilih beberapa: kalimat ditambah "Ada {n} jawaban benar.", tanpa coretan, karena pada soal 3 benar coretan pada satu-satunya pilihan keliru membuka seluruh jawaban. Aturan "petunjuk tidak menyalin pilihan benar" (Architecture 5.4) berlaku untuk setiap pilihan benar.
+   - (b) Pilih beberapa: kalimat dan satu pilihan keliru dicoret bila ada 2 keliru; soal 3 benar hanya kalimat.
+   - (c) Petunjuk tidak bisa dipakai di bentuk baru: tombol tampil nonaktif dengan alasan singkat.
+
+**Layar pemain dan HP**
+
+7. **Tampilan di dialog dan sentuhan** (percobaan 3).
+   - (a, saran)
+     - Chip kepala dialog menjadi "Langkah 1 dari 2 · Benar atau salah" atau "Langkah 1 dari 2 · Pilih beberapa", tanpa baris tambahan; pertanyaan Pilih beberapa diakhiri arahan dari naskah.
+     - Benar atau salah: dua tombol A dan B berdampingan, perilakunya sama dengan pilih satu.
+     - Pilih beberapa: setiap pilihan bertanda kotak yang digambar CSS dengan token yang sudah ada (kosong, atau terisi `sun` dengan ▶ seperti pilihan terpilih sekarang). Ketukan membalik pilihan itu. Tombol **"Kunci jawaban" tetap** di kaki dan aktif bila sedikitnya satu terpilih, dan masa tunggu 600 ms tetap. Di papan ketik, `Spasi`, `Enter`, atau angka 1–4 membalik pilihan, dan `Enter` pada tombol "Kunci jawaban" mengunci; berbeda dengan pilih satu, ketukan kedua pada pilihan tidak mengunci. Pembaca layar mendengar kotak centang (`role="checkbox"`, `aria-checked`).
+     - Umpan balik Pilih beberapa di HP (mode ringkas): kisi 2 kolom berisi huruf dan status setiap pilihan ("Benar, kamu pilih", "Benar, terlewat", "Keliru, kamu pilih", "Keliru, tidak dipilih"), tanpa teks pilihan, lalu satu paragraf umpan balik: dari pilihan pertama yang dinilai salah, atau dari pilihan benar pertama bila semua tepat. Di laptop (mode penuh), teks pilihan tetap tampil bersama statusnya. Makna ditulis dengan kata, tidak hanya warna.
+   - (b) Arahan di baris tersendiri di atas pilihan: meluap 8 px di 640 × 360 dan 25 px di 610 × 343.
+   - (c) Ikon kotak centang piksel baru dari Sesi C (dua keadaan), menunggu pratinjau dan persetujuan.
+
+**Data, statistik, dan konsol**
+
+8. **Statistik guru, pembahasan kelas, rekap pemain, dan layar kelas.**
+   - (a, saran)
+     - **Statistik per kejadian (JS-13):** "Langkah 1 benar" berarti tepat semua. Benar atau salah menampilkan sebaran 2 pilihan. Pilih beberapa menampilkan persen pemain yang memilih setiap pilihan (jumlahnya bisa lebih dari 100%, dengan catatan), rata-rata poin Langkah 1, "Pilihan keliru terbanyak" (pilihan keliru yang paling sering dipilih), dan "Paling sering terlewat" (pilihan benar yang paling jarang dipilih). Indeks kesulitan tetap (proporsi poin penuh 100). Daftar statistik menyebut bentuk Langkah 1.
+     - **Pembahasan di layar kelas:** Benar atau salah menampilkan 2 pilihan dengan persen. Pilih beberapa menampilkan persen pemilih setiap pilihan dengan kata "Benar" atau "Keliru", ditambah baris "Tepat semua: {n}%".
+     - **Rekap pemain:** Pilih beberapa menulis semua pilihan pemain, semua pilihan yang benar, dan poinnya ("Sebagian benar, 20 poin"). Benar atau salah seperti pilih satu.
+     - **Hasil per ruang dan CSV:** huruf Langkah 1 berupa daftar ("A, C"). CSV jawaban mendapat dua kolom terakhir, "Bentuk Langkah 1" dan "Poin Langkah 1", seperti kolom Durasi JS-25 yang ditambah di akhir. Ketepatan Langkah 1 di peringkat lengkap menghitung tepat semua.
+     - **Layar kelas saat bermain** (papan, kemajuan, peta kelas, podium): tidak berubah.
+   - (b) Rekap dan pembahasan saja; statistik konsol memperlakukan Pilih beberapa sebagai tepat semua atau tidak, tanpa persen per pilihan.
+9. **Penyunting kejadian dan aturan validasi.**
+   - (a, saran)
+     - Bagian Langkah 1 penyunting mendapat pilihan **"Bentuk Langkah 1"**: Pilih satu (bawaan), Benar atau salah, Pilih beberapa. Di Pilih beberapa, tanda "Benar" setiap pilihan menjadi kotak centang. Pindah dari 4 ke 2 pilihan meminta konfirmasi, karena teks pilihan C dan D dihapus. Pratinjau memakai dialog sungguhan.
+     - Aturan baru di Architecture 5.4: isian pilihan `langkah1.bentuk` bernilai `satu`, `bs`, atau `beberapa`, dan bila tidak ada berarti `satu`; `bs` tepat 2 pilihan (id `1a`–`1b`) dengan tepat satu benar; `beberapa` tepat 4 pilihan dengan 2 atau 3 benar; batas panjang tetap; aturan petunjuk berlaku untuk setiap pilihan benar. Setiap aturan mendapat kode temuan dan kalimat konsol sendiri (seperti JS-12).
+     - Mengubah bentuk menghasilkan versi baru saat diterbitkan, sehingga statistik tidak tercampur (JFR-44).
+   - (b) Bentuk dipilih sekali saat kejadian dibuat dan tidak bisa diubah sesudahnya: penyunting lebih sederhana, tetapi salah pilih berarti membuat kejadian baru.
+10. **Ke-40 kejadian lama, `isi_json`, dan migrasi D1.**
+    - (a, saran) **Tanpa migrasi D1.** Isian `bentuk` yang tidak ada berarti `satu`, jadi ke-40 kejadian, berkas semai, dan versi terbit yang sudah ada tetap sah tanpa diubah. `content:check:jejak` dan uji bank lama harus lulus tanpa perubahan data. Jawaban disimpan di kolom yang sudah ada: `langkah1_opsi` berisi id asli dipisah koma menurut urutan asli (misalnya `1a,1c`), `langkah1_benar` 1 hanya bila tepat semua, dan `poin` berisi total. Poin Langkah 1 dihitung ulang sebagai `poin` dikurangi poin tingkat Langkah 2. SQLite Durable Object juga tanpa tabel baru.
+    - (b) Migrasi `0003` menambah kolom `jawaban.langkah1_poin`: data lebih jelas untuk statistik dan CSV, tetapi kolom itu kosong untuk jawaban lama, dan ini migrasi produksi pertama sejak JS-11.
+11. **Protokol dan pemain dengan kode lama** (percobaan 1).
+    - (a, saran) `PROTOKOL_VERSI` tetap 6, dan `PROTOKOL_TAMBAHAN` naik ke **2**.
+      - Isian baru hanya dikirim untuk kejadian berbentuk baru, jadi pesan kejadian pilih satu tetap sama persis dengan v1.2.
+      - `kejadian_terbuka`: `bentuk` pilihan, dan `opsi1` berisi 2 sampai 4 pilihan. `kunci_1`: `opsiIds` (1–4 id) untuk Pilih beberapa. `petunjuk`: `opsiDicoret` menjadi pilihan, ditambah `jumlahBenar`. `hasil_1`: `bentuk`, poin sebagian, dan daftar pilihan benar. `selesai.rekap` dan `data_pembahasan`: isian daftar untuk bentuk baru.
+      - Ruang yang memuat sedikitnya satu kejadian berbentuk baru memerlukan tambahan 2. HP dengan kode v1.2 (`?tambahan=1`) yang masuk ruang itu diminta memuat ulang ("Ada pembaruan. Muat ulang halaman.", tutup 4005). Ruang yang semua kejadiannya pilih satu tetap menerima kode v1.1 dan v1.2.
+      - `/api/sehat` menjawab `"tambahan":2`. Ruang 5 menit tetap memerlukan tambahan 1, jadi kode v1.3 juga diterima di sana.
+      - Konsol yang belum dimuat ulang sesudah rilis tidak bisa membaca statistik kejadian berbentuk baru (skema lama `.length(4)`) sampai dimuat ulang; layar kelas selalu dibuka di tab baru dari konsol.
+    - (b) `PROTOKOL_VERSI` naik ke 7: skema dan uji lebih sederhana, tetapi semua HP, layar kelas, dan konsol yang terbuka saat rilis harus memuat ulang sekali.
+
+**Naskah, pemecahan, versi, dan uji**
+
+12. **Permintaan ke Sesi B (PB-2).**
+    - (a, saran) **8 naskah baru, K-41 sampai K-48, satu per zona:** 4 Benar atau salah (Z1, Z3, Z5, Z7) dan 4 Pilih beberapa (Z2, Z4, Z6, Z8; dua soal 2 benar dan dua soal 3 benar). Sesudah itu semai tambahan kedua (`bank-tambahan-2.json`) dengan paket baru "Paket variasi 8", yang juga pas untuk ronde 5 menit (tanpa catatan "lebih dari 8 kejadian").
+      - Aturan penulisan tambahan: Benar atau salah memakai satu pernyataan yang jelas, tanpa sangkalan ganda ("tidak … tidak"), dan dua pernyataan Benar serta dua pernyataan Salah di antara keempatnya; umpan balik menjelaskan alasan untuk kedua pilihan. Pilih beberapa memakai pertanyaan yang diakhiri "Pilih semua yang benar.", pilihan keliru yang masuk akal, umpan balik setiap pilihan, dan petunjuk yang tidak menyebut jumlah (jumlah ditambahkan server). Aturan lama tetap: situasi paling banyak 3 kalimat, Langkah 2 tiga pilihan bertingkat, rujukan dari pustaka yang ada, dan rujukan baru berstatus `belum` dengan catatan "perlu verifikasi".
+      - Urutan: naskah boleh mulai sesudah `Spesifikasi disetujui: JS-27` (skema final). Semai dikerjakan sesudah ZIP JS-27a dan JS-27b di-commit, karena `content:check:jejak` memerlukan skema baru. Rujukan baru diverifikasi Peninjau, dan kejadian diterbitkan di konsol produksi sesudah rilis.
+    - (b) 16 naskah (dua per zona, satu untuk setiap bentuk baru): bahan uji lebih kaya, tetapi pekerjaan Sesi B dan Peninjau dua kali lipat.
+    - (c) Langkah 1 beberapa kejadian lama diubah ke bentuk baru: bertentangan dengan permintaan agar ke-40 kejadian tetap tanpa diubah, dan setiap perubahan menjadi versi baru.
+13. **Pemecahan dan ukuran.**
+    - (a, saran) Satu fitur JS-27 (**L**), dibangun dalam dua bagian berurutan, masing-masing dengan ZIP dan laporan uji sendiri, lalu satu rilis:
+      - **JS-27a Benar atau salah (M):** isian `bentuk`, skema dan validasi, penyunting dan pratinjau, tambahan protokol 2 beserta penjaganya, dialog 2 pilihan, Petunjuk tanpa coretan, rekap, pembahasan, statistik, dan CSV untuk 2 pilihan;
+      - **JS-27b Pilih beberapa (M ke L):** kunci beberapa pilihan, skor sebagian, umpan balik ringkas, Petunjuk dengan jumlah benar, statistik per pilihan, dan kolom "Poin Langkah 1".
+      - Bagian a menyiapkan semua jalur yang dipakai bagian b, sehingga bagian b lebih kecil dan lebih mudah diuji.
+    - (b) Satu Build sekaligus (L): satu laporan, tetapi ZIP dan ujinya sangat besar.
+    - (c) Dua fitur dan dua rilis (Benar atau salah lebih dulu): tambahan protokol naik dua kali (2 lalu 3).
+14. **Tempat JS-27 di peta versi.**
+    - (a, saran) JS-27 menjadi **rilis v1.3** sendiri. JS-26 (bantuan gerak), JS-19, dan JS-20, yang belum direncanakan, bergeser ke v1.4. Tempat JS-28 ditetapkan di Plan JS-28 (chat terpisah), yang Build-nya menunggu rilis JS-27. PRD 17, AGENTS 5, dan backlog dokumen ini diperbarui di ZIP Build JS-27a.
+    - (b) JS-27 masuk v1.3 bersama JS-26, JS-19, dan JS-20 (KT-19): rilis jauh lebih lambat, dan JS-28 ikut menunggu.
+    - (c) JS-27 masuk v1.3 bersama JS-26 saja; JS-19 dan JS-20 ke v1.4.
+15. **Uji dan beban.**
+    - (a, saran) Uji unit untuk skor, validasi, dan keadaan dialog; uji server untuk kunci, poin sebagian, penjaga tambahan 2, statistik, dan CSV; uji ujung ke ujung untuk dialog di tiga ukuran HP dan dua ukuran laptop, papan ketik, sentuhan, dan pembahasan layar kelas. `sim:beban` wajib, karena protokol dan inti ruang berubah: 1 ruang × 50 bot dengan paket tiruan yang memuat ketiga bentuk, sekali tanpa tunda dan sekali dengan tunda. Ditambah percobaan pemilik proyek di HP sungguhan di lingkungan uji. Batas kenaikan ukuran ditetapkan di Specify sesudah prototipe.
+    - (b) Tanpa `sim:beban`, karena ukuran pesan hampir tidak berubah.
+
+### Keputusan terbuka yang perlu dijawab
+
+- **KT-20 Waktu rilis JS-27 terhadap uji coba kelas.**
+  - (a, saran) **Sesudah uji coba kelas.** Uji coba memakai v1.2 (sesudah penutupan JS-24 dan JS-25) dan JS-16d. Plan, Specify, Build, dan Test JS-27 tetap berjalan di lingkungan uji selama itu; hanya rilis produksi yang menunggu. Alasannya: uji coba tidak tertunda; kode baru tidak dicoba pertama kali di depan kelas; ukuran PRD 16 (ketepatan Langkah 1 naik dari sesi pertama ke sesi kedua) tidak tercampur perubahan bentuk soal; dan K-41 sampai K-48 masih harus ditulis, diverifikasi Peninjau, dan diterbitkan.
+  - (b) **Sebelum uji coba kelas:** uji coba sekaligus mencoba bentuk baru, tetapi menunggu JS-27a, JS-27b, naskah dan semai Sesi B, verifikasi rujukan, dan penerbitan, sehingga uji coba mundur beberapa minggu.
+  - (c) Kode dirilis sebelum uji coba, tetapi uji coba tetap memakai Paket inti 16 tanpa bentuk baru: kode baru terpasang lebih awal, tetapi risikonya tetap ada di kelas tanpa manfaat bentuk baru.
+- KT-12 (durasi bawaan 15 menit dan 16 kejadian) tetap terbuka sampai sesudah uji coba kelas.
+
+### Rencana rinci JS-27 (bila usulan a dipilih)
+
+- Status: Direncanakan (12 Des 2026).
+- Memenuhi: lihat kepala bagian ini.
+- Bergantung pada: penutupan JS-24 dan JS-25; JS-08 sampai JS-13 (Selesai).
+- File yang dibuat/diubah (perkiraan; daftar pasti di spesifikasi):
+  - inti: `tipe.ts`, `konten/skema.ts`, `konten/periksa.ts`, `protokol.ts`, `protokol-kelas.ts`, `versi.ts`, `aturan.ts` (poin sebagian), `statistik.ts`, `hasil.ts`, `bank.ts`;
+  - dialog bersama: `bersama/dialogKeadaan.ts`, `DialogKejadian.tsx`, `TombolPilihan.tsx`;
+  - layar pemain: `pemain/App.tsx`, `Rekap.tsx`, `pratinjau.ts`, `LayarPratinjau.tsx`, `teks.ts`, `styles/jejak.css`;
+  - konsol dan layar kelas: `admin/bank/Penyunting.tsx`, `BagianPenyunting.tsx`, `Pratinjau.tsx`, `admin/halaman/Statistik.tsx`, `HasilRuang.tsx`, `admin/kelas/Pembahasan.tsx`, `KartuBahas.tsx`, `teks-konsol.ts`;
+  - server: `ruang/inti-ruang.ts`, `kejadian-ruang.ts`, `skill-ruang.ts`, `rekap-ruang.ts`, `RuangJejak.ts`, `api/ruang.ts`, `db/statistik.ts`, `db/ruang.ts`, `ekspor/csv.ts`, `index.ts` (`/api/sehat`);
+  - `scripts/jejak-setara/simulasi-beban.mjs`; uji unit, server, dan ujung ke ujung; `rilis/v1.3.md`;
+  - dokumen utama: PRD (JFR yang diubah, 8.3–8.5, 10, 11.2, 17, 20 KT-20, 21), Architecture (5.1, 5.4, 6.2, 6.3, 6.4, 8.3, 8.4), Design System 10, dan AGENTS 5 dan 7 butir 14.
+- Migrasi D1: tidak ada (usulan 10a).
+- Pesan protokol baru/berubah: isian pilihan di `kejadian_terbuka`, `kunci_1`, `petunjuk`, `hasil_1`, `selesai`, dan `data_pembahasan`; `PROTOKOL_TAMBAHAN` 2; `PROTOKOL_VERSI` tetap 6 (usulan 11a).
+- Aset yang dibutuhkan: tidak ada yang baru (kotak pilihan digambar CSS dengan token yang ada; usulan 7a).
+- Hasil percobaan risiko: percobaan 1 sampai 7.
+- Usulan: 1 sampai 15.
+- Keputusan terbuka yang perlu dijawab: KT-20; KT-12 tetap terbuka.
+- Dependensi baru: tidak ada.
+- Risiko: lihat bagian "Risiko".
+- Ukuran: L, dipecah JS-27a (M) dan JS-27b (M ke L) (usulan 13a).
+
+### Rencana rilis v1.3 (bila usulan 14a dan KT-20 a dipilih)
+
+1. Sesudah Gerbang 1: Specify JS-27 (satu spesifikasi untuk kedua bagian). Sesi B boleh mulai menulis K-41 sampai K-48 sesudah `Spesifikasi disetujui: JS-27`.
+2. Build dan Test JS-27a, lalu JS-27b, masing-masing dengan ZIP sendiri. Sesudah setiap push, "Jejak: uji" memasangnya di lingkungan uji, dan pemilik proyek mencobanya di HP sungguhan dengan ruang uji (kejadian `kerja`).
+3. Sesi B menulis dan menyemai K-41 sampai K-48 ("Paket variasi 8") di lingkungan uji.
+4. ZIP Build JS-27b memuat `rilis/v1.3.md`: protokol tetap 6 dengan tambahan 2, tanpa migrasi D1, dan cara kembali ke v1.2.
+5. Uji coba kelas berjalan dengan v1.2 (KT-20 a). Sesudahnya pemilik proyek membalas `Rilis: v1.3` dan menjalankan "Jejak: produksi" di luar jam pelajaran. Peninjau memverifikasi rujukan baru, lalu admin menerbitkan K-41 sampai K-48.
+6. Cara kembali: tutup semua ruang lebih dulu (server v1.2 menolak `kunci_1` dengan `opsiIds`), lalu **Workers & Pages → jejak-setara → Deployments**, pilih v1.2, dan **Rollback**. D1 tidak berubah. Kejadian berbentuk baru yang sudah terbit tidak boleh dipakai di ruang baru sampai v1.3 dipasang lagi.
+
+### Risiko
+
+1. **Siswa bingung dengan cara menjawab baru** (ketukan kedua tidak mengunci di Pilih beberapa): chip bentuk di kepala dialog, arahan di pertanyaan, dan tombol "Kunci jawaban" yang tetap. Diamati saat uji coba sesudah rilis.
+2. **Menebak di Benar atau salah:** skor tetap 40 (usulan 3a) dengan porsi terbatas di paket; ditimbang ulang dengan statistik sesudah rilis.
+3. **Rasa adil skor sebagian:** tabel skor ditulis di panduan guru dan rekap menulis poinnya; memilih keempatnya selalu 0.
+4. **HP dengan kode lama:** ditangani penjaga tambahan 2 (percobaan 1 dan usulan 11a), dan diuji di server.
+5. **Statistik dan CSV lama:** kolom baru di akhir CSV; statistik per versi kejadian, dan kejadian lama tidak berubah versi.
+6. **Pekerjaan paralel di `PLAN.md`:** chat JS-28 bekerja bersamaan. Karena ZIP disalin dengan "Replace", berkas `PLAN.md` dari ZIP yang disalin terakhir menimpa seluruh isi berkas yang lebih dulu. Commit ZIP ini lebih dulu, lalu berikan ZIP `main` terbaru kepada chat JS-28 sebelum ia menyerahkan `PLAN.md`.
+7. **Ukuran kode:** perkiraan +1 sampai +2 KB di layar pemain dan konsol, jauh di bawah batas; diukur di Specify.
+8. **Galeri:** setiap ZIP dicek dengan `build:pages`, dan ke-178 berkas harus identik byte.
+
+### Tanggapan permintaan Sesi B dan C (Plan JS-27, 12 Des 2026)
+
+| Kode | Permintaan singkat | Tanggapan Sesi A | Perubahan |
+|---|---|---|---|
+| A-1 sampai A-18 (Sesi B) | Berbagai permintaan sampai 23 Nov 2026 | Semuanya sudah diterapkan; tidak ada A-19 | Tidak ada |
+| C-19 dan C-20 (Sesi C) | Uji 31 kotak dan dokumen gambar medan | Sudah diterapkan di JS-18 dan JS-23; status di `Daftar_Aset.md` masih "Diajukan" | Tidak ada |
+| PB-2 (untuk Sesi B) | Naskah K-41 sampai K-48 dan semai tambahan kedua | Diajukan sesudah Gerbang 2 JS-27 bila usulan 12a dipilih | Belum diajukan |
+
+### Catatan Plan yang ditanggapi
+
+| Catatan | Tanggapan |
+|---|---|
+| Temuan 1 JS-24 (kelompok Menu di bawah lapisan jeda) | Tidak tersentuh JS-27; catatan tetap |
+| Fokus tombol Menu sesudah panel ditutup (dari Build JS-24) | Tidak tersentuh JS-27; catatan tetap |
+| Semua fitur: `build:pages` identik dengan galeri | Percobaan 7: 178 berkas identik byte |
