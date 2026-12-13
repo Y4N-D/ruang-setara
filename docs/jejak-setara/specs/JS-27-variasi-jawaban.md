@@ -1,6 +1,6 @@
 # JS-27 — Variasi cara menjawab
 
-Status: **Disetujui (12 Des 2026)**: `Spesifikasi disetujui: JS-27` tanpa pilihan lain, jadi D-1 sampai D-4 = a. JS-27a dibangun dan diuji 12 Des 2026 ([laporan](../tests/JS-27a-hasil.md); bagian "Catatan Build JS-27a" di akhir dokumen ini). JS-27b dibangun dan diuji 13 Des 2026 ([laporan](../tests/JS-27b-hasil.md); bagian "Catatan Build JS-27b"). JS-27c dibangun dan diuji 13 Des 2026 ([laporan](../tests/JS-27c-hasil.md); bagian "Catatan Build JS-27c"). Temuan JS-27a sampai JS-27c diterima pemilik proyek 13 Des 2026 (`Diterima: JS-27a, JS-27b, JS-27c`, semua saran a). Bagian "Tambahan T-1" (teks urutan pilihan untuk Dua pilihan dan Pilih kalimat) diusulkan 13 Des 2026 dan **menunggu persetujuan**; bila disetujui, dibangun bersama JS-27d. Dasarnya Plan JS-27 yang disetujui 12 Des 2026 (`Setuju: JS-27`, usulan 1 sampai 15 dan KT-20 = a), ditambah dua perubahan Plan yang disetujui pada hari yang sama (`Setuju: perubahan JS-27`, usulan 16 sampai 19 dan 22 sampai 28 = a). Bila usulan lama dan baru berbeda, usulan baru yang berlaku: 16 (nama "Dua pilihan", kunci data `dua`), 22 (empat bagian), 27 (data bentuk baru), dan 28 (16 naskah).
+Status: **Disetujui (12 Des 2026)**: `Spesifikasi disetujui: JS-27` tanpa pilihan lain, jadi D-1 sampai D-4 = a. JS-27a dibangun dan diuji 12 Des 2026 ([laporan](../tests/JS-27a-hasil.md); bagian "Catatan Build JS-27a" di akhir dokumen ini). JS-27b dibangun dan diuji 13 Des 2026 ([laporan](../tests/JS-27b-hasil.md); bagian "Catatan Build JS-27b"). JS-27c dibangun dan diuji 13 Des 2026 ([laporan](../tests/JS-27c-hasil.md); bagian "Catatan Build JS-27c"). Temuan JS-27a sampai JS-27c diterima pemilik proyek 13 Des 2026 (`Diterima: JS-27a, JS-27b, JS-27c`, semua saran a). Bagian "Tambahan T-1" (teks urutan pilihan untuk Dua pilihan dan Pilih kalimat) disetujui 13 Des 2026 (`Spesifikasi disetujui: JS-27 T-1`, D-5 = a) dan dibangun bersama JS-27d. Dasarnya Plan JS-27 yang disetujui 12 Des 2026 (`Setuju: JS-27`, usulan 1 sampai 15 dan KT-20 = a), ditambah dua perubahan Plan yang disetujui pada hari yang sama (`Setuju: perubahan JS-27`, usulan 16 sampai 19 dan 22 sampai 28 = a). Bila usulan lama dan baru berbeda, usulan baru yang berlaku: 16 (nama "Dua pilihan", kunci data `dua`), 22 (empat bagian), 27 (data bentuk baru), dan 28 (16 naskah).
 
 ## Ringkasan
 
@@ -766,9 +766,9 @@ Penafsiran Sesi A saat Build JS-27c, tanpa mengubah perilaku yang disetujui:
 13. **Penyunting (P-61, P-62).** Pindah ke Pasangkan memasangkan butir kiri ke-i dengan butir kanan ke-i (butir kanan keempat tidak berpasangan) dan mempertahankan teks butir kanan yang sudah ada; teks butir kanan yang berisi ikut dihitung sebagai isian yang hilang saat keluar dari Pasangkan. "Naik" dan "Turun" memindah teks dan umpan balik; id tetap 1a–1d menurut urutan.
 14. **Kejadian uji P-70:** K-905 (Urutkan langkah melapor perundungan, dari K-03) dan K-906 (Pasangkan tindakan dengan hak yang dijaganya, dari K-02; 1h tidak berpasangan).
 
-## Tambahan T-1. Teks urutan pilihan untuk bentuk yang tidak diacak (usulan 13 Des 2026)
+## Tambahan T-1. Teks urutan pilihan untuk bentuk yang tidak diacak (13 Des 2026)
 
-Status: **Menunggu persetujuan pemilik proyek.** Tindak lanjut Temuan 3 laporan JS-27a, saran (a), yang diterima 13 Des 2026. Bila disetujui, bagian ini dibangun bersama JS-27d dan menggantikan Catatan Build JS-27a butir 8.
+Status: **Disetujui (13 Des 2026)**: `Spesifikasi disetujui: JS-27 T-1` tanpa pilihan lain, jadi D-5 = a. Tindak lanjut Temuan 3 laporan JS-27a, saran (a). Dibangun bersama JS-27d dan menggantikan Catatan Build JS-27a butir 8.
 
 ### Masalah
 
@@ -787,9 +787,9 @@ Untuk Pilih satu, Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, dan Susun kat
 - **T-1.2. Catatan statistik.** Kartu statistik kejadian berbentuk Dua pilihan atau Pilih kalimat memakai `statistik.hurufTetap`; kartu lain memakai `statistik.huruf` seperti sekarang. Bentuk dibaca dari `bentuk1` statistik per versi (P-50), sehingga versi lama berbentuk Pilih satu tetap memakai teks lama.
 - **T-1.3. Tanpa perubahan lain.** Tidak ada perubahan protokol, server, D1, atau tata letak. Kedua teks tetap satu baris di tempatnya sekarang (pita pratinjau ≤ 64 karakter seperti teks lama).
 
-### Teks yang tampil (final setelah D-5 dipilih)
+### Teks yang tampil (final, D-5 = a)
 
-| Kunci | Teks (saran D-5 a) |
+| Kunci | Teks |
 |---|---|
 | `pratinjau.pitaTetap` | Pratinjau. Di ronde, urutan pilihan sama dengan di sini. |
 | `statistik.hurufTetap` | Huruf mengikuti urutan asli di bank kejadian. Bentuk ini tidak diacak, jadi pemain melihat urutan yang sama. |
