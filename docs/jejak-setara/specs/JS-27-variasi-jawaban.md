@@ -1,6 +1,6 @@
 # JS-27 — Variasi cara menjawab
 
-Status: **Disetujui (12 Des 2026)**: `Spesifikasi disetujui: JS-27` tanpa pilihan lain, jadi D-1 sampai D-4 = a. JS-27a dibangun dan diuji 12 Des 2026 ([laporan](../tests/JS-27a-hasil.md); bagian "Catatan Build JS-27a" di akhir dokumen ini). JS-27b dibangun dan diuji 13 Des 2026 ([laporan](../tests/JS-27b-hasil.md); bagian "Catatan Build JS-27b"). JS-27c dibangun dan diuji 13 Des 2026 ([laporan](../tests/JS-27c-hasil.md); bagian "Catatan Build JS-27c"). Temuan JS-27a sampai JS-27c diterima pemilik proyek 13 Des 2026 (`Diterima: JS-27a, JS-27b, JS-27c`, semua saran a). Berikutnya Specify tambahan teks pengacakan untuk bentuk yang urutannya tetap (Temuan 3 JS-27a), lalu Build JS-27d. Dasarnya Plan JS-27 yang disetujui 12 Des 2026 (`Setuju: JS-27`, usulan 1 sampai 15 dan KT-20 = a), ditambah dua perubahan Plan yang disetujui pada hari yang sama (`Setuju: perubahan JS-27`, usulan 16 sampai 19 dan 22 sampai 28 = a). Bila usulan lama dan baru berbeda, usulan baru yang berlaku: 16 (nama "Dua pilihan", kunci data `dua`), 22 (empat bagian), 27 (data bentuk baru), dan 28 (16 naskah).
+Status: **Disetujui (12 Des 2026)**: `Spesifikasi disetujui: JS-27` tanpa pilihan lain, jadi D-1 sampai D-4 = a. JS-27a dibangun dan diuji 12 Des 2026 ([laporan](../tests/JS-27a-hasil.md); bagian "Catatan Build JS-27a" di akhir dokumen ini). JS-27b dibangun dan diuji 13 Des 2026 ([laporan](../tests/JS-27b-hasil.md); bagian "Catatan Build JS-27b"). JS-27c dibangun dan diuji 13 Des 2026 ([laporan](../tests/JS-27c-hasil.md); bagian "Catatan Build JS-27c"). Temuan JS-27a sampai JS-27c diterima pemilik proyek 13 Des 2026 (`Diterima: JS-27a, JS-27b, JS-27c`, semua saran a). Bagian "Tambahan T-1" (teks urutan pilihan untuk Dua pilihan dan Pilih kalimat) diusulkan 13 Des 2026 dan **menunggu persetujuan**; bila disetujui, dibangun bersama JS-27d. Dasarnya Plan JS-27 yang disetujui 12 Des 2026 (`Setuju: JS-27`, usulan 1 sampai 15 dan KT-20 = a), ditambah dua perubahan Plan yang disetujui pada hari yang sama (`Setuju: perubahan JS-27`, usulan 16 sampai 19 dan 22 sampai 28 = a). Bila usulan lama dan baru berbeda, usulan baru yang berlaku: 16 (nama "Dua pilihan", kunci data `dua`), 22 (empat bagian), 27 (data bentuk baru), dan 28 (16 naskah).
 
 ## Ringkasan
 
@@ -765,3 +765,49 @@ Penafsiran Sesi A saat Build JS-27c, tanpa mengubah perilaku yang disetujui:
 12. **Pratinjau konsol (P-35).** Langkah Urutkan dan butir kanan Pasangkan tampil dengan urutan tetap 2-4-1-3, agar pratinjau tidak menampilkan urutan benar; butir kiri tetap urutan asli. Petunjuk tiruan memakai efek P-29.
 13. **Penyunting (P-61, P-62).** Pindah ke Pasangkan memasangkan butir kiri ke-i dengan butir kanan ke-i (butir kanan keempat tidak berpasangan) dan mempertahankan teks butir kanan yang sudah ada; teks butir kanan yang berisi ikut dihitung sebagai isian yang hilang saat keluar dari Pasangkan. "Naik" dan "Turun" memindah teks dan umpan balik; id tetap 1a–1d menurut urutan.
 14. **Kejadian uji P-70:** K-905 (Urutkan langkah melapor perundungan, dari K-03) dan K-906 (Pasangkan tindakan dengan hak yang dijaganya, dari K-02; 1h tidak berpasangan).
+
+## Tambahan T-1. Teks urutan pilihan untuk bentuk yang tidak diacak (usulan 13 Des 2026)
+
+Status: **Menunggu persetujuan pemilik proyek.** Tindak lanjut Temuan 3 laporan JS-27a, saran (a), yang diterima 13 Des 2026. Bila disetujui, bagian ini dibangun bersama JS-27d dan menggantikan Catatan Build JS-27a butir 8.
+
+### Masalah
+
+Dua teks lama menyebut bahwa urutan pilihan diacak di ronde, padahal menurut P-39 Dua pilihan dan Pilih kalimat **tidak** diacak:
+
+| Tempat | Kunci teks | Teks sekarang |
+|---|---|---|
+| Pita di atas pratinjau penyunting (JS-12) | `pratinjau.pita` | Pratinjau. Di ronde, urutan pilihan diacak untuk setiap pemain. |
+| Catatan di bawah kartu statistik per kejadian (JS-13) | `statistik.huruf` | Huruf mengikuti urutan asli di bank kejadian. Di ronde, urutan pilihan diacak untuk setiap pemain. |
+
+Untuk Pilih satu, Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, dan Susun kata, kedua teks itu sudah benar dan tidak berubah. Tidak ada teks lain di layar pemain, layar kelas, atau konsol yang menyebut pengacakan.
+
+### Perilaku
+
+- **T-1.1. Pita pratinjau.** Bila kejadian yang dipratinjau berbentuk Dua pilihan atau Pilih kalimat, pita memakai `pratinjau.pitaTetap`. Bentuk lain, dan saat pratinjau masih menunggu isi dari penyunting, memakai `pratinjau.pita` seperti sekarang. Pita berganti langsung saat penulis mengubah bentuk di penyunting.
+- **T-1.2. Catatan statistik.** Kartu statistik kejadian berbentuk Dua pilihan atau Pilih kalimat memakai `statistik.hurufTetap`; kartu lain memakai `statistik.huruf` seperti sekarang. Bentuk dibaca dari `bentuk1` statistik per versi (P-50), sehingga versi lama berbentuk Pilih satu tetap memakai teks lama.
+- **T-1.3. Tanpa perubahan lain.** Tidak ada perubahan protokol, server, D1, atau tata letak. Kedua teks tetap satu baris di tempatnya sekarang (pita pratinjau ≤ 64 karakter seperti teks lama).
+
+### Teks yang tampil (final setelah D-5 dipilih)
+
+| Kunci | Teks (saran D-5 a) |
+|---|---|
+| `pratinjau.pitaTetap` | Pratinjau. Di ronde, urutan pilihan sama dengan di sini. |
+| `statistik.hurufTetap` | Huruf mengikuti urutan asli di bank kejadian. Bentuk ini tidak diacak, jadi pemain melihat urutan yang sama. |
+
+### DRAF untuk ditinjau pemilik proyek
+
+- **D-5. Isi teks untuk bentuk yang tidak diacak.**
+  - (a, saran) Kalimat kedua diganti dengan keterangan yang benar, seperti tabel di atas. Penulis tahu bahwa yang dilihat di pratinjau sama persis dengan yang dilihat siswa, dan guru tahu huruf di statistik sama dengan huruf di layar siswa.
+  - (b) Kalimat kedua dihapus saja: "Pratinjau." dan "Huruf mengikuti urutan asli di bank kejadian." Lebih pendek, tetapi tidak menjelaskan bahwa urutannya sama untuk semua pemain.
+  - (c) Satu teks umum untuk semua bentuk, tanpa membedakan bentuk: "Pratinjau. Di ronde, urutan pilihan bisa berbeda dari di sini." dan "Huruf mengikuti urutan asli di bank kejadian; di ronde urutannya bisa diacak." Tidak perlu kunci baru, tetapi kurang tepat untuk kedua bentuk itu.
+
+### Kriteria penerimaan
+
+- [ ] AC-21 [d] **Teks urutan pilihan.** Pratinjau K-901 (Dua pilihan) dan K-902 (Pilih kalimat) menampilkan `pratinjau.pitaTetap`, pratinjau K-903 (Pilih beberapa) tetap menampilkan `pratinjau.pita`, dan pita berganti saat bentuk diubah di penyunting. Statistik K-901 dan K-902 menampilkan `statistik.hurufTetap`, statistik kejadian Pilih satu dan K-903 tetap menampilkan `statistik.huruf`. Kedua kunci baru ada di `TEKS` dan `TEKS_KONSOL` persis seperti tabel teks (uji `kerangka.test.ts`).
+- Ukuran T-1 masuk batas JS-27d di AC-16 (perkiraan kurang dari 0,1 KB di layar pemain dan di konsol).
+
+### Rencana uji
+
+- **Unit:** `kerangka.test.ts` memeriksa dua kunci baru; uji pemilihan teks menurut bentuk (fungsi kecil yang dipakai pratinjau dan statistik) untuk ketujuh bentuk dan bentuk kosong.
+- **Ujung ke ujung:** di uji konsol JS-27d, pratinjau K-901 lalu pindah bentuk ke Pilih beberapa memperlihatkan kedua pita; halaman Statistik dengan paket "Uji variasi" memperlihatkan kedua catatan. Satu tangkapan layar pita pratinjau Dua pilihan di 1280 × 720 masuk `tests/JS-27d/`.
+- **Dokumen:** Design System (pita pratinjau dan catatan statistik) dan Architecture tidak berubah kecuali tabel teks; PRD baris JFR pratinjau dan statistik tidak berubah karena perilakunya tetap.

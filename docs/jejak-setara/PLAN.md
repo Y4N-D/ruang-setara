@@ -3413,3 +3413,4 @@ Dikerjakan 12 Desember 2026 di luar repositori, pada salinan ZIP yang sama denga
   1. Pemilik proyek meng-commit ZIP JS-27a, JS-27b, JS-27c, lalu ZIP keputusan ini, menunggu "Jejak: uji" hijau, dan memeriksa AC-19 di HP sungguhan.
   2. Sesi B boleh memulai PB-2c dan PB-2d sesuai urutan commit.
   3. Sesi A menyusun Specify tambahan teks pengacakan bila diminta, lalu Build JS-27d.
+- Specify tambahan (13 Des 2026): bagian "Tambahan T-1" di spesifikasi JS-27 ditulis atas permintaan pemilik proyek. Isinya pita pratinjau dan catatan statistik untuk Dua pilihan dan Pilih kalimat, D-5 (isi teks; saran a), AC-21, dan rencana uji. Menunggu balasan `Spesifikasi disetujui: JS-27 T-1` (atau dengan pilihan D-5 lain); bila disetujui, dibangun bersama JS-27d.
