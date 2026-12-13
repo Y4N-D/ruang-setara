@@ -55,6 +55,9 @@ export const PANJANG_TEKS = {
   opsiKalimat: 160, // JS-27 (P-4): pilihan Pilih kalimat adalah satu kalimat situasi
   pernyataan: 70, // JS-27 (P-6): pernyataan Kelompokkan
   labelKelompok: 16, // JS-27 (P-6): label kelompok Kelompokkan
+  langkahUrut: 55, // JS-27 (P-7): langkah Urutkan
+  butirKiri: 50, // JS-27 (P-8): butir kiri Pasangkan
+  butirKanan: 40, // JS-27 (P-8): butir kanan Pasangkan
   opsi2: 140,
   umpanBalik: 160,
   terjadi: 160,
@@ -67,20 +70,25 @@ export const PANJANG_TEKS = {
 } as const;
 
 /**
- * JS-27 (P-1): bentuk Langkah 1 baru yang sudah dibangun (JS-27a dan JS-27b). Pilih satu tidak punya nilai `bentuk`,
- * sehingga pesan kejadian Pilih satu sama persis dengan v1.2. Bentuk lain menyusul di JS-27c dan JS-27d.
+ * JS-27 (P-1): bentuk Langkah 1 baru yang sudah dibangun (JS-27a sampai JS-27c). Pilih satu tidak punya nilai `bentuk`,
+ * sehingga pesan kejadian Pilih satu sama persis dengan v1.2. Susun kata menyusul di JS-27d.
  */
-export const BENTUK_BARU = ["dua", "kalimat", "beberapa", "kelompok"] as const;
-/** JS-27 (P-2 sampai P-6): jumlah pilihan Langkah 1 dan batas teksnya menurut bentuk ("satu" = tanpa isian `bentuk`). */
+export const BENTUK_BARU = ["dua", "kalimat", "beberapa", "kelompok", "urut", "pasang"] as const;
+/**
+ * JS-27 (P-2 sampai P-8): jumlah pilihan Langkah 1 dan batas teksnya menurut bentuk ("satu" = tanpa isian `bentuk`).
+ * Pasangkan: butir kiri; butir kanan diperiksa terpisah (tepat 4, teks ≤ 40).
+ */
 export const PILIHAN_BENTUK = {
   satu: { jumlah: 4, panjangTeks: PANJANG_TEKS.opsi1 },
   dua: { jumlah: 2, panjangTeks: PANJANG_TEKS.opsi1 },
   kalimat: { jumlah: 3, panjangTeks: PANJANG_TEKS.opsiKalimat },
   beberapa: { jumlah: 4, panjangTeks: PANJANG_TEKS.opsi1 },
   kelompok: { jumlah: 4, panjangTeks: PANJANG_TEKS.pernyataan },
+  urut: { jumlah: 4, panjangTeks: PANJANG_TEKS.langkahUrut },
+  pasang: { jumlah: 3, panjangTeks: PANJANG_TEKS.butirKiri },
 } as const;
-/** JS-27 (P-24, P-25): bentuk berbutir banyak di JS-27b; jawabannya bukan satu id (P-41). */
-export const bentukBanyak = (b: string | undefined): b is "beberapa" | "kelompok" => b === "beberapa" || b === "kelompok";
+/** JS-27 (P-24 sampai P-27): bentuk berbutir banyak; jawabannya bukan satu id (P-41) dan `hasil_1` memuat `rincian1`. */
+export const bentukBanyak = (b: string | undefined): b is "beberapa" | "kelompok" | "urut" | "pasang" => b === "beberapa" || b === "kelompok" || b === "urut" || b === "pasang";
 
 const POLA_ID = /^[A-Za-z0-9_-]{1,32}$/;
 const POLA_TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -173,7 +181,8 @@ const pGerak = /* @__PURE__ */ pesan("gerak", () => ({
   seq: angkaBulat(0, BATAS_PESAN.seqMaks),
 }));
 const pPeriksa = /* @__PURE__ */ pesan("periksa", () => ({ kejadianId: id() }));
-// JS-27 (P-40): `opsiId` tetap wajib (id pertama isian); Pilih beberapa mengirim `pilihanIds`, Kelompokkan `kelompokIsi`.
+// JS-27 (P-40): `opsiId` tetap wajib (id pertama isian); Pilih beberapa dan Urutkan mengirim `pilihanIds`, Kelompokkan
+// `kelompokIsi`, dan Pasangkan `pasanganIsi`.
 const pKunci1 = /* @__PURE__ */ pesan("kunci_1", () => ({
   kejadianId: id(),
   opsiId: id(),
@@ -181,6 +190,10 @@ const pKunci1 = /* @__PURE__ */ pesan("kunci_1", () => ({
   kelompokIsi: z
     .array(z.object({ id: id(), k: z.union([z.literal(0), z.literal(1)]) }).strict())
     .length(4)
+    .optional(),
+  pasanganIsi: z
+    .array(z.object({ kiri: id(), kanan: id() }).strict())
+    .length(3)
     .optional(),
 }));
 const pKunci2 = /* @__PURE__ */ pesan("kunci_2", () => ({ kejadianId: id(), opsiId: id() }));
@@ -283,6 +296,10 @@ const sKejadianTerbuka = /* @__PURE__ */ pesan("kejadian_terbuka", () => ({
     .min(2)
     .max(4),
   kelompok1: z.tuple([teks(PANJANG_TEKS.labelKelompok), teks(PANJANG_TEKS.labelKelompok)]).optional(), // JS-27: hanya kelompok
+  kanan1: z
+    .array(z.object({ id: id(), teks: teks(PANJANG_TEKS.butirKanan) }).strict())
+    .length(4)
+    .optional(), // JS-27: hanya pasang
   langkah: z.union([z.literal(1), z.literal(2)]),
 }));
 const sPetunjuk = /* @__PURE__ */ pesan("petunjuk", () => ({
@@ -387,6 +404,7 @@ function buatSkemaServerPemain() {
       if (p.t !== "kejadian_terbuka") return;
       periksaPilihanBentuk(p.bentuk, p.opsi1, ctx, ["opsi1"]);
       if ((p.bentuk === "kelompok") !== (p.kelompok1 !== undefined)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["kelompok1"], message: "kelompok1 hanya untuk kelompok" });
+      if ((p.bentuk === "pasang") !== (p.kanan1 !== undefined)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["kanan1"], message: "kanan1 hanya untuk pasang" });
     });
 }
 export const skemaServerPemain = /* @__PURE__ */ buatSkemaServerPemain();

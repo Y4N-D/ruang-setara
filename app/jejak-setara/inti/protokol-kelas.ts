@@ -105,11 +105,16 @@ const kelasDataPembahasan = /* @__PURE__ */ pesan("data_pembahasan", () => ({
   bentuk1: bentukBaru().optional(),
   opsi1: z
     .array(
-      // JS-27 (P-37): `tepat` = jawaban benar butir (label kelompok) untuk bentuk yang dinilai per butir.
+      // JS-27 (P-37): `tepat` = jawaban benar butir (label kelompok, "Langkah ke-{n}", atau teks butir kanan).
       z.object({ id: id(), teks: teksOpsi1(), benar: z.boolean(), jumlah: angkaBulat(0, BATAS_PESAN.pemainMaks), tepat: teksOpsi1().optional() }).strict(),
     )
     .min(2)
     .max(4),
+  // JS-27c (P-37): butir kanan Pasangkan menurut urutan asli.
+  kanan1: z
+    .array(z.object({ id: id(), teks: teks(PANJANG_TEKS.butirKanan) }).strict())
+    .length(4)
+    .optional(),
   menjawab1: angkaBulat(0, BATAS_PESAN.pemainMaks).optional(),
   tepatSemua1: angkaBulat(0, BATAS_PESAN.pemainMaks).optional(),
   pertanyaan2: teks(PANJANG_TEKS.pertanyaan),

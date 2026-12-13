@@ -34,6 +34,9 @@ export const KODE_TEMUAN = [
   // JS-27b (P-11): Pilih beberapa dan Kelompokkan
   "OPSI_BENAR_BEBERAPA",
   "KELOMPOK_LABEL",
+  // JS-27c (P-11): Pasangkan
+  "PASANGAN_SALAH",
+  "KATA_SAMA",
   // aturan bank dan paket
   "KODE_KEMBAR",
   "RUJUKAN_ID_KEMBAR",
@@ -47,7 +50,7 @@ export const KODE_TEMUAN = [
 export type KodeTemuan = (typeof KODE_TEMUAN)[number];
 
 /** Temuan yang hanya peringatan; semua kode lain adalah galat. */
-export const KODE_PERINGATAN: readonly KodeTemuan[] = ["KAPITAL_TENGAH", "RUJUKAN_TIDAK_DIPAKAI"];
+export const KODE_PERINGATAN: readonly KodeTemuan[] = ["KAPITAL_TENGAH", "RUJUKAN_TIDAK_DIPAKAI", "KATA_SAMA"];
 
 export interface Temuan {
   kode: KodeTemuan;
@@ -240,6 +243,7 @@ const BIDANG_TEKS: readonly (readonly (string | number)[])[] = [
     ["langkah1", "opsi", i, "teks"],
     ["langkah1", "opsi", i, "umpanBalik"],
   ]),
+  ...[0, 1, 2, 3].map((i) => ["langkah1", "kanan", i, "teks"]), // JS-27c: butir kanan Pasangkan
   ["langkah1", "petunjuk"],
   ["langkah2", "pertanyaan"],
   ...[0, 1, 2].flatMap((i) => [
@@ -250,6 +254,9 @@ const BIDANG_TEKS: readonly (readonly (string | number)[])[] = [
   ["kartu", "kewajiban"],
   ["topik"],
 ];
+
+/** JS-27c (`KATA_SAMA`): kata sepanjang 5 huruf atau lebih, huruf kecil. */
+const kataPanjang = (teks: string): string[] => (teks.toLowerCase().match(/\p{L}+/gu) ?? []).filter((k) => k.length >= 5);
 
 function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian): Temuan[] {
   const hasil: Temuan[] = [];
@@ -265,6 +272,7 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
 
   const opsi1 = larik(ambil(isi, "langkah1", "opsi")).filter(rekaman);
   const opsi2 = larik(ambil(isi, "langkah2", "opsi")).filter(rekaman);
+  const kanan1 = larik(ambil(isi, "langkah1", "kanan")).filter(rekaman); // JS-27c: butir kanan Pasangkan
   const benar = opsi1.filter((o) => o.benar === true);
   // JS-27 (P-11): Pilih beberapa 2 atau 3 pilihan benar; Kelompokkan dinilai per kelompok (KELOMPOK_LABEL).
   const bentuk = bentukLangkah1(isi as { langkah1?: { bentuk?: unknown } });
@@ -277,18 +285,43 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
     if ((label.length === 2 && label[0] === label[1]) || (opsi1.length > 0 && isiKelompok.includes(0))) {
       hasil.push(temuan("KELOMPOK_LABEL", letak1, `Label ${label.join(" dan ")}; isi kelompok ${isiKelompok.join(" dan ")} pernyataan.`));
     }
+  } else if (bentuk === "pasang") {
+    // JS-27c (P-8, P-11): setiap butir kiri berpasangan dengan butir kanan berbeda yang ada, dan tepat satu butir kanan
+    // tidak berpasangan. Kata sama sepanjang 5 huruf atau lebih antara butir kiri dan pasangannya hanya peringatan.
+    const idKanan = kanan1.map((b) => b.id);
+    const pasangan = opsi1.map((o) => o.pasangan);
+    const tidakDipakai = idKanan.filter((x) => !pasangan.includes(x)).length;
+    const salah = pasangan.some((x) => typeof x !== "string" || !idKanan.includes(x)) || kembar(pasangan.filter((x): x is string => typeof x === "string")).length > 0 || tidakDipakai !== 1;
+    if (kanan1.length > 0 && salah) {
+      hasil.push(temuan("PASANGAN_SALAH", letak1, `Pasangan ${pasangan.join(", ")}; setiap butir kiri butuh butir kanan berbeda dan tepat satu butir kanan tidak berpasangan.`));
+    }
+    opsi1.forEach((o, i) => {
+      const kiri = teksAtau(o.teks);
+      const kan = teksAtau(kanan1.find((b) => b.id === o.pasangan)?.teks);
+      if (kiri === undefined || kan === undefined) return;
+      const kataKanan = new Set(kataPanjang(kan));
+      const sama = [...new Set(kataPanjang(kiri).filter((k) => kataKanan.has(k)))];
+      if (sama.length > 0) hasil.push(temuan("KATA_SAMA", sambung(awalan, ["langkah1", "opsi", i, "teks"]), `Butir kiri dan pasangannya sama-sama memakai kata ${sama.join(", ")}.`));
+    });
+  } else if (bentuk === "urut") {
+    // JS-27c (P-7): urutan isi adalah urutan benar; tidak ada isian benar.
   } else if (opsi1.length > 0 && benar.length !== 1) {
     hasil.push(temuan("OPSI_BENAR", letak1, `${benar.length} pilihan benar; seharusnya tepat satu.`));
   }
   if (opsi2.length > 0 && !opsi2.some((o) => o.tingkat === "tepat")) {
     hasil.push(temuan("OPSI_TEPAT", sambung(awalan, ["langkah2", "opsi"]), "Tidak ada pilihan bertingkat tepat; seharusnya sedikitnya satu."));
   }
-  const id = [...opsi1, ...opsi2].map((o) => o.id).filter((x): x is string => typeof x === "string");
+  const id = [...opsi1, ...kanan1, ...opsi2].map((o) => o.id).filter((x): x is string => typeof x === "string");
   for (const x of kembar(id)) hasil.push(temuan("OPSI_ID", sambung(awalan, []), `Id pilihan "${x}" dipakai lebih dari sekali.`));
   // JS-27 (P-11): id pilihan Langkah 1 juga menurut urutan (1a, 1b, …), karena urutan isi dipakai bentuk berurutan tetap.
   const id1 = opsi1.map((o) => o.id);
   if (id1.every((x): x is string => typeof x === "string" && /^1[a-d]$/.test(x)) && kembar(id1).length === 0 && id1.some((x, i) => x !== `1${"abcd"[i]}`)) {
     hasil.push(temuan("OPSI_ID", letak1, `Id pilihan Langkah 1 ${id1.join(", ")}; seharusnya 1a, 1b, … menurut urutan.`));
+  }
+  // JS-27c (P-11): id butir kanan Pasangkan 1e–1h menurut urutan.
+  const idK = kanan1.map((o) => o.id);
+  if (idK.every((x): x is string => typeof x === "string" && /^1[e-h]$/.test(x)) && kembar(idK).length === 0 && idK.some((x, i) => x !== `1${"efgh"[i]}`)) {
+    hasil.push(temuan("OPSI_ID", sambung(awalan, ["langkah1", "kanan"]), `Id butir kanan ${idK.join(", ")}; seharusnya 1e, 1f, 1g, 1h menurut urutan.`));
   }
 
   // JS-27 (P-4, P-11): Pilih kalimat memakai ketiga kalimat situasi menurut urutan cerita.
@@ -301,9 +334,9 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
       hasil.push(temuan("KALIMAT_TIDAK_COCOK", letak1, "Teks pilihan Pilih kalimat tidak sama persis dengan ketiga kalimat situasi menurut urutan."));
     }
   }
-  for (const [langkah, opsi] of [["langkah1", opsi1], ["langkah2", opsi2]] as const) {
+  for (const [jalur, opsi] of [[["langkah1", "opsi"], opsi1], [["langkah1", "kanan"], kanan1], [["langkah2", "opsi"], opsi2]] as const) {
     const teks = opsi.map((o) => teksAtau(o.teks)?.trim().toLowerCase()).filter((x): x is string => x !== undefined && x !== "");
-    for (const x of kembar(teks)) hasil.push(temuan("OPSI_KEMBAR", sambung(awalan, [langkah, "opsi"]), `Dua pilihan berteks sama: "${x}".`));
+    for (const x of kembar(teks)) hasil.push(temuan("OPSI_KEMBAR", sambung(awalan, [...jalur]), `Dua pilihan berteks sama: "${x}".`));
   }
 
   const petunjuk = teksAtau(ambil(isi, "langkah1", "petunjuk"));

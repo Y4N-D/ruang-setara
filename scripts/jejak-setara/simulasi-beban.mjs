@@ -258,6 +258,16 @@ async function bukaLayarKelas(id, kode) {
 }
 
 const idRuangKode = new Map();
+/** JS-27c: salinan daftar dengan urutan acak (Fisher-Yates). */
+function acakDaftar(daftar) {
+  const x = [...daftar];
+  for (let i = x.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [x[i], x[j]] = [x[j], x[i]];
+  }
+  return x;
+}
+
 /** JS-27 (P-70, P-71): paket "Uji variasi" berisi kejadian uji bentuk baru dan 9 kejadian Paket inti; dibuat sekali. */
 let paketVariasi = null;
 /** Kode kejadian bentuk baru di paket "Uji variasi"; bot mendahulukannya agar setiap bentuk cukup sering dijawab (AC-15). */
@@ -450,9 +460,10 @@ function buatBot(kode, nomor) {
     // JS-08: kejadian yang terlihat dan selesai, sasaran, dialog yang terbuka, dan hitungan.
     // JS-27b (P-71): dengan --variasi, setiap bot sudah tahu letak satu kejadian bentuk baru (bergiliran menurut nomor
     // bot, seperti pemain yang diberi tahu temannya), dan sesudah menjawabnya diberi tahu satu lagi (`variasiAntre`),
-    // agar bot tersebar ke keempat kejadian dan tidak berkumpul di satu tempat sekaligus.
+    // agar bot tersebar ke semua kejadian dan tidak berkumpul di satu tempat sekaligus. JS-27c: dengan enam kejadian
+    // bentuk baru, antrean berisi dua kejadian berikutnya (satu per satu), agar setiap bentuk tetap dijawab ≥ 20 kali.
     lihat: new Map(antreVariasi(kode, nomor).slice(0, 1).map((t) => [`${t.kode}@${t.x},${t.y}`, t])),
-    variasiAntre: antreVariasi(kode, nomor).slice(1, 2), selesai: new Set(), sasaran: null, dialog: null, menungguSampai: 0, terlihat: 0, terbuka: 0, jawaban: 0, pribadi: 0, poin: 0,
+    variasiAntre: antreVariasi(kode, nomor).slice(1, 3), selesai: new Set(), sasaran: null, dialog: null, menungguSampai: 0, terlihat: 0, terbuka: 0, jawaban: 0, pribadi: 0, poin: 0,
     // JS-11 (AC-23): pesan `selesai` terakhir dan ukurannya dalam bita.
     pesanSelesai: null, byteSelesai: 0,
     // JS-15 (D-6 a): sambung ulang dengan token seperti HP, beserta catatan setiap penutupan yang tidak disengaja.
@@ -557,7 +568,7 @@ function buatBot(kode, nomor) {
         b.pesanPetunjuk++;
         if (b.dialog && b.dialog.kode === m.kejadianId) {
           b.dialog.coret = m.opsiDicoret;
-          b.dialog.tetap = m.tetap; // JS-27b (P-29): Kelompokkan
+          b.dialog.tetap = m.tetap; // JS-27b (P-29): Kelompokkan; JS-27c: Urutkan
         }
       } else if (m.t === "kejadian_terbuka") {
         b.terbuka++;
@@ -579,6 +590,21 @@ function buatBot(kode, nomor) {
           if (dialog.bentuk === "kelompok") {
             const kelompokIsi = m.opsi1.map((o) => ({ id: o.id, k: dialog.tetap?.id === o.id ? dialog.tetap.nilai : Math.random() < 0.5 ? 0 : 1 }));
             b.kirim({ v: V, t: "kunci_1", kejadianId: m.kejadianId, opsiId: m.opsi1[0].id, kelompokIsi });
+            return;
+          }
+          // JS-27c (P-40, P-71): Urutkan, urutan acak dengan langkah dari Petunjuk di nomor 1; Pasangkan, butir kanan acak
+          // berbeda untuk setiap butir kiri, tanpa butir kanan yang dicoret Petunjuk.
+          if (dialog.bentuk === "urut") {
+            const ids = acakDaftar(m.opsi1.map((o) => o.id));
+            const tetap = dialog.tetap?.id;
+            const urutan = tetap ? [tetap, ...ids.filter((x) => x !== tetap)] : ids;
+            b.kirim({ v: V, t: "kunci_1", kejadianId: m.kejadianId, opsiId: urutan[0], pilihanIds: urutan });
+            return;
+          }
+          if (dialog.bentuk === "pasang") {
+            const kanan = acakDaftar((m.kanan1 ?? []).map((o) => o.id).filter((x) => x !== dialog.coret));
+            const pasanganIsi = m.opsi1.map((o, i) => ({ kiri: o.id, kanan: kanan[i] }));
+            b.kirim({ v: V, t: "kunci_1", kejadianId: m.kejadianId, opsiId: m.opsi1[0].id, pasanganIsi });
             return;
           }
           const boleh = m.opsi1.filter((o) => o.id !== dialog.coret);

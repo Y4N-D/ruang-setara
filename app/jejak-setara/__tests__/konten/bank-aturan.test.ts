@@ -44,6 +44,19 @@ describe("kejadian sah", () => {
   });
 });
 
+/** JS-27c: mengubah isi mentah menjadi Pasangkan dengan pasangan dan teks butir kanan pertama yang diberikan. */
+function keSusunPasang(k: Record<string, unknown>, pasangan: string[], kanan1: string): void {
+  const l1 = k.langkah1 as { bentuk?: string; opsi: { teks: string; benar?: boolean; pasangan?: string }[]; kanan?: { id: string; teks: string }[] };
+  l1.bentuk = "pasang";
+  l1.opsi = l1.opsi.slice(0, 3);
+  l1.opsi.forEach((o, i) => {
+    delete o.benar;
+    o.teks = ["Ikut belajar di kelas pendidikan", "Menunggu teman selesai berdoa", "Mengatur giliran piket"][i];
+    o.pasangan = pasangan[i];
+  });
+  l1.kanan = [kanan1, "Hak beribadah", "Hak atas perlakuan adil", "Hak beristirahat"].map((teks, i) => ({ id: `1${"efgh"[i]}`, teks }));
+}
+
 const CONTOH_KEJADIAN: [KodeTemuan, string, unknown][] = [
   ["BENTUK", "kolom judul dihapus", mentah((k) => delete k.judul)],
   ["BENTUK", "situasi berupa angka", mentah((k) => (k.situasi = 7))],
@@ -76,6 +89,9 @@ const CONTOH_KEJADIAN: [KodeTemuan, string, unknown][] = [
       });
     }),
   ],
+  // JS-27c (P-11): Pasangkan dengan dua butir kiri berpasangan sama; butir kiri dan pasangannya memakai kata yang sama.
+  ["PASANGAN_SALAH", "Pasangkan dengan dua butir kiri ke butir kanan yang sama", mentah((k) => keSusunPasang(k, ["1e", "1e", "1g"], "Hak memperoleh pendidikan"))],
+  ["KATA_SAMA", "Pasangkan dengan kata pendidikan di butir kiri dan pasangannya", mentah((k) => keSusunPasang(k, ["1e", "1f", "1g"], "Hak atas pendidikan"))],
   ["JUMLAH", "set tokoh kosong", ubah((k) => (k.setTokoh = []))],
   ["JUMLAH", "lima kunci set tokoh", ubah((k) => (k.setTokoh = ["obj_bola", "obj_dompet", "obj_gerobak", "obj_motor", "obj_halte"]))],
   ["JUMLAH", "rujukan kosong", ubah((k) => (k.kartu.rujukan = []))],
@@ -201,10 +217,10 @@ describe("periksaPaketPeta (P-16)", () => {
 });
 
 describe("kode temuan", () => {
-  it("31 kode unik; dua peringatan (tabel kode temuan; JS-27a menambah BENTUK_JUMLAH dan KALIMAT_TIDAK_COCOK, JS-27b OPSI_BENAR_BEBERAPA dan KELOMPOK_LABEL)", () => {
-    expect(KODE_TEMUAN).toHaveLength(31);
-    expect(new Set(KODE_TEMUAN).size).toBe(31);
-    expect([...KODE_PERINGATAN].sort()).toEqual(["KAPITAL_TENGAH", "RUJUKAN_TIDAK_DIPAKAI"]);
+  it("33 kode unik; tiga peringatan (tabel kode temuan; JS-27a menambah BENTUK_JUMLAH dan KALIMAT_TIDAK_COCOK, JS-27b OPSI_BENAR_BEBERAPA dan KELOMPOK_LABEL, JS-27c PASANGAN_SALAH dan KATA_SAMA)", () => {
+    expect(KODE_TEMUAN).toHaveLength(33);
+    expect(new Set(KODE_TEMUAN).size).toBe(33);
+    expect([...KODE_PERINGATAN].sort()).toEqual(["KAPITAL_TENGAH", "KATA_SAMA", "RUJUKAN_TIDAK_DIPAKAI"]);
   });
 
   it("setiap kode muncul di sedikitnya satu contoh (AC-3)", () => {

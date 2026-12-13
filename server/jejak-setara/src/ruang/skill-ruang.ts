@@ -259,6 +259,11 @@ export function pilihSasaran(
 export function pilihCoretan(benihRuang: number, pemainId: string, kode: string, isi: Pick<IsiKejadian, "langkah1">): string {
   const bentuk = bentukLangkah1(isi);
   if (bentuk === "dua" || bentuk === "beberapa") return "";
+  // JS-27c (P-43): Urutkan mengunci langkah pertama urutan benar di nomor 1; Pasangkan mencoret butir kanan yang tidak
+  // berpasangan. Keduanya tidak acak.
+  const l1 = isi.langkah1;
+  if (l1.bentuk === "urut") return `${l1.opsi[0].id}:1`;
+  if (l1.bentuk === "pasang") return l1.kanan.find((b) => !l1.opsi.some((o) => o.pasangan === b.id))?.id ?? "";
   const opsi: readonly Butir1[] = isi.langkah1.opsi;
   const calon = bentuk === "kelompok" ? opsi : opsi.filter((o) => !o.benar);
   const acak = acakBerbenih(benih(benihRuang, pemainId, kode, "petunjuk"));

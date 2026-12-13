@@ -343,8 +343,11 @@ export function RincianStatistik({ k }: { k: StatistikKejadian }) {
         {/* JS-27 (P-50): bentuk Langkah 1 untuk kejadian berbentuk baru. */}
         {k.bentuk1 ? <p className="js-statistik-bentuk">{isiTeks(t.bentuk, { bentuk: TEKS_KONSOL.sunting.bentukNama[k.bentuk1] })}</p> : null}
         <h3>{isiTeks(t.langkah1, { pertanyaan: k.pertanyaan1 })}</h3>
-        {/* JS-27b (P-50): Pilih beberapa menghitung pemilih setiap pilihan; Kelompokkan menghitung pemain yang benar. */}
-        {k.bentuk1 === "beberapa" || k.bentuk1 === "kelompok" ? <p className="js-konsol-petunjuk">{k.bentuk1 === "beberapa" ? t.persenPemilih : t.persenBenarButir}</p> : null}
+        {/* JS-27b (P-50): Pilih beberapa menghitung pemilih setiap pilihan; Kelompokkan, Urutkan, dan Pasangkan menghitung
+            pemain yang benar setiap butir. */}
+        {k.bentuk1 === "beberapa" || k.bentuk1 === "kelompok" || k.bentuk1 === "urut" || k.bentuk1 === "pasang" ? (
+          <p className="js-konsol-petunjuk">{k.bentuk1 === "beberapa" ? t.persenPemilih : t.persenBenarButir}</p>
+        ) : null}
         <ul>
           {k.pilihan1.map((o, i) => {
             const p = (o.n / k.dijawab) * 100;

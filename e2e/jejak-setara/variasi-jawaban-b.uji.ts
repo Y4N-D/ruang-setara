@@ -184,7 +184,7 @@ test("konsol: kunci kotak centang Pilih beberapa, label dan kelompok Kelompokkan
 
   // Kejadian baru: lima tombol bentuk; Kelompokkan mengisi label bawaan Hak dan Kewajiban; kembali tanpa konfirmasi.
   await g.goto("/admin/#/kejadian/baru");
-  await expect(bentuk.getByRole("button")).toHaveText(["Pilih satu", "Dua pilihan", "Pilih kalimat", "Pilih beberapa", "Kelompokkan"]);
+  await expect(bentuk.getByRole("button")).toHaveText(["Pilih satu", "Dua pilihan", "Pilih kalimat", "Pilih beberapa", "Kelompokkan", "Urutkan", "Pasangkan"]); // JS-27c menambah dua
   await bentuk.getByRole("button", { name: "Kelompokkan" }).click();
   await expect(konfirmasi).toHaveCount(0);
   await expect(g.getByText("Empat pernyataan dan dua kelompok. Setiap kelompok berisi sedikitnya satu pernyataan.")).toBeVisible();

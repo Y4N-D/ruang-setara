@@ -16,6 +16,8 @@ export interface Opsi1 {
   umpanBalik: string;
   /** JS-27b: tidak pernah ada di luar Kelompokkan; agar `opsi.find((o) => o.kelompok === k)` terbaca untuk semua bentuk. */
   kelompok?: undefined;
+  /** JS-27c: tidak pernah ada di luar Pasangkan. */
+  pasangan?: undefined;
 }
 
 export interface Opsi2 {
@@ -30,8 +32,8 @@ export interface Opsi2 {
  * `bentuk` adalah Pilih satu. JS-27a membangun `dua` dan `kalimat`; bentuk lain menyusul di JS-27b sampai JS-27d.
  */
 export type BentukLangkah1 = "satu" | "dua" | "kalimat" | "beberapa" | "kelompok" | "urut" | "pasang" | "susun";
-/** Bentuk baru yang sudah dibangun dan boleh ditulis di isi kejadian (JS-27a dan JS-27b). */
-export type BentukBaru = "dua" | "kalimat" | "beberapa" | "kelompok";
+/** Bentuk baru yang sudah dibangun dan boleh ditulis di isi kejadian (JS-27a sampai JS-27c). */
+export type BentukBaru = "dua" | "kalimat" | "beberapa" | "kelompok" | "urut" | "pasang";
 
 /** Pilih satu (P-2): tepat 4 pilihan berid 1a–1d, tepat satu benar; tanpa isian `bentuk`. */
 export interface Langkah1Satu {
@@ -69,6 +71,7 @@ export interface OpsiKelompok {
   umpanBalik: string;
   /** Tidak pernah ada; agar `opsi.find((o) => o.benar)` tetap terbaca untuk semua bentuk. */
   benar?: undefined;
+  pasangan?: undefined;
 }
 /** Kelompokkan (P-6): dua label berbeda dan tepat 4 pernyataan berid 1a–1d; setiap kelompok berisi sedikitnya satu. */
 export interface Langkah1Kelompok {
@@ -78,13 +81,52 @@ export interface Langkah1Kelompok {
   opsi: [OpsiKelompok, OpsiKelompok, OpsiKelompok, OpsiKelompok];
   petunjuk: string;
 }
-export type IsiLangkah1 = Langkah1Satu | Langkah1Dua | Langkah1Kalimat | Langkah1Beberapa | Langkah1Kelompok;
-/** Satu butir Langkah 1 bentuk apa pun, untuk kode yang membaca semua bentuk (`benar` tidak ada di Kelompokkan). */
+/** Langkah Urutkan (P-7): urutan di isi adalah urutan benar; tanpa isian `benar`. */
+export interface OpsiUrut {
+  id: string;
+  teks: string;
+  umpanBalik: string;
+  benar?: undefined;
+  kelompok?: undefined;
+  pasangan?: undefined;
+}
+/** Urutkan (P-7): tepat 4 langkah berid 1a–1d menurut urutan benar (teks ≤ 55). */
+export interface Langkah1Urut {
+  bentuk: "urut";
+  pertanyaan: string;
+  opsi: [OpsiUrut, OpsiUrut, OpsiUrut, OpsiUrut];
+  petunjuk: string;
+}
+/** Butir kiri Pasangkan (P-8): `pasangan` menunjuk id butir kanan (1e–1h). */
+export interface OpsiPasang {
+  id: string;
+  teks: string;
+  pasangan: string;
+  umpanBalik: string;
+  benar?: undefined;
+  kelompok?: undefined;
+}
+/** Butir kanan Pasangkan (P-8): id 1e–1h, teks ≤ 40. */
+export interface ButirKanan {
+  id: string;
+  teks: string;
+}
+/** Pasangkan (P-8): 3 butir kiri berid 1a–1c dan 4 butir kanan berid 1e–1h; tepat satu butir kanan tidak berpasangan. */
+export interface Langkah1Pasang {
+  bentuk: "pasang";
+  pertanyaan: string;
+  opsi: [OpsiPasang, OpsiPasang, OpsiPasang];
+  kanan: [ButirKanan, ButirKanan, ButirKanan, ButirKanan];
+  petunjuk: string;
+}
+export type IsiLangkah1 = Langkah1Satu | Langkah1Dua | Langkah1Kalimat | Langkah1Beberapa | Langkah1Kelompok | Langkah1Urut | Langkah1Pasang;
+/** Satu butir Langkah 1 bentuk apa pun, untuk kode yang membaca semua bentuk (`benar` hanya di bentuk pilihan). */
 export interface Butir1 {
   id: string;
   teks: string;
   benar?: boolean;
   kelompok?: 0 | 1;
+  pasangan?: string;
   umpanBalik: string;
 }
 
@@ -95,7 +137,7 @@ export interface IsiKejadian {
   zona: ZonaId;
   setTokoh: string[]; // kunci tokoh dan properti dari manifest
   situasi: string; // paling banyak 3 kalimat
-  langkah1: IsiLangkah1; // JS-27: menurut bentuk (P-1 sampai P-6)
+  langkah1: IsiLangkah1; // JS-27: menurut bentuk (P-1 sampai P-8)
   langkah2: { pertanyaan: string; opsi: [Opsi2, Opsi2, Opsi2] };
   kartu: { hak: string; kewajiban: string; rujukan: string[] }; // id rujukan JR-xx
   topik: string; // misalnya "Hak atas kesehatan"

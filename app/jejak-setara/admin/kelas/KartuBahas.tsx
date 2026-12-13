@@ -12,8 +12,9 @@ const TINGKAT = { tepat: t.tingkatTepat, kurang: t.tingkatKurang, berisiko: t.ti
 const HURUF = ["A", "B", "C", "D"];
 
 const KartuBahas = forwardRef<HTMLDivElement, { data: Bahas; zona: number }>(function KartuBahas({ data, zona }, ref) {
-  // JS-27b (P-37): Pilih beberapa dan Kelompokkan memakai persen dari pemain yang mengunci Langkah 1, bukan jumlah batang.
-  const perButir = (data.bentuk1 === "beberapa" || data.bentuk1 === "kelompok") && data.menjawab1 !== undefined;
+  // JS-27b (P-37): Pilih beberapa, Kelompokkan, Urutkan, dan Pasangkan memakai persen dari pemain yang mengunci
+  // Langkah 1, bukan jumlah batang.
+  const perButir = data.bentuk1 !== undefined && data.bentuk1 !== "dua" && data.bentuk1 !== "kalimat" && data.menjawab1 !== undefined;
   const satu = perButir ? { persen: data.opsi1.map((o) => (data.menjawab1 ? Math.round((o.jumlah * 100) / data.menjawab1) : 0)) } : persenPilihan(data.opsi1.map((o) => o.jumlah));
   const dua = persenPilihan(data.opsi2.map((o) => o.jumlah));
   return (

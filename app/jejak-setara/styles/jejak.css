@@ -1692,6 +1692,101 @@ body {
   border-left-color: var(--js-mango);
 }
 
+/* JS-27c (P-26, P-27): kotak nomor Urutkan; dua kolom Pasangkan dengan garis ink 3 px, butir kiri terpilih berbingkai
+   sun, dan label pasangan tertulis. */
+.js-kotak-nomor {
+  flex: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--js-ink);
+  background: var(--js-white);
+  font-family: var(--js-huruf-judul);
+  font-size-adjust: var(--js-huruf-judul-sesuai);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.js-papan-pasang {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+  align-items: start;
+}
+
+.js-kolom-pasang {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.js-butir-pasang {
+  min-height: 44px;
+  align-items: center;
+}
+
+.js-garis-pasang {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.js-garis-pasang line {
+  stroke: var(--js-ink);
+  stroke-width: 3;
+}
+
+.js-papan-pasang .js-pilihan-dialog[aria-pressed="true"] {
+  background: var(--js-cream);
+  border-color: var(--js-sun);
+  box-shadow: inset 0 0 0 3px var(--js-sun);
+}
+
+.js-butir-pasang[data-berpasangan="ya"] {
+  background: var(--js-white);
+}
+
+.js-label-pasang {
+  flex: none;
+  font-family: var(--js-huruf-judul);
+  font-size-adjust: var(--js-huruf-judul-sesuai);
+  font-size: 11px;
+}
+
+.js-label-pasang:empty {
+  display: none;
+}
+
+/* JS-27c (AC-5): di lembar HP, tombol Urutkan dan Pasangkan memakai tinggi sentuh 44 px dan jarak 2 atau 4 px; butir Pasangkan
+   berlapis dalam lebih tipis agar teks 40–50 karakter cukup dua baris. */
+.js-dialog[data-bentuk="lembar"] .js-kolom-pasang {
+  gap: 4px;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-susun-urut {
+  gap: 2px;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-susun-urut .js-pilihan-dialog,
+.js-dialog[data-bentuk="lembar"] .js-butir-pasang {
+  min-height: 44px;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-papan-pasang {
+  column-gap: 20px;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-butir-pasang {
+  gap: 6px;
+  padding: 2px 6px;
+  line-height: 1.15;
+}
+
 /* Pita umpan balik (P-44): leaf dengan ikon hati, atau mango dengan ikon tanda tanya; teks selalu ink. */
 .js-pita-umpan {
   padding: 6px 10px;

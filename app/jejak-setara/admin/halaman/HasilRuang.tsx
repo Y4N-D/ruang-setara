@@ -13,7 +13,7 @@ import {
   type RingkasanHasil,
 } from "../../inti/hasil";
 import type { RingkasanRuang } from "../../inti/ruang";
-import { isiTeks, teksStatusButir } from "../../teks";
+import { isiTeks, teksBaris1 } from "../../teks";
 import { TEKS_KONSOL } from "../../teks-konsol";
 import { api, unduhCsv, type GalatApi } from "../api";
 import Dialog from "../Dialog";
@@ -377,7 +377,7 @@ function BarisRincian({ j }: { j: JawabanRincian }) {
         {j.baris1 ? (
           <ul className="js-hasil-baris1">
             {j.baris1.map((b) => (
-              <li key={b.teks}>{`${b.teks}: ${j.bentuk1 === "kelompok" ? teksStatusButir("kelompok", b.benar, false, b.tepat ?? "") : teksStatusButir(j.bentuk1, b.benar, b.kamu !== null)}`}</li>
+              <li key={b.teks}>{teksBaris1(j.bentuk1, b)}</li>
             ))}
           </ul>
         ) : (

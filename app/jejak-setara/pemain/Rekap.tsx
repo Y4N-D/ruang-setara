@@ -3,7 +3,7 @@
 // disimpan di memori tab.
 import { useRef, type ReactNode } from "react";
 import { IKON } from "../assets/manifest";
-import { isiTeks, TEKS, teksStatusButir } from "../teks";
+import { isiTeks, TEKS, teksBaris1 } from "../teks";
 import { tampilanSkor, type AkhirRekap, type ButirRekap } from "./rekapKeadaan";
 
 const R = TEKS.rekap;
@@ -37,12 +37,11 @@ const daftar = (isi: readonly string[]) => (
   </ul>
 );
 
+// JS-27c (P-36): Urutkan berjudul "Urutan yang tepat"; Pasangkan menulis pasangan yang benar.
 const baris1 = (b: ButirRekap) =>
   baris(
-    D.pilihanmu,
-    daftar(
-      (b.baris1 ?? []).map((x) => `${x.teks}: ${b.bentuk1 === "kelompok" ? teksStatusButir("kelompok", x.benar, false, x.tepat ?? "") : teksStatusButir(b.bentuk1, x.benar, x.kamu !== null)}`),
-    ),
+    b.bentuk1 === "urut" ? R.urutanTepat : b.bentuk1 === "pasang" ? D.jawabanTepat : D.pilihanmu,
+    daftar((b.baris1 ?? []).map((x) => teksBaris1(b.bentuk1, x))),
   );
 
 function Butir({ b }: { b: ButirRekap }) {

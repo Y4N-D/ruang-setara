@@ -123,20 +123,30 @@ export const TEKS = {
     tepat: "Tepat",
     belumTepat: "Belum tepat",
     poin: "+{poin}",
-    // JS-27 (P-20): chip dan arahan bentuk Langkah 1 baru (JS-27a dan JS-27b).
+    // JS-27 (P-20): chip dan arahan bentuk Langkah 1 baru (JS-27a sampai JS-27c).
     langkahBentuk: "Langkah {n} dari 2 · {bentuk}",
-    bentuk: { dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan" },
+    bentuk: { dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan", urut: "Urutkan", pasang: "Pasangkan" },
     arahan: {
       dua: "Pilih satu dari dua pilihan, lalu kunci jawaban.",
       kalimat: "Ketuk kalimat dari situasi yang menjawab pertanyaan, lalu kunci jawaban.",
       beberapa: "Pilih semua yang benar, bisa lebih dari satu, lalu kunci jawaban.",
       kelompok: "Pilih kelompok untuk setiap pernyataan, lalu kunci jawaban.",
+      urut: "Ketuk langkah sesuai urutan. Ketuk lagi untuk melepas nomornya.",
+      pasang: "Ketuk butir kiri, lalu pasangannya di kanan. Satu butir kanan tidak berpasangan.",
     },
     // JS-27b (P-25, P-29 sampai P-31): Kelompokkan, butir dari Petunjuk, skor sebagian, dan status butir.
     sebagianBenar: "Sebagian benar",
     pernyataanKe: "Pernyataan {i} dari 4",
     penanda: "{i} · {label}",
     dariPetunjuk: "dari Petunjuk",
+    // JS-27c (P-26, P-27, P-31): Urutkan dan Pasangkan.
+    belumBernomor: "belum bernomor",
+    nomor: "nomor {n}",
+    berpasangan: "berpasangan dengan {nomor}",
+    belumBerpasangan: "belum berpasangan",
+    keKanan: "→ {nomor}",
+    keKiri: "{huruf} ←",
+    urutanTepat: "Urutan yang tepat",
     status: {
       benarDipilih: "Benar, kamu pilih",
       benarTerlewat: "Benar, terlewat",
@@ -144,6 +154,10 @@ export const TEKS = {
       keliruDilewati: "Keliru, kamu lewati",
       kelompokBenar: "Benar: {label}",
       kelompokSeharusnya: "Seharusnya {label}",
+      urutSama: "Sama denganmu",
+      urutKamu: "Kamu: ke-{n}",
+      pasangBenar: "{huruf} dengan {nomor}: benar",
+      pasangSeharusnya: "{huruf} dengan {nomor}: seharusnya {tepat}",
     },
   },
   kartu: {
@@ -166,6 +180,8 @@ export const TEKS = {
     poin: "{poin} poin",
     langkah: "Langkah {n}",
     belumDijawab: "Belum dijawab",
+    kamu: "Kamu: {teks}", // JS-27c (P-36): Pasangkan
+    urutanTepat: "Urutan yang tepat", // JS-27c (P-36): Urutkan
     refleksiJudul: "Refleksi",
     refleksiPengantar: "Salin dan lengkapi kalimat ini di buku catatanmu.",
     refleksiHak: "Satu hak yang kupelajari hari ini adalah hak … untuk …",
@@ -339,4 +355,24 @@ export function teksStatusButir(bentuk: string | undefined, benar: boolean, dipi
   const s = TEKS.dialog.status;
   if (bentuk === "kelompok") return isiTeks(benar ? s.kelompokBenar : s.kelompokSeharusnya, { label });
   return benar ? (dipilih ? s.benarDipilih : s.benarTerlewat) : dipilih ? s.keliruDipilih : s.keliruDilewati;
+}
+
+/**
+ * JS-27b (P-36, P-51): satu baris rekap atau rincian pemain dari `baris1`. JS-27c: Urutkan "{n}. {teks}: Sama denganmu"
+ * menurut urutan benar; Pasangkan "{teks} → {pasangan benar}", ditambah "Kamu: {teks}" bila pemain memilih butir lain.
+ */
+export function teksBaris1(bentuk: string | undefined, x: { teks: string; benar: boolean; kamu: string | null; tepat: string | null }): string {
+  if (bentuk === "urut") return `${x.tepat ?? ""}. ${x.teks}: ${teksStatusUrut(x.kamu ?? "", x.tepat ?? "")}`;
+  if (bentuk === "pasang") return `${x.teks} → ${x.tepat ?? ""}${x.benar ? "" : `. ${isiTeks(TEKS.rekap.kamu, { teks: x.kamu ?? "–" })}`}`;
+  return `${x.teks}: ${bentuk === "kelompok" ? teksStatusButir("kelompok", x.benar, false, x.tepat ?? "") : teksStatusButir(bentuk, x.benar, x.kamu !== null)}`;
+}
+
+/** JS-27c (P-31, P-36): status satu langkah Urutkan; `kamu` dan `tepat` nomor pemain dan nomor benar. */
+export function teksStatusUrut(kamu: string, tepat: string): string {
+  return kamu === tepat ? TEKS.dialog.status.urutSama : isiTeks(TEKS.dialog.status.urutKamu, { n: kamu || "–" });
+}
+
+/** JS-27c (P-31): status satu butir kiri Pasangkan dengan huruf dan nomor yang dilihat pemain. */
+export function teksStatusPasang(huruf: string, nomor: string, tepat: string): string {
+  return isiTeks(nomor === tepat ? TEKS.dialog.status.pasangBenar : TEKS.dialog.status.pasangSeharusnya, { huruf, nomor: nomor || "–", tepat });
 }

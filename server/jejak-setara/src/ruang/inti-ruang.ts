@@ -13,7 +13,7 @@
 // lewat jalur keterlihatan JS-08, pindah halte lewat `koreksi`, dan butir `dunia` perpisahan bagi pengamat posisi lama.
 import { HAPUS_PAKSA_MS } from "./pengaman";
 import { rondeDimainkan, type RingkasanHasilRuang } from "../../../../app/jejak-setara/inti/hasil";
-import { BATAS, dalamTeropong, hitungPeringkat, kompasTiba, lariBerlaku, SKILL_KOTAK, SKILL_URUT, titikHalte, uraiJawaban1 } from "../../../../app/jejak-setara/inti/aturan";
+import { BATAS, butirTepat1, dalamTeropong, hitungPeringkat, kompasTiba, lariBerlaku, SKILL_KOTAK, SKILL_URUT, tepatButir1, titikHalte, uraiJawaban1 } from "../../../../app/jejak-setara/inti/aturan";
 import { koreksi, periksaGerak, posisiSah, STATUS_GERAK } from "../../../../app/jejak-setara/inti/gerak";
 import { UKURAN_UBIN } from "../../../../app/jejak-setara/inti/peta";
 import { BATAS_PESAN, bentukBanyak, PROTOKOL_VERSI, type KodeGalat, type PesanPemain, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
@@ -1991,15 +1991,18 @@ export function pesanDataPembahasan(k: KeadaanRuang, kj: KejadianRuang): PesanSe
   let tepatSemua1 = 0;
   const isi = kj.isi;
   const opsi1: readonly Butir1[] = isi.langkah1.opsi;
-  const kelompok = isi.langkah1.bentuk === "kelompok" ? isi.langkah1.kelompok : null;
+  const l1 = isi.langkah1;
+  const perButir = l1.bentuk === "kelompok" || l1.bentuk === "urut" || l1.bentuk === "pasang";
   const tambah = (id: string) => hitung1.set(id, (hitung1.get(id) ?? 0) + 1);
   for (const p of pemainKelas(k)) {
     const j = k.jawaban.get(p.id)?.get(kj.kode);
     if (!j) continue;
     if (j.langkah1Opsi) {
-      // JS-27b (P-37): Pilih beberapa menghitung pemilih setiap pilihan; Kelompokkan menghitung pemain yang benar.
-      if (!bentukBanyak(isi.langkah1.bentuk)) tambah(j.langkah1Opsi);
-      else for (const [id, n] of uraiJawaban1(j.langkah1Opsi)) if (n === undefined || opsi1.find((o) => o.id === id)?.kelompok === Number(n)) tambah(id);
+      // JS-27b (P-37): Pilih beberapa menghitung pemilih setiap pilihan; Kelompokkan, Urutkan, dan Pasangkan menghitung
+      // pemain yang benar setiap pernyataan, langkah, atau butir kiri.
+      if (perButir) butirTepat1(l1, j.langkah1Opsi).forEach(tambah);
+      else if (bentukBanyak(l1.bentuk)) for (const [id] of uraiJawaban1(j.langkah1Opsi)) tambah(id);
+      else tambah(j.langkah1Opsi);
       menjawab1++;
       if (j.langkah1Benar) tepatSemua1++;
     }
@@ -2014,7 +2017,8 @@ export function pesanDataPembahasan(k: KeadaanRuang, kj: KejadianRuang): PesanSe
     pertanyaan1: isi.langkah1.pertanyaan,
     // JS-27 (P-37): bentuk, jumlah pemain yang mengunci Langkah 1, dan "Tepat semua" hanya untuk bentuk baru.
     ...(isi.langkah1.bentuk ? { bentuk1: isi.langkah1.bentuk, menjawab1, tepatSemua1 } : {}),
-    opsi1: opsi1.map((x) => ({ id: x.id, teks: x.teks, benar: x.benar ?? true, jumlah: hitung1.get(x.id) ?? 0, ...(kelompok ? { tepat: kelompok[x.kelompok ?? 0] } : {}) })),
+    opsi1: opsi1.map((x, i) => ({ id: x.id, teks: x.teks, benar: x.benar ?? true, jumlah: hitung1.get(x.id) ?? 0, ...tepatButir1(l1, x, i) })),
+    ...(l1.bentuk === "pasang" ? { kanan1: l1.kanan.map((b) => ({ id: b.id, teks: b.teks })) } : {}), // JS-27c (P-37)
     pertanyaan2: isi.langkah2.pertanyaan,
     opsi2: isi.langkah2.opsi.map((x) => ({ id: x.id, teks: x.teks, tingkat: x.tingkat, terjadi: x.terjadi, jumlah: hitung2.get(x.id) ?? 0 })),
     kartu: { hak: isi.kartu.hak, kewajiban: isi.kartu.kewajiban, rujukan: kj.rujukan },

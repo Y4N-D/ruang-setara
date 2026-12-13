@@ -542,13 +542,15 @@ export const TEKS_KONSOL = {
     tidakAda: "Kejadian tidak ditemukan.",
     // JS-27 (P-60 sampai P-62): bentuk Langkah 1 (JS-27a: Pilih satu, Dua pilihan, Pilih kalimat).
     bentuk: "Bentuk Langkah 1",
-    bentukNama: { satu: "Pilih satu", dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan" },
+    bentukNama: { satu: "Pilih satu", dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan", urut: "Urutkan", pasang: "Pasangkan" },
     bentukKet: {
       satu: "Empat pilihan, satu benar. Urutan pilihan diacak untuk setiap pemain.",
       dua: "Dua pilihan, satu benar, urutan tetap. Cocok untuk Benar atau salah dan \"Siapa yang benar?\". Petunjuk hanya menampilkan kalimat petunjuk.",
       kalimat: "Situasi harus tepat 3 kalimat. Pemain mengetuk satu kalimat yang menjawab pertanyaan. Petunjuk mencoret satu kalimat yang keliru.",
       beberapa: "Empat pilihan, 2 atau 3 benar. Pemain yang memakai Petunjuk melihat jumlah jawaban benar, jadi jangan sebut jumlahnya di kalimat petunjuk.",
       kelompok: "Empat pernyataan dan dua kelompok. Setiap kelompok berisi sedikitnya satu pernyataan.",
+      urut: "Empat langkah, ditulis menurut urutan yang benar. Pakai hanya untuk tindakan yang urutannya benar-benar satu.",
+      pasang: "Tiga butir kiri dan empat butir kanan; satu butir kanan tidak berpasangan. Hindari kata yang sama pada butir dan pasangannya.",
     },
     ubahBentukJudul: "Ubah bentuk Langkah 1?",
     ubahBentukIsi: "Isian pilihan yang tidak dipakai bentuk baru akan dihapus. Pertanyaan dan kalimat petunjuk tetap.",
@@ -562,6 +564,14 @@ export const TEKS_KONSOL = {
     labelHak: "Hak",
     labelKewajiban: "Kewajiban",
     pernyataan: "Pernyataan {huruf}",
+    // JS-27c (P-62): Urutkan dan Pasangkan.
+    langkahKe: "Langkah ke-{n}",
+    naik: "Naik",
+    turun: "Turun",
+    butirKiri: "Butir kiri {huruf}",
+    butirKanan: "Butir kanan {nomor}",
+    pasangan: "Pasangan",
+    tidakBerpasangan: "Tidak berpasangan",
   },
   aksi: {
     ajukan: "Ajukan",
@@ -681,6 +691,8 @@ export const TEKS_KONSOL = {
     KALIMAT_TIDAK_COCOK: "Untuk Pilih kalimat, situasi harus tepat 3 kalimat.", // JS-27
     OPSI_BENAR_BEBERAPA: "Tandai 2 atau 3 pilihan Langkah 1 sebagai kunci.", // JS-27b
     KELOMPOK_LABEL: "Dua label kelompok harus berbeda, dan setiap kelompok berisi sedikitnya satu pernyataan.", // JS-27b
+    PASANGAN_SALAH: "Setiap butir kiri butuh pasangan yang berbeda, dan tepat satu butir kanan tidak berpasangan.", // JS-27c
+    KATA_SAMA: "Butir ini memakai kata yang sama dengan pasangannya, jadi jawabannya mudah ditebak.", // JS-27c
   },
   galat: {
     MASUK_SALAH: "Email atau sandi salah.",

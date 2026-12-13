@@ -465,7 +465,8 @@ export class RuangJejak {
         "tingkat = excluded.tingkat, poin = excluded.poin, langkah1_pada = excluded.langkah1_pada, langkah2_pada = excluded.langkah2_pada",
       j.pemainId,
       j.kode,
-      JSON.stringify({ urutan1: j.urutan1, urutan2: j.urutan2, id1: j.id1, id2: j.id2 }),
+      // JS-27c (P-39): Pasangkan menyimpan urutan dan id butir kanan di samping urutan Langkah 1.
+      JSON.stringify({ urutan1: j.urutan1, urutan2: j.urutan2, id1: j.id1, id2: j.id2, ...(j.urutanKanan ? { urutanKanan: j.urutanKanan, idKanan: j.idKanan } : {}) }),
       j.status,
       j.langkah1Opsi,
       j.langkah1Benar === null ? null : j.langkah1Benar ? 1 : 0,
@@ -1124,7 +1125,7 @@ export class RuangJejak {
 }
 
 function barisKeJawaban(r: BarisJawabanSql): JawabanRuang {
-  const u = JSON.parse(r.urutan_json) as { urutan1: number[]; urutan2: number[]; id1: string[]; id2: string[] };
+  const u = JSON.parse(r.urutan_json) as { urutan1: number[]; urutan2: number[]; id1: string[]; id2: string[]; urutanKanan?: number[]; idKanan?: string[] };
   return {
     pemainId: r.pemain_id,
     kode: r.kode,
@@ -1132,6 +1133,7 @@ function barisKeJawaban(r: BarisJawabanSql): JawabanRuang {
     urutan2: u.urutan2,
     id1: u.id1,
     id2: u.id2,
+    ...(u.urutanKanan ? { urutanKanan: u.urutanKanan, idKanan: u.idKanan } : {}),
     status: r.status as StatusJawaban,
     langkah1Opsi: r.langkah1_opsi,
     langkah1Benar: r.langkah1_benar === null ? null : r.langkah1_benar === 1,

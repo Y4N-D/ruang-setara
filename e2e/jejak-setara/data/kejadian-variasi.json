@@ -287,6 +287,166 @@
       },
       "topik": "Lingkungan hidup",
       "jenis": "pengabaian_kewajiban"
+    },
+    {
+      "kode": "K-905",
+      "judul": "Melapor perundungan",
+      "zona": "z2",
+      "setTokoh": [
+        "npc_komang_bawah_menunduk",
+        "npc_siswa5_bawah_hp",
+        "npc_siswa6_bawah_diam"
+      ],
+      "situasi": "Saat istirahat di dekat kantin, Komang, adik kelas VII, membuka bekal sederhana yang dibawanya dari rumah. Beberapa siswa menertawakan bekalnya, dan salah satu dari mereka memotretnya dengan HP. Komang menunduk lalu menutup kotak bekalnya.",
+      "langkah1": {
+        "bentuk": "urut",
+        "pertanyaan": "Urutkan langkah melapor perundungan.",
+        "opsi": [
+          {
+            "id": "1a",
+            "teks": "Ajak teman yang dirundung menjauh dari kerumunan",
+            "umpanBalik": "Keselamatan teman didahulukan sebelum hal lain."
+          },
+          {
+            "id": "1b",
+            "teks": "Catat waktu dan tempat tanpa menyebar foto",
+            "umpanBalik": "Catatan membantu guru menindaklanjuti tanpa menambah malu teman."
+          },
+          {
+            "id": "1c",
+            "teks": "Ceritakan kepada wali kelas atau guru BK",
+            "umpanBalik": "Guru berwenang menangani perundungan di sekolah."
+          },
+          {
+            "id": "1d",
+            "teks": "Tanyakan perkembangan laporan kemudian",
+            "umpanBalik": "Menindaklanjuti memastikan laporan benar-benar ditangani."
+          }
+        ],
+        "petunjuk": "Utamakan keselamatan teman."
+      },
+      "langkah2": {
+        "pertanyaan": "Apa yang kamu lakukan?",
+        "opsi": [
+          {
+            "id": "2a",
+            "teks": "Meminta mereka berhenti dengan tenang, mengajak Komang menjauh, lalu melapor kepada Bu Ratih",
+            "tingkat": "tepat",
+            "terjadi": "Para siswa berhenti tertawa, dan Komang tidak lagi sendirian. Bu Ratih segera menanggapi laporan itu, dan foto Komang dihapus."
+          },
+          {
+            "id": "2b",
+            "teks": "Duduk menemani Komang tanpa berkata apa-apa, tetapi tidak melapor kepada siapa pun di sekolah",
+            "tingkat": "kurang",
+            "terjadi": "Komang merasa sedikit lebih tenang, tetapi ejekan berlanjut dan fotonya mulai beredar. Tidak ada guru yang tahu."
+          },
+          {
+            "id": "2c",
+            "teks": "Ikut tertawa dan meminta fotonya dikirim kepadamu agar kamu tidak ikut diejek",
+            "tingkat": "berisiko",
+            "terjadi": "Komang makin malu karena orang yang ia harapkan membela malah ikut menertawakannya. Fotonya pun makin cepat beredar."
+          }
+        ]
+      },
+      "kartu": {
+        "hak": "Hak anak atas kehormatan dan martabat, serta perlindungan dari kekerasan dan diskriminasi.",
+        "kewajiban": "Kewajiban tidak merendahkan orang lain.",
+        "rujukan": [
+          "JR-01",
+          "JR-05",
+          "JR-04"
+        ]
+      },
+      "topik": "Perlindungan dari perundungan",
+      "jenis": "pelanggaran_hak"
+    },
+    {
+      "kode": "K-906",
+      "judul": "Hari raya tetangga",
+      "zona": "z1",
+      "setTokoh": [
+        "npc_made_bawah_diam",
+        "npc_dimas_bawah_diam",
+        "obj_pengeras_suara"
+      ],
+      "situasi": "Keluarga Pak Made sedang menjalankan hari suci agamanya dan beribadah di rumah dengan khusyuk. Dimas datang membawa pengeras suara dan mengajakmu bermain musik keras di teras dekat rumah mereka. “Sebentar saja, mereka pasti tidak keberatan,” katanya.",
+      "langkah1": {
+        "bentuk": "pasang",
+        "pertanyaan": "Pasangkan tindakan dengan hak yang dijaganya.",
+        "opsi": [
+          {
+            "id": "1a",
+            "teks": "Menunggu tenang sampai teman selesai berdoa",
+            "pasangan": "1e",
+            "umpanBalik": "Menunggu dengan tenang menjaga hak temanmu untuk beribadah tanpa gangguan."
+          },
+          {
+            "id": "1b",
+            "teks": "Mengatur giliran piket secara adil",
+            "pasangan": "1f",
+            "umpanBalik": "Giliran yang adil menjaga hak setiap anggota kelas atas perlakuan yang sama."
+          },
+          {
+            "id": "1c",
+            "teks": "Meminta lomba tidak jatuh pada hari raya",
+            "pasangan": "1g",
+            "umpanBalik": "Jadwal yang tidak bentrok menjaga hak warga merayakan hari besar agamanya."
+          }
+        ],
+        "kanan": [
+          {
+            "id": "1e",
+            "teks": "Hak beribadah tanpa gangguan"
+          },
+          {
+            "id": "1f",
+            "teks": "Hak atas perlakuan adil"
+          },
+          {
+            "id": "1g",
+            "teks": "Hak merayakan hari besar agama"
+          },
+          {
+            "id": "1h",
+            "teks": "Hak memperoleh pendidikan"
+          }
+        ],
+        "petunjuk": "Pikirkan apa yang dijaga oleh setiap tindakan."
+      },
+      "langkah2": {
+        "pertanyaan": "Apa yang kamu lakukan?",
+        "opsi": [
+          {
+            "id": "2a",
+            "teks": "Ikut bermain musik di teras itu, tetapi meminta Dimas sedikit mengecilkan suaranya",
+            "tingkat": "kurang",
+            "terjadi": "Suara musik memang lebih kecil, tetapi masih terdengar sampai ke rumah mereka. Keluarga Pak Made sulit beribadah dengan khusyuk."
+          },
+          {
+            "id": "2b",
+            "teks": "Ikut bermain musik sekeras-kerasnya karena kalian juga punya hak untuk bersenang-senang",
+            "tingkat": "berisiko",
+            "terjadi": "Ibadah keluarga Pak Made terganggu oleh musik keras dari teras itu. Hubungan dengan tetangga pun menjadi renggang."
+          },
+          {
+            "id": "2c",
+            "teks": "Menolak dengan sopan dan mengajak Dimas bermain tanpa pengeras suara atau di tempat lain",
+            "tingkat": "tepat",
+            "terjadi": "Dimas berpikir ulang, lalu kalian bermain di tempat lain. Keluarga Pak Made dapat beribadah dengan tenang."
+          }
+        ]
+      },
+      "kartu": {
+        "hak": "Hak beribadah dengan tenang menurut agama masing-masing.",
+        "kewajiban": "Kewajiban menghormati hak orang lain untuk beribadah.",
+        "rujukan": [
+          "JR-02",
+          "JR-03",
+          "JR-04"
+        ]
+      },
+      "topik": "Kebebasan beragama",
+      "jenis": "pelanggaran_hak"
     }
   ]
 }

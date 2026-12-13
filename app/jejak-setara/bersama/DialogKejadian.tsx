@@ -5,11 +5,13 @@
 // JS-27a (P-20 sampai P-23): chip bentuk, baris arahan, Dua pilihan dalam satu baris, dan Pilih kalimat dalam satu kolom.
 // JS-27b (P-24, P-25, P-29 sampai P-31): kotak centang Pilih beberapa, baris dan layar per pernyataan Kelompokkan, butir
 // dari Petunjuk, pita "Sebagian benar", dan status setiap butir di umpan balik.
+// JS-27c (P-26, P-27, P-31): kotak nomor Urutkan, dua kolom Pasangkan dengan garis pasangan, dan status per langkah atau
+// butir kiri di umpan balik.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useKetik } from "../pemain/ketik";
 import { IKON } from "../assets/manifest";
 import type { Tingkat } from "../inti/tipe";
-import { isiTeks, TEKS, teksStatusButir } from "../teks";
+import { isiTeks, TEKS, teksStatusButir, teksStatusPasang, teksStatusUrut } from "../teks";
 import BingkaiPiksel from "./BingkaiPiksel";
 import {
   dicoret,
@@ -59,6 +61,124 @@ function labelChip(d: KeadaanDialog): string {
 
 /** Id baris arahan bentuk; juga deskripsi kelompok pilihan Langkah 1 untuk pembaca layar (P-20). */
 const ID_ARAHAN = "js-dialog-arahan";
+
+interface Garis {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+/**
+ * JS-27c (P-27, D-4 a): dua kolom Pasangkan, butir kiri berhuruf A–C dan butir kanan bernomor 1–4. Setiap pasangan
+ * digambar sebagai garis `ink` 3 px dari tepi kanan butir kiri ke tepi kiri butir kanan, dan kedua butir menulis
+ * pasangannya ("→ 2" dan "A ←"), sehingga makna tidak hanya dari garis.
+ */
+function PapanPasang({ d, saatAksi, saatTombol }: { d: KeadaanDialog; saatAksi: (a: AksiDialog) => void; saatTombol: (id: string, coret: boolean) => (e: KeyboardEvent<HTMLButtonElement>) => void }) {
+  const papan = useRef<HTMLDivElement | null>(null);
+  const [garis, aturGaris] = useState<Garis[]>([]);
+  const kanan = d.kanan1 ?? [];
+  const pasangan = d.pasangan1 ?? {};
+  const nomor = (id: string | undefined) => String(kanan.findIndex((o) => o.id === id) + 1);
+  const hurufKiri = (kananId: string) => {
+    const i = d.opsi1.findIndex((o) => pasangan[o.id] === kananId);
+    return i < 0 ? null : HURUF[i];
+  };
+  const kunciGaris = d.opsi1.map((o) => `${o.id}:${pasangan[o.id] ?? ""}`).join(",");
+  useLayoutEffect(() => {
+    const el = papan.current;
+    if (!el) return;
+    const ukur = () => {
+      const dasar = el.getBoundingClientRect();
+      const kotak = (id: string) => el.querySelector<HTMLElement>(`[data-butir="${id}"]`)?.getBoundingClientRect();
+      const baru: Garis[] = [];
+      for (const o of d.opsi1) {
+        const a = kotak(o.id);
+        const b = pasangan[o.id] ? kotak(pasangan[o.id]) : undefined;
+        if (a && b) baru.push({ x1: a.right - dasar.left, y1: a.top + a.height / 2 - dasar.top, x2: b.left - dasar.left, y2: b.top + b.height / 2 - dasar.top });
+      }
+      aturGaris(baru);
+    };
+    ukur();
+    const amati = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(ukur);
+    amati?.observe(el);
+    return () => amati?.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- garis hanya berubah bila pasangan berubah
+  }, [kunciGaris]);
+  const tombol = (id: string, isi: React.ReactNode, sr: string, ext: { dipilih?: boolean; coret?: boolean; berpasangan: boolean }) => (
+    <button
+      key={id}
+      type="button"
+      className="js-pilihan-dialog js-butir-pasang"
+      data-pilihan="ya"
+      data-butir={id}
+      data-dicoret={ext.coret ? "ya" : undefined}
+      data-berpasangan={ext.berpasangan ? "ya" : undefined}
+      aria-pressed={ext.dipilih === undefined ? undefined : ext.dipilih}
+      aria-disabled={d.mengunci || ext.coret ? true : undefined}
+      onClick={() => {
+        if (!d.mengunci && !ext.coret) saatAksi({ jenis: "pilih", id });
+      }}
+      onKeyDown={saatTombol(id, ext.coret === true)}
+    >
+      {isi}
+      <span className="js-sr">{sr}</span>
+    </button>
+  );
+  return (
+    <div ref={papan} className="js-papan-pasang">
+      <svg className="js-garis-pasang" aria-hidden="true">
+        {garis.map((g, i) => (
+          <line key={i} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} />
+        ))}
+      </svg>
+      <div className="js-kolom-pasang">
+        {d.opsi1.map((o, i) => {
+          const k = pasangan[o.id];
+          const label = k ? isiTeks(TEKS.dialog.keKanan, { nomor: nomor(k) }) : "";
+          return tombol(
+            o.id,
+            <>
+              <span className="js-huruf" aria-hidden="true">
+                {HURUF[i]}
+              </span>
+              <span className="js-teks-pilihan" aria-hidden="true">
+                {o.teks}
+              </span>
+              <span className="js-label-pasang" aria-hidden="true">
+                {label}
+              </span>
+            </>,
+            `${HURUF[i]}. ${o.teks}, ${k ? isiTeks(TEKS.dialog.berpasangan, { nomor: nomor(k) }) : TEKS.dialog.belumBerpasangan}`,
+            { dipilih: d.kiriDipilih === o.id, berpasangan: k !== undefined },
+          );
+        })}
+      </div>
+      <div className="js-kolom-pasang">
+        {kanan.map((o, i) => {
+          const h = hurufKiri(o.id);
+          const coret = d.petunjuk?.dicoret === o.id;
+          return tombol(
+            o.id,
+            <>
+              <span className="js-huruf" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="js-teks-pilihan" aria-hidden="true">
+                {o.teks}
+              </span>
+              <span className="js-label-pasang" aria-hidden="true">
+                {h ? isiTeks(TEKS.dialog.keKiri, { huruf: h }) : ""}
+              </span>
+            </>,
+            `${i + 1}. ${o.teks}, ${coret ? TEKS.skill.dicoret : h ? isiTeks(TEKS.dialog.berpasangan, { nomor: h }) : TEKS.dialog.belumBerpasangan}`,
+            { coret, berpasangan: h !== null },
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export interface PropsDialogKejadian {
   d: KeadaanDialog;
@@ -164,7 +284,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
       return;
     }
     const n = Number(e.key);
-    if (langkah && !(langkah === 1 && d.bentuk === "kelompok") && Number.isInteger(n) && n >= 1 && n <= opsi.length) {
+    if (langkah && !(langkah === 1 && (d.bentuk === "kelompok" || d.bentuk === "pasang")) && Number.isInteger(n) && n >= 1 && n <= opsi.length) {
       e.preventDefault();
       saatAksi({ jenis: "nomor", n });
       fokusPilihan(n - 1);
@@ -186,8 +306,8 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
     e.preventDefault();
     e.stopPropagation();
     if (coret) return;
-    // JS-27b (P-24): di Pilih beberapa, Enter membalik pilihan dan tidak mengunci.
-    saatAksi(terpilih && !(langkah === 1 && beberapa) ? { jenis: "kunci" } : { jenis: "pilih", id });
+    // JS-27b (P-24): di Pilih beberapa, Enter membalik pilihan dan tidak mengunci. JS-27c: Urutkan dan Pasangkan juga.
+    saatAksi(terpilih && !(langkah === 1 && d.isian1) ? { jenis: "kunci" } : { jenis: "pilih", id });
   };
 
   const situasi = <KotakSituasi key={d.kejadianId} teks={d.situasi} kunci={d.kejadianId} aktif={ketik === true} saatHuruf={saatHurufKetik} />;
@@ -238,12 +358,14 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
   const ke = d.ke ?? 0;
   const pilihan = (l: 1 | 2) => (
     <div
-      className={l === 1 ? (d.bentuk === "kelompok" ? "js-susun-opsi" : kolom1) : "js-susun-opsi"}
+      className={l === 1 ? (d.bentuk === "kelompok" ? "js-susun-opsi" : d.bentuk === "urut" ? "js-susun-opsi js-susun-urut" : d.bentuk === "pasang" ? undefined : kolom1) : "js-susun-opsi"}
       role="group"
       aria-label={l === 1 ? d.pertanyaan1 : d.hasil1?.pertanyaan2}
       aria-describedby={l === 1 && teksArahan ? ID_ARAHAN : undefined}
     >
-      {l === 1 && d.bentuk === "kelompok" ? (
+      {l === 1 && d.bentuk === "pasang" ? (
+        <PapanPasang d={d} saatAksi={saatAksi} saatTombol={enterPilihan} />
+      ) : l === 1 && d.bentuk === "kelompok" ? (
         d.ringkas ? (
           <>
             <p className="js-kelompok-ke">{isiTeks(TEKS.dialog.pernyataanKe, { i: ke + 1 })}</p>
@@ -263,6 +385,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
         opsi.map((o, i) => {
           const coret = l === 1 && dicoret(d, o.id);
           const centang = l === 1 && beberapa;
+          const urut = l === 1 && d.bentuk === "urut";
           return (
             <TombolPilihan
               key={o.id}
@@ -272,6 +395,8 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
               nonaktif={d.mengunci}
               dicoret={coret}
               centang={centang}
+              nomor={urut ? (isian[o.id] ?? null) : undefined}
+              dariPetunjuk={urut && o.id === tetap}
               saatPilih={() => saatAksi({ jenis: "pilih", id: o.id })}
               saatTombol={enterPilihan(o.id, coret)}
             />
@@ -311,8 +436,41 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
   ) : null;
   // JS-27b (P-31): status setiap butir dengan kata; mode ringkas hanya huruf dan status dalam kisi dua kolom.
   const rincian = h1?.rincian1;
+  const kanan1 = d.kanan1 ?? [];
+  const nomorKanan = (id: string) => (id === "" ? "" : String(kanan1.findIndex((o) => o.id === id) + 1));
   const terkunci = rincian
-    ? rincian.map((r) => {
+    ? d.bentuk === "urut"
+      ? [
+          // JS-27c (P-31): urutan benar 1–4, setiap langkah dengan "Sama denganmu" atau "Kamu: ke-{n}" (satu kolom).
+          <p key="judul" className="js-kelompok-ke">
+            {TEKS.dialog.urutanTepat}
+          </p>,
+          ...rincian.map((r) => (
+            <p key={r.id} className="js-status-butir" data-benar={r.kamu === r.tepat ? "ya" : "tidak"}>
+              <b>{r.tepat}</b> <span className="js-teks-pilihan">{d.opsi1.find((o) => o.id === r.id)?.teks}</span> <span className="js-label-pilihan">{teksStatusUrut(r.kamu, r.tepat)}</span>
+            </p>
+          )),
+        ]
+      : d.bentuk === "pasang"
+        ? // JS-27c (P-31): setiap butir kiri "{huruf} dengan {nomor}: benar" atau "…: seharusnya {nomor}"; mode penuh
+          // menambah teks butir kiri dan butir kanan pasangannya yang benar.
+          rincian.map((r) => {
+            const i = d.opsi1.findIndex((o) => o.id === r.id);
+            return (
+              <p key={r.id} className="js-status-butir" data-benar={r.kamu === r.tepat ? "ya" : "tidak"}>
+                {d.ringkas ? null : (
+                  <>
+                    <b>{HURUF[i]}</b>{" "}
+                    <span className="js-teks-pilihan">
+                      {d.opsi1[i]?.teks} → {kanan1.find((o) => o.id === r.tepat)?.teks}
+                    </span>{" "}
+                  </>
+                )}
+                <span className="js-label-pilihan">{teksStatusPasang(HURUF[i] ?? "?", nomorKanan(r.kamu), nomorKanan(r.tepat))}</span>
+              </p>
+            );
+          })
+        : rincian.map((r) => {
         const i = d.opsi1.findIndex((o) => o.id === r.id);
         const status = d.bentuk === "kelompok" ? teksStatusButir("kelompok", r.kamu === r.tepat, false, label[Number(r.tepat)]) : teksStatusButir(d.bentuk, r.tepat === "1", r.kamu === "1");
         return (
@@ -322,7 +480,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
         );
       })
     : opsiUmpanBalik(d).map((o) => <PilihanTerkunci key={o.id} huruf={HURUF[d.opsi1.findIndex((x) => x.id === o.id)] ?? "A"} teks={o.teks} label={o.label} />);
-  const kolomUmpan = rincian ? (d.ringkas ? "js-kisi-status" : "js-susun-opsi") : d.ringkas ? "js-susun-opsi" : kolom1;
+  const kolomUmpan = rincian ? (d.ringkas && d.bentuk !== "urut" ? "js-kisi-status" : "js-susun-opsi") : d.ringkas ? "js-susun-opsi" : kolom1;
 
   let isi;
   switch (d.tampilan) {

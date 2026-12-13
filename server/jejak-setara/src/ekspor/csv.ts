@@ -3,6 +3,7 @@
 import { barisLangkah1, poinLangkah1, uraiJawaban1 } from "../../../../app/jejak-setara/inti/aturan";
 import { HURUF_PILIHAN, nomorKode, type JawabanRincian } from "../../../../app/jejak-setara/inti/hasil";
 import { bentukLangkah1 } from "../../../../app/jejak-setara/inti/konten/skema";
+import { bentukBanyak } from "../../../../app/jejak-setara/inti/protokol";
 import type { BentukLangkah1, Butir1, IsiKejadian, Tingkat } from "../../../../app/jejak-setara/inti/tipe";
 import { TEKS_KONSOL } from "../../../../app/jejak-setara/teks-konsol";
 import type { BarisJawabanHasil, BarisVersiHasil } from "../db/ruang";
@@ -31,13 +32,14 @@ function bacaIsi(v: BarisVersiHasil): IsiKejadian | null {
   }
 }
 
-function bacaUrutan(json: string): { langkah1: string[]; langkah2: string[] } {
+function bacaUrutan(json: string): { langkah1: string[]; langkah2: string[]; langkah1Kanan: string[] } {
   try {
-    const u = JSON.parse(json) as { langkah1?: unknown; langkah2?: unknown };
+    const u = JSON.parse(json) as { langkah1?: unknown; langkah2?: unknown; langkah1Kanan?: unknown };
     const daftar = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);
-    return { langkah1: daftar(u.langkah1), langkah2: daftar(u.langkah2) };
+    // JS-27c (P-39): `langkah1Kanan` hanya ada untuk Pasangkan.
+    return { langkah1: daftar(u.langkah1), langkah2: daftar(u.langkah2), langkah1Kanan: daftar(u.langkah1Kanan) };
   } catch {
-    return { langkah1: [], langkah2: [] };
+    return { langkah1: [], langkah2: [], langkah1Kanan: [] };
   }
 }
 
@@ -46,10 +48,29 @@ const huruf = (urutan: readonly string[], id: string) => HURUF_PILIHAN[urutan.in
 /**
  * JS-27b (P-52): "Langkah 1: huruf", "Langkah 1: pilihan", dan jawaban tepat menurut huruf yang dilihat pemain untuk
  * bentuk berbutir banyak. Pilih beberapa: `A, C` dan teks dipisah ` · `; Kelompokkan: `A=Hak, B=Kewajiban, …` dan teks
- * pernyataan menurut huruf. Jawaban tepat: teks pilihan benar (Pilih beberapa) atau huruf dengan label benar.
+ * pernyataan menurut huruf. Jawaban tepat: teks pilihan benar (Pilih beberapa) atau huruf dengan label benar. JS-27c:
+ * Urutkan `C, A, B, D` (urutan pemain) dan teks langkah menurut urutan itu; Pasangkan `A-2, B-1, C-4` dan "{kiri} =
+ * {kanan}". Jawaban tepat keduanya memakai huruf dan nomor yang dilihat pemain.
  */
-function ringkasBanyak(isi: IsiKejadian, jawaban: string, urutan: readonly string[]): { huruf1: string; pilihan1: string; tepat1: string } {
+function ringkasBanyak(isi: IsiKejadian, jawaban: string, urutan: readonly string[], urutanKanan: readonly string[]): { huruf1: string; pilihan1: string; tepat1: string } {
   const l1 = isi.langkah1;
+  if (l1.bentuk === "urut") {
+    // JS-27c (P-52): huruf langkah menurut urutan jawaban pemain; jawaban tepat = huruf menurut urutan benar.
+    const jawab = jawaban.split(",").map((id) => l1.opsi.find((o) => o.id === id)).filter((o) => o !== undefined);
+    return { huruf1: jawab.map((o) => huruf(urutan, o.id)).join(", "), pilihan1: jawab.map((o) => o.teks).join(" · "), tepat1: l1.opsi.map((o) => huruf(urutan, o.id)).join(", ") };
+  }
+  if (l1.bentuk === "pasang") {
+    // JS-27c (P-52): `A-2, B-1, C-4` menurut huruf butir kiri dan nomor butir kanan yang dilihat pemain.
+    const pasangan = new Map(uraiJawaban1(jawaban).map(([id, k]) => [id, k]));
+    const kiri = urutan.map((id) => l1.opsi.find((o) => o.id === id)).filter((o) => o !== undefined);
+    const nomor = (id: string | undefined) => (id === undefined || !urutanKanan.includes(id) ? "?" : String(urutanKanan.indexOf(id) + 1));
+    const teksKanan = (id: string | undefined) => l1.kanan.find((b) => b.id === id)?.teks ?? "";
+    return {
+      huruf1: kiri.map((o) => `${huruf(urutan, o.id)}-${nomor(pasangan.get(o.id))}`).join(", "),
+      pilihan1: kiri.map((o) => `${o.teks} = ${teksKanan(pasangan.get(o.id))}`).join(" · "),
+      tepat1: kiri.map((o) => `${huruf(urutan, o.id)}-${nomor(o.pasangan)}`).join(", "),
+    };
+  }
   const opsi: readonly Butir1[] = l1.opsi;
   const tampil = urutan.map((id) => opsi.find((o) => o.id === id)).filter((o): o is Butir1 => o !== undefined);
   const isian = new Map(uraiJawaban1(jawaban).map(([id, k]) => [id, k]));
@@ -83,7 +104,7 @@ export function rincianJawaban(jawaban: readonly BarisJawabanHasil[], versi: rea
         tepat2: isi.langkah2.opsi.filter((o) => o.tingkat === "tepat").map((o) => o.teks),
       });
   }
-  const urutanTerurai = new Map<string, { langkah1: string[]; langkah2: string[] }>();
+  const urutanTerurai = new Map<string, ReturnType<typeof bacaUrutan>>();
   const hasil: JawabanRuangRinci[] = [];
   for (const j of jawaban) {
     const x = isiVersi.get(j.kejadian_versi_id);
@@ -97,7 +118,7 @@ export function rincianJawaban(jawaban: readonly BarisJawabanHasil[], versi: rea
     const pilihan1 = (isi.langkah1.opsi as readonly Butir1[]).find((o) => o.id === j.langkah1_opsi);
     // JS-27 (P-13, P-52): poin Langkah 1 dari jawaban ringkas dan isi versi yang dipakai ruang.
     const bentukL1 = bentukLangkah1(isi);
-    const banyak = bentukL1 === "beberapa" || bentukL1 === "kelompok" ? ringkasBanyak(isi, j.langkah1_opsi, urutan.langkah1) : null;
+    const banyak = bentukBanyak(bentukL1) ? ringkasBanyak(isi, j.langkah1_opsi, urutan.langkah1, urutan.langkah1Kanan) : null;
     const poinL1 = poinLangkah1(isi.langkah1, j.langkah1_opsi);
     const pilihan2 = j.langkah2_opsi === null ? undefined : isi.langkah2.opsi.find((o) => o.id === j.langkah2_opsi);
     const dikunci2 = j.langkah2_opsi !== null && j.langkah2_pada !== null && pilihan2 !== undefined;

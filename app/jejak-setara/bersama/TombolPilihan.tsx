@@ -16,9 +16,39 @@ export interface PropsTombolPilihan {
   dicoret?: boolean;
   /** JS-27b (P-24): kotak centang Pilih beberapa (`role="checkbox"`). */
   centang?: boolean;
+  /** JS-27c (P-26): kotak nomor Urutkan; null = belum bernomor. Tanpa huruf, karena urutan tampil acak. */
+  nomor?: number | null;
+  /** JS-27c (P-29): langkah yang dikunci Petunjuk. */
+  dariPetunjuk?: boolean;
 }
 
-const TombolPilihan = forwardRef<HTMLButtonElement, PropsTombolPilihan>(function TombolPilihan({ huruf, teks, terpilih, nonaktif, saatPilih, saatTombol, dicoret = false, centang = false }, ref) {
+const TombolPilihan = forwardRef<HTMLButtonElement, PropsTombolPilihan>(function TombolPilihan({ huruf, teks, terpilih, nonaktif, saatPilih, saatTombol, dicoret = false, centang = false, nomor, dariPetunjuk = false }, ref) {
+  if (nomor !== undefined) {
+    // JS-27c (P-26): "{teks}, nomor {n}" atau "{teks}, belum bernomor" untuk pembaca layar.
+    return (
+      <button
+        ref={ref}
+        type="button"
+        className="js-pilihan-dialog"
+        data-pilihan="ya"
+        aria-pressed={nomor !== null}
+        aria-label={`${teks}, ${nomor === null ? TEKS.dialog.belumBernomor : TEKS.dialog.nomor.replace("{n}", String(nomor))}${dariPetunjuk ? `, ${TEKS.dialog.dariPetunjuk}` : ""}`}
+        aria-disabled={nonaktif || dariPetunjuk ? true : undefined}
+        onClick={() => {
+          if (!nonaktif && !dariPetunjuk) saatPilih();
+        }}
+        onKeyDown={saatTombol}
+      >
+        <span className="js-kotak-nomor" aria-hidden="true">
+          {nomor ?? ""}
+        </span>
+        <span className="js-teks-pilihan">
+          {teks}
+          {dariPetunjuk ? <span className="js-tanda-petunjuk">{TEKS.dialog.dariPetunjuk}</span> : null}
+        </span>
+      </button>
+    );
+  }
   return (
     <button
       ref={ref}

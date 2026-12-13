@@ -2,7 +2,7 @@
 // penyusun murni dari baris agregat, median dari hitungan per detik, kategori indeks kesulitan, dan urutan tabel.
 // Murni: tanpa DOM, React, jam, atau API Workers; dipakai server, konsol, dan uji.
 import { z } from "zod";
-import { langkah1Tepat, poinLangkah1, uraiJawaban1 } from "./aturan";
+import { butirTepat1, langkah1Tepat, poinLangkah1, tepatButir1, uraiJawaban1 } from "./aturan";
 import { persen, rataRata, WAKTU_MAKS } from "./hasil";
 import { BENTUK_BARU, bentukBanyak } from "./protokol";
 import { labelSah, normalkanLabel } from "./ruang";
@@ -122,7 +122,8 @@ const skemaIsiStatistik = z.object({
     bentuk: z.enum(BENTUK_BARU).optional(), // JS-27: tanpa isian berarti Pilih satu
     pertanyaan: z.string(),
     kelompok: z.array(z.string()).optional(), // JS-27b: label Kelompokkan
-    opsi: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean().optional(), kelompok: z.number().optional() })).min(2).max(6),
+    opsi: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean().optional(), kelompok: z.number().optional(), pasangan: z.string().optional() })).min(2).max(6),
+    kanan: z.array(z.object({ id: z.string(), teks: z.string() })).optional(), // JS-27c: butir kanan Pasangkan
   }),
   langkah2: z.object({ pertanyaan: z.string(), opsi: z.array(z.object({ id: z.string(), teks: z.string(), tingkat })).length(3) }),
 });
@@ -178,6 +179,9 @@ interface Kumpulan {
   detik: [number, number][];
 }
 
+/** JS-27 (P-37, P-50): bentuk yang dinilai per butir; `n` setiap butir = pemain yang benar. */
+const PER_BUTIR: ReadonlySet<string> = new Set(["kelompok", "urut", "pasang"]);
+
 /** Menyusun statistik per versi dari baris agregat dan isi versi; baris tanpa isi versi yang sah dilewati (P-14). */
 export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly VersiStatistik[]): StatistikKejadian[] {
   const isi = new Map<string, Kumpulan>();
@@ -202,13 +206,15 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
     const l1 = x.isi.langkah1;
     // JS-27b (P-41, P-50): Pilih beberapa dan Kelompokkan menyimpan jawaban ringkas berisi beberapa id; `n1` menghitung
     // pemilih (Pilih beberapa) atau pemain yang benar (Kelompokkan) setiap butir. Bentuk lain memakai satu id.
+    // JS-27c: Urutkan dan Pasangkan dihitung seperti Kelompokkan (pemain yang benar setiap langkah atau butir kiri).
     const isian = bentukBanyak(l1.bentuk) ? uraiJawaban1(b.o1 ?? "") : [[b.o1 ?? ""]];
-    const butir = isian.map(([id, k]) => [l1.opsi.find((o) => o.id === id), k] as const);
-    if (butir.some(([o]) => !o)) continue;
+    const butir = isian.map(([id]) => l1.opsi.find((o) => o.id === id));
+    if (butir.some((o) => !o)) continue;
     const poin1 = poinLangkah1(l1, b.o1 ?? "");
     const tepat1 = langkah1Tepat(poin1);
     x.dijawab += b.n;
-    for (const [o, k] of butir) if (o && (k === undefined || Number(k) === o.kelompok)) x.n1.set(o.id, (x.n1.get(o.id) ?? 0) + b.n);
+    const dihitung = PER_BUTIR.has(l1.bentuk ?? "") ? butirTepat1(l1, b.o1 ?? "") : butir.map((o) => o?.id ?? "");
+    for (const id of dihitung) x.n1.set(id, (x.n1.get(id) ?? 0) + b.n);
     x.poin1 += poin1 * b.n;
     if (tepat1) x.benar1 += b.n;
     x.np += b.np ?? 0;
@@ -223,13 +229,13 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
   for (const x of isi.values()) {
     if (x.dijawab === 0) continue;
     const l1 = x.isi.langkah1;
-    const pilihan1 = l1.opsi.map((o) => ({ id: o.id, teks: o.teks, benar: o.benar ?? false, n: x.n1.get(o.id) ?? 0, ...(l1.kelompok ? { tepat: l1.kelompok[o.kelompok ?? 0] } : {}) }));
+    const pilihan1 = l1.opsi.map((o, i) => ({ id: o.id, teks: o.teks, benar: o.benar ?? false, n: x.n1.get(o.id) ?? 0, ...tepatButir1(l1, o, i) }));
     // JS-27b (P-50): benar yang paling jarang dipilih (Pilih beberapa) dan butir yang paling jarang benar (Kelompokkan).
     const palingJarang = (daftar: typeof pilihan1) => daftar.reduce<(typeof pilihan1)[number] | null>((m, o) => (o.n < x.dijawab && (m === null || o.n < m.n) ? o : m), null)?.id ?? null;
     const pilihan2 = x.isi.langkah2.opsi.map((o) => ({ id: o.id, teks: o.teks, tingkat: o.tingkat, n: x.n2.get(o.id) ?? 0 }));
     const perTingkat = (t: string) => pilihan2.filter((o) => o.tingkat === t).reduce((s, o) => s + o.n, 0);
     let keliru: { id: string; n: number } | null = null;
-    if (l1.bentuk !== "kelompok") for (const o of pilihan1) if (!o.benar && o.n > 0 && (keliru === null || o.n > keliru.n)) keliru = { id: o.id, n: o.n };
+    if (!PER_BUTIR.has(l1.bentuk ?? "")) for (const o of pilihan1) if (!o.benar && o.n > 0 && (keliru === null || o.n > keliru.n)) keliru = { id: o.id, n: o.n };
     daftar.push({
       kode: x.versi.kode,
       judul: x.isi.judul,
@@ -251,7 +257,7 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
       petunjuk: persen(x.pt, x.np),
       ...(l1.bentuk ? { bentuk1: l1.bentuk, poin1Rata: rataRata(x.poin1, x.dijawab) } : {}),
       ...(l1.bentuk === "beberapa" ? { terlewatTerbanyak: palingJarang(pilihan1.filter((o) => o.benar)) } : {}),
-      ...(l1.bentuk === "kelompok" ? { salahTerbanyak: palingJarang(pilihan1) } : {}),
+      ...(PER_BUTIR.has(l1.bentuk ?? "") ? { salahTerbanyak: palingJarang(pilihan1) } : {}),
     });
   }
   return urutStatistik(daftar, "kode");

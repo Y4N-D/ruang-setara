@@ -1,13 +1,13 @@
 // Bentuk Langkah 1 di penyunting kejadian (spesifikasi JS-27, P-60 sampai P-62 dan P-66). Murni: dipakai FormKejadian dan
-// uji. JS-27a membangun Pilih satu, Dua pilihan, dan Pilih kalimat; JS-27b Pilih beberapa dan Kelompokkan; bentuk lain
-// menyusul di JS-27c dan JS-27d.
+// uji. JS-27a membangun Pilih satu, Dua pilihan, dan Pilih kalimat; JS-27b Pilih beberapa dan Kelompokkan; JS-27c
+// Urutkan (tombol Naik dan Turun) dan Pasangkan (pasangan dan butir kanan); Susun kata menyusul di JS-27d.
 import { pecahKalimat } from "../../inti/konten/periksa";
 import { ATURAN_BENTUK, bentukLangkah1 } from "../../inti/konten/skema";
-import type { Butir1, IsiKejadian } from "../../inti/tipe";
+import type { Butir1, ButirKanan, IsiKejadian } from "../../inti/tipe";
 import { TEKS_KONSOL } from "../../teks-konsol";
 
 /** Bentuk yang bisa dipilih di penyunting, menurut urutan tombol (P-60). */
-export const BENTUK_PENYUNTING = ["satu", "dua", "kalimat", "beberapa", "kelompok"] as const;
+export const BENTUK_PENYUNTING = ["satu", "dua", "kalimat", "beberapa", "kelompok", "urut", "pasang"] as const;
 /** JS-27b (P-61, D-3 a): label bawaan Kelompokkan. */
 const LABEL_BAWAAN = [TEKS_KONSOL.sunting.labelHak, TEKS_KONSOL.sunting.labelKewajiban];
 export type BentukPenyunting = (typeof BENTUK_PENYUNTING)[number];
@@ -21,14 +21,24 @@ export function bentukIsi(isi: IsiKejadian): BentukPenyunting {
 const idOpsi1 = (i: number) => `1${"abcd"[i]}`;
 const berisi = (o: Butir1 | undefined) => o !== undefined && (o.teks.trim() !== "" || o.umpanBalik.trim() !== "");
 const labelLama = (isi: IsiKejadian) => (isi.langkah1.bentuk === "kelompok" ? isi.langkah1.kelompok : undefined);
+/** JS-27c (P-8): id butir kanan Pasangkan menurut urutan. */
+export const idKanan = (i: number) => `1${"efgh"[i]}`;
+const kananLama = (isi: IsiKejadian): readonly ButirKanan[] | undefined => (isi.langkah1.bentuk === "pasang" ? isi.langkah1.kanan : undefined);
 
 /**
  * Isi baru dengan Langkah 1 berisian `opsi` dan bentuk `bentuk`; Pilih satu tanpa isian `bentuk` (P-1, P-66). JS-27b:
  * Kelompokkan membawa label kelompok sesudah pertanyaan.
  */
-function denganLangkah1(isi: IsiKejadian, bentuk: BentukPenyunting, opsi: Butir1[], kelompok?: readonly string[]): IsiKejadian {
+function denganLangkah1(isi: IsiKejadian, bentuk: BentukPenyunting, opsi: Butir1[], kelompok?: readonly string[], kanan?: readonly ButirKanan[]): IsiKejadian {
   const { pertanyaan, petunjuk } = isi.langkah1;
-  const langkah1 = bentuk === "satu" ? { pertanyaan, opsi, petunjuk } : bentuk === "kelompok" ? { bentuk, pertanyaan, kelompok, opsi, petunjuk } : { bentuk, pertanyaan, opsi, petunjuk };
+  const langkah1 =
+    bentuk === "satu"
+      ? { pertanyaan, opsi, petunjuk }
+      : bentuk === "kelompok"
+        ? { bentuk, pertanyaan, kelompok, opsi, petunjuk }
+        : bentuk === "pasang"
+          ? { bentuk, pertanyaan, opsi, kanan, petunjuk }
+          : { bentuk, pertanyaan, opsi, petunjuk };
   return { ...isi, langkah1: langkah1 as IsiKejadian["langkah1"] };
 }
 
@@ -50,15 +60,20 @@ export function selaraskanKalimat(isi: IsiKejadian): IsiKejadian {
  */
 export function ubahBentukIsi(isi: IsiKejadian, baru: BentukPenyunting): IsiKejadian {
   const lama = isi.langkah1.opsi as readonly Butir1[];
-  // JS-27b (P-61): Kelompokkan memakai `kelompok` per pernyataan (bawaan 0) dan label bawaan bila belum ada.
+  // JS-27b (P-61): Kelompokkan memakai `kelompok` per pernyataan (bawaan 0) dan label bawaan bila belum ada. JS-27c:
+  // Urutkan tanpa kunci; Pasangkan memasangkan butir kiri ke-i dengan butir kanan ke-i (butir kanan keempat tanpa pasangan).
   const kel = baru === "kelompok";
+  const pas = baru === "pasang";
+  const kunci = (o: Butir1 | undefined, i: number) =>
+    kel ? { kelompok: o?.kelompok ?? 0 } : pas ? { pasangan: o?.pasangan ?? idKanan(i) } : baru === "urut" ? {} : { benar: o?.benar ?? false };
   const opsi: Butir1[] = Array.from({ length: ATURAN_BENTUK[baru].jumlah }, (_, i) => ({
     id: idOpsi1(i),
     teks: lama[i]?.teks ?? "",
-    ...(kel ? { kelompok: lama[i]?.kelompok ?? 0 } : { benar: lama[i]?.benar ?? false }),
+    ...kunci(lama[i], i),
     umpanBalik: lama[i]?.umpanBalik ?? "",
   }));
-  return selaraskanKalimat(denganLangkah1(isi, baru, opsi, kel ? (labelLama(isi) ?? LABEL_BAWAAN) : undefined));
+  const kanan = pas ? Array.from({ length: 4 }, (_, i) => ({ id: idKanan(i), teks: kananLama(isi)?.[i]?.teks ?? "" })) : undefined;
+  return selaraskanKalimat(denganLangkah1(isi, baru, opsi, kel ? (labelLama(isi) ?? LABEL_BAWAAN) : undefined, kanan));
 }
 
 /**
@@ -72,5 +87,36 @@ export function isianHilang(isi: IsiKejadian, baru: BentukPenyunting): boolean {
   // JS-27b (P-61): label kelompok yang sudah diubah dari bawaan ikut hilang saat keluar dari Kelompokkan.
   const label = labelLama(isi);
   if (baru !== "kelompok" && label?.some((x, i) => x.trim() !== "" && x !== LABEL_BAWAAN[i])) return true;
+  // JS-27c (P-61): teks butir kanan ikut hilang saat keluar dari Pasangkan.
+  if (baru !== "pasang" && kananLama(isi)?.some((b) => b.teks.trim() !== "")) return true;
   return baru === "kalimat" && bentukIsi(isi) !== "kalimat" && lama.slice(0, n).some((o) => o.teks.trim() !== "");
+}
+
+/**
+ * JS-27c (P-62): memindah langkah Urutkan ke-`i` satu tempat naik (-1) atau turun (+1). Teks dan umpan balik ikut pindah;
+ * id tetap 1a–1d menurut urutan, karena urutan isi adalah urutan benar.
+ */
+export function geserLangkah(isi: IsiKejadian, i: number, arah: -1 | 1): IsiKejadian {
+  const lama = isi.langkah1.opsi as readonly Butir1[];
+  const j = i + arah;
+  if (isi.langkah1.bentuk !== "urut" || j < 0 || j >= lama.length) return isi;
+  const opsi = lama.map((o, k) => {
+    const asal = k === i ? lama[j] : k === j ? lama[i] : o;
+    return { ...asal, id: o.id };
+  });
+  return denganLangkah1(isi, "urut", opsi);
+}
+
+/** JS-27c (P-62): mengubah teks butir kanan Pasangkan ke-`i`. */
+export function ubahKanan(isi: IsiKejadian, i: number, teks: string): IsiKejadian {
+  if (isi.langkah1.bentuk !== "pasang") return isi;
+  const kanan = isi.langkah1.kanan.map((b, k) => (k === i ? { ...b, teks } : b));
+  return denganLangkah1(isi, "pasang", isi.langkah1.opsi as Butir1[], undefined, kanan);
+}
+
+/** JS-27c (P-62): butir kanan Pasangkan yang tidak dipakai butir kiri mana pun ("Tidak berpasangan"). */
+export function kananTanpaPasangan(isi: IsiKejadian): string[] {
+  if (isi.langkah1.bentuk !== "pasang") return [];
+  const l1 = isi.langkah1;
+  return l1.kanan.filter((b) => !l1.opsi.some((o) => o.pasangan === b.id)).map((b) => b.id);
 }
