@@ -6,9 +6,11 @@ import DialogKejadian, { type AksiDialog } from "../bersama/DialogKejadian";
 import {
   aturPetunjuk,
   bukaDialog,
+  keButir,
   kunci,
   modeRingkas,
   pilih,
+  pilihKelompok,
   pilihNomor,
   pindah,
   tekanPetunjuk,
@@ -42,6 +44,8 @@ export default function LayarPratinjau() {
     if (a.jenis === "tutup" || a.jenis === "jelajah") baru = buka(p);
     else if (a.jenis === "pilih") baru = pilih(d, a.id, kini);
     else if (a.jenis === "nomor") baru = pilihNomor(d, a.n, kini);
+    else if (a.jenis === "kelompok") baru = pilihKelompok(d, a.id, a.k, kini);
+    else if (a.jenis === "ke") baru = keButir(d, a.i);
     else if (a.jenis === "petunjuk") {
       const h = tekanPetunjuk(d, kini);
       if (!h) return;
@@ -50,7 +54,7 @@ export default function LayarPratinjau() {
     else if (a.jenis === "kunci") {
       const h = kunci(d, kini);
       if (!h.pesan) return;
-      baru = h.pesan.t === "kunci_1" ? terimaHasil1(h.d, hasilLangkah1(p.isi, h.pesan.opsiId), kini) : terimaHasil2(h.d, hasilLangkah2(p.isi, p.rujukan, h.pesan.opsiId), kini);
+      baru = h.pesan.t === "kunci_1" ? terimaHasil1(h.d, hasilLangkah1(p.isi, h.pesan), kini) : terimaHasil2(h.d, hasilLangkah2(p.isi, p.rujukan, h.pesan.opsiId), kini);
     } else baru = pindah(d, a.jenis, kini);
     setK({ p, d: baru });
   };

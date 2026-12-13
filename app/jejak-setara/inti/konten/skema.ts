@@ -17,6 +17,8 @@ export const PANJANG_KONTEN = {
   pertanyaan: PANJANG_TEKS.pertanyaan,
   opsi1: PANJANG_TEKS.opsi1,
   opsiKalimat: PANJANG_TEKS.opsiKalimat, // JS-27 (P-4): satu kalimat situasi di Pilih kalimat
+  pernyataan: PANJANG_TEKS.pernyataan, // JS-27 (P-6): pernyataan Kelompokkan
+  labelKelompok: PANJANG_TEKS.labelKelompok, // JS-27 (P-6): label kelompok
   umpanBalik: PANJANG_TEKS.umpanBalik,
   petunjuk: PANJANG_TEKS.petunjuk,
   opsi2: PANJANG_TEKS.opsi2,
@@ -57,7 +59,7 @@ export const POLA_KONTEN = {
 /** JS-27 (P-1): bentuk baru yang boleh ditulis di `langkah1.bentuk`; tanpa isian berarti Pilih satu. */
 export { BENTUK_BARU };
 
-/** JS-27 (P-2 sampai P-4): jumlah pilihan Langkah 1 dan batas panjang teks pilihannya menurut bentuk. */
+/** JS-27 (P-2 sampai P-6): jumlah pilihan Langkah 1 dan batas panjang teks pilihannya menurut bentuk. */
 export const ATURAN_BENTUK: Readonly<Record<"satu" | BentukBaru, { jumlah: number; panjangTeks: number }>> = PILIHAN_BENTUK;
 
 /** Bentuk Langkah 1 sebuah isi (P-1): "satu" bila isian `bentuk` tidak ada atau tidak dikenal. */
@@ -117,13 +119,15 @@ const pola = (p: RegExp, pesan: string) => z.string().regex(p, pesan);
 const kodeKejadian = () => pola(POLA_KONTEN.kodeKejadian, "Kode kejadian berbentuk K-01.");
 const idRujukan = () => pola(POLA_KONTEN.idRujukan, "Id rujukan berbentuk JR-01.");
 
-// JS-27 (P-10): batas teks pilihan terpanjang semua bentuk; batas per bentuk diperiksa `langkah1`.
+// JS-27 (P-10): batas teks pilihan terpanjang semua bentuk; batas per bentuk diperiksa `langkah1`. `benar` (semua bentuk
+// selain Kelompokkan) dan `kelompok` (hanya Kelompokkan) diwajibkan menurut bentuk di `langkah1`.
 const opsi1 = () =>
   z
     .object({
       id: pola(POLA_KONTEN.idOpsi1, "Id pilihan Langkah 1 adalah 1a, 1b, 1c, atau 1d."),
       teks: teksPolos(PANJANG_KONTEN.opsiKalimat),
-      benar: z.boolean(),
+      benar: z.boolean().optional(),
+      kelompok: z.union([z.literal(0), z.literal(1)]).optional(),
       umpanBalik: teksPolos(PANJANG_KONTEN.umpanBalik),
     })
     .strict();
@@ -138,11 +142,25 @@ const langkah1 = () =>
     .object({
       bentuk: z.enum(BENTUK_BARU).optional(),
       pertanyaan: teksPolos(PANJANG_KONTEN.pertanyaan),
+      kelompok: z.tuple([teksPolos(PANJANG_KONTEN.labelKelompok), teksPolos(PANJANG_KONTEN.labelKelompok)]).optional(),
       opsi: z.array(opsi1()).min(1).max(6),
       petunjuk: teksPolos(PANJANG_KONTEN.petunjuk),
     })
     .strict()
-    .superRefine((l, ctx) => periksaPilihanBentuk(l.bentuk, l.opsi, ctx, ["opsi"]));
+    .superRefine((l, ctx) => {
+      periksaPilihanBentuk(l.bentuk, l.opsi, ctx, ["opsi"]);
+      // JS-27 (P-6, P-10): label kelompok dan `kelompok` per pernyataan hanya di Kelompokkan; `benar` di bentuk lain.
+      const kel = l.bentuk === "kelompok";
+      const isu = (path: (string | number)[], message: string, kode: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message, params: { kode } });
+      const wajib = "Kolom wajib tidak ada.";
+      if (kel && !l.kelompok) isu(["kelompok"], wajib, "BENTUK");
+      if (!kel && l.kelompok) isu([], "Kolom tidak dikenal: kelompok.", "KOLOM_ASING");
+      const [ada, lain] = kel ? (["kelompok", "benar"] as const) : (["benar", "kelompok"] as const);
+      l.opsi.forEach((o, i) => {
+        if (o[ada] === undefined) isu(["opsi", i, ada], wajib, "BENTUK");
+        if (o[lain] !== undefined) isu(["opsi", i], `Kolom tidak dikenal: ${lain}.`, "KOLOM_ASING");
+      });
+    });
 const opsi2 = () =>
   z
     .object({

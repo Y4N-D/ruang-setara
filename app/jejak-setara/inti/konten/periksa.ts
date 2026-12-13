@@ -31,6 +31,9 @@ export const KODE_TEMUAN = [
   // JS-27a (P-11): bentuk Langkah 1
   "BENTUK_JUMLAH",
   "KALIMAT_TIDAK_COCOK",
+  // JS-27b (P-11): Pilih beberapa dan Kelompokkan
+  "OPSI_BENAR_BEBERAPA",
+  "KELOMPOK_LABEL",
   // aturan bank dan paket
   "KODE_KEMBAR",
   "RUJUKAN_ID_KEMBAR",
@@ -263,8 +266,19 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
   const opsi1 = larik(ambil(isi, "langkah1", "opsi")).filter(rekaman);
   const opsi2 = larik(ambil(isi, "langkah2", "opsi")).filter(rekaman);
   const benar = opsi1.filter((o) => o.benar === true);
-  if (opsi1.length > 0 && benar.length !== 1) {
-    hasil.push(temuan("OPSI_BENAR", sambung(awalan, ["langkah1", "opsi"]), `${benar.length} pilihan benar; seharusnya tepat satu.`));
+  // JS-27 (P-11): Pilih beberapa 2 atau 3 pilihan benar; Kelompokkan dinilai per kelompok (KELOMPOK_LABEL).
+  const bentuk = bentukLangkah1(isi as { langkah1?: { bentuk?: unknown } });
+  const letak1 = sambung(awalan, ["langkah1", "opsi"]);
+  if (bentuk === "beberapa") {
+    if (benar.length < 2 || benar.length > 3) hasil.push(temuan("OPSI_BENAR_BEBERAPA", letak1, `${benar.length} pilihan benar; seharusnya 2 atau 3.`));
+  } else if (bentuk === "kelompok") {
+    const label = larik(ambil(isi, "langkah1", "kelompok")).map((x) => teksAtau(x)?.trim().toLowerCase());
+    const isiKelompok = [0, 1].map((k) => opsi1.filter((o) => o.kelompok === k).length);
+    if ((label.length === 2 && label[0] === label[1]) || (opsi1.length > 0 && isiKelompok.includes(0))) {
+      hasil.push(temuan("KELOMPOK_LABEL", letak1, `Label ${label.join(" dan ")}; isi kelompok ${isiKelompok.join(" dan ")} pernyataan.`));
+    }
+  } else if (opsi1.length > 0 && benar.length !== 1) {
+    hasil.push(temuan("OPSI_BENAR", letak1, `${benar.length} pilihan benar; seharusnya tepat satu.`));
   }
   if (opsi2.length > 0 && !opsi2.some((o) => o.tingkat === "tepat")) {
     hasil.push(temuan("OPSI_TEPAT", sambung(awalan, ["langkah2", "opsi"]), "Tidak ada pilihan bertingkat tepat; seharusnya sedikitnya satu."));
@@ -274,17 +288,17 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
   // JS-27 (P-11): id pilihan Langkah 1 juga menurut urutan (1a, 1b, …), karena urutan isi dipakai bentuk berurutan tetap.
   const id1 = opsi1.map((o) => o.id);
   if (id1.every((x): x is string => typeof x === "string" && /^1[a-d]$/.test(x)) && kembar(id1).length === 0 && id1.some((x, i) => x !== `1${"abcd"[i]}`)) {
-    hasil.push(temuan("OPSI_ID", sambung(awalan, ["langkah1", "opsi"]), `Id pilihan Langkah 1 ${id1.join(", ")}; seharusnya 1a, 1b, … menurut urutan.`));
+    hasil.push(temuan("OPSI_ID", letak1, `Id pilihan Langkah 1 ${id1.join(", ")}; seharusnya 1a, 1b, … menurut urutan.`));
   }
 
   // JS-27 (P-4, P-11): Pilih kalimat memakai ketiga kalimat situasi menurut urutan cerita.
-  if (bentukLangkah1(isi as { langkah1?: { bentuk?: unknown } }) === "kalimat" && situasi !== undefined) {
+  if (bentuk === "kalimat" && situasi !== undefined) {
     const kalimat = pecahKalimat(situasi);
     const teks1 = opsi1.map((o) => teksAtau(o.teks) ?? "");
     if (hitungKalimat(situasi) !== 3 || kalimat.length !== 3) {
-      hasil.push(temuan("KALIMAT_TIDAK_COCOK", sambung(awalan, ["langkah1", "opsi"]), `Situasi ${kalimat.length} kalimat; Pilih kalimat memakai tepat 3 kalimat.`));
+      hasil.push(temuan("KALIMAT_TIDAK_COCOK", letak1, `Situasi ${kalimat.length} kalimat; Pilih kalimat memakai tepat 3 kalimat.`));
     } else if (teks1.join(" ") !== situasi) {
-      hasil.push(temuan("KALIMAT_TIDAK_COCOK", sambung(awalan, ["langkah1", "opsi"]), "Teks pilihan Pilih kalimat tidak sama persis dengan ketiga kalimat situasi menurut urutan."));
+      hasil.push(temuan("KALIMAT_TIDAK_COCOK", letak1, "Teks pilihan Pilih kalimat tidak sama persis dengan ketiga kalimat situasi menurut urutan."));
     }
   }
   for (const [langkah, opsi] of [["langkah1", opsi1], ["langkah2", opsi2]] as const) {

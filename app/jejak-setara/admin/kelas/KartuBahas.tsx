@@ -12,7 +12,9 @@ const TINGKAT = { tepat: t.tingkatTepat, kurang: t.tingkatKurang, berisiko: t.ti
 const HURUF = ["A", "B", "C", "D"];
 
 const KartuBahas = forwardRef<HTMLDivElement, { data: Bahas; zona: number }>(function KartuBahas({ data, zona }, ref) {
-  const satu = persenPilihan(data.opsi1.map((o) => o.jumlah));
+  // JS-27b (P-37): Pilih beberapa dan Kelompokkan memakai persen dari pemain yang mengunci Langkah 1, bukan jumlah batang.
+  const perButir = (data.bentuk1 === "beberapa" || data.bentuk1 === "kelompok") && data.menjawab1 !== undefined;
+  const satu = perButir ? { persen: data.opsi1.map((o) => (data.menjawab1 ? Math.round((o.jumlah * 100) / data.menjawab1) : 0)) } : persenPilihan(data.opsi1.map((o) => o.jumlah));
   const dua = persenPilihan(data.opsi2.map((o) => o.jumlah));
   return (
     <div className="js-kelas-isi-bahas" ref={ref} tabIndex={-1}>
@@ -34,6 +36,7 @@ const KartuBahas = forwardRef<HTMLDivElement, { data: Bahas; zona: number }>(fun
       </section>
       <section className="js-kelas-bingkai js-kelas-kartu">
         <p className="js-kelas-label">{isiTeks(t.langkah1, { pertanyaan: data.pertanyaan1 })}</p>
+        {perButir ? <p className="js-kelas-catatan">{data.bentuk1 === "beberapa" ? t.persenPemilih : t.persenBenarButir}</p> : null}
         {data.opsi1.map((o, i) => (
           <div key={o.id} className="js-kelas-grafik">
             <span className="js-kelas-angka">{HURUF[i]}</span>
@@ -41,7 +44,9 @@ const KartuBahas = forwardRef<HTMLDivElement, { data: Bahas; zona: number }>(fun
               <span className="js-kelas-batang" data-benar={o.benar ? "ya" : "tidak"} style={{ width: `${satu.persen[i]}%` }} />
               <span className="js-kelas-opsi-teks">
                 {o.teks}
-                {o.benar ? (
+                {o.tepat ? (
+                  <span className="js-kelas-tepat">{isiTeks(t.jawabanButir, { teks: o.tepat })}</span>
+                ) : o.benar ? (
                   <span className="js-kelas-tepat">
                     {/* eslint-disable-next-line @next/next/no-img-element -- halaman Vite, bukan Next.js */}
                     <img src={IKON_KELAS.centang} alt="" />

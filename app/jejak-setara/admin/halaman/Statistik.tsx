@@ -343,13 +343,19 @@ export function RincianStatistik({ k }: { k: StatistikKejadian }) {
         {/* JS-27 (P-50): bentuk Langkah 1 untuk kejadian berbentuk baru. */}
         {k.bentuk1 ? <p className="js-statistik-bentuk">{isiTeks(t.bentuk, { bentuk: TEKS_KONSOL.sunting.bentukNama[k.bentuk1] })}</p> : null}
         <h3>{isiTeks(t.langkah1, { pertanyaan: k.pertanyaan1 })}</h3>
+        {/* JS-27b (P-50): Pilih beberapa menghitung pemilih setiap pilihan; Kelompokkan menghitung pemain yang benar. */}
+        {k.bentuk1 === "beberapa" || k.bentuk1 === "kelompok" ? <p className="js-konsol-petunjuk">{k.bentuk1 === "beberapa" ? t.persenPemilih : t.persenBenarButir}</p> : null}
         <ul>
           {k.pilihan1.map((o, i) => {
             const p = (o.n / k.dijawab) * 100;
             return (
-              <li key={o.id} data-jenis={o.benar ? "tepat" : "netral"}>
+              <li key={o.id} data-jenis={o.benar || o.tepat ? "tepat" : "netral"}>
                 <span className="js-statistik-opsi">
                   {isiTeks(t.pilihan, { huruf: HURUF[i], teks: o.teks })}
+                  {o.tepat ? <span className="js-konsol-tanda js-statistik-tepat">{isiTeks(TEKS_KONSOL.kelas.jawabanButir, { teks: o.tepat })}</span> : null}
+                  {o.id === k.terlewatTerbanyak || o.id === k.salahTerbanyak ? (
+                    <span className="js-konsol-tanda js-konsol-tanda-belum">{o.id === k.terlewatTerbanyak ? t.terlewatTerbanyak : t.salahTerbanyak}</span>
+                  ) : null}
                   {o.benar ? (
                     <span className="js-konsol-tanda js-statistik-tepat">
                       <Ikon src={ikonCentang} />

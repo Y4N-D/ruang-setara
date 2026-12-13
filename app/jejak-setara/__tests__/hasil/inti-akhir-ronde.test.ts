@@ -131,7 +131,7 @@ describe("rekap pribadi di selesai (P-1 sampai P-3)", () => {
     const jawaban = new Map(
       Array.from({ length: 70 }, (_, i) => [
         `K-${i}`,
-        { pemainId: "p", kode: `K-${i}`, urutan1: [0, 1, 2, 3], urutan2: [0, 1, 2], id1: [], id2: [], status: "selesai" as const, langkah1Opsi: kj.isi.langkah1.opsi[0].id, langkah1Benar: kj.isi.langkah1.opsi[0].benar, langkah2Opsi: null, tingkat: null, poin: 0, dibukaPada: 1, langkah1Pada: 2, langkah2Pada: null },
+        { pemainId: "p", kode: `K-${i}`, urutan1: [0, 1, 2, 3], urutan2: [0, 1, 2], id1: [], id2: [], status: "selesai" as const, langkah1Opsi: kj.isi.langkah1.opsi[0].id, langkah1Benar: kj.isi.langkah1.opsi[0].benar === true, langkah2Opsi: null, tingkat: null, poin: 0, dibukaPada: 1, langkah1Pada: 2, langkah2Pada: null },
       ]),
     );
     const kejadian = Array.from({ length: 70 }, (_, i) => ({ ...kj, kode: `K-${i}` }));

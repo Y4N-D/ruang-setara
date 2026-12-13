@@ -13,6 +13,8 @@ import {
   aturRingkas,
   bolehTekan,
   bukaDialog,
+  keButir,
+  pilihKelompok,
   kunci,
   pilih,
   pilihNomor,
@@ -368,8 +370,9 @@ export default function App() {
           const baru = terimaPetunjuk(d, p);
           if (baru === d) break;
           if (d.petunjuk?.kalimat !== p.kalimat || d.petunjuk?.dicoret !== (p.opsiDicoret ?? null)) {
-            // JS-27 (P-32): Petunjuk tanpa coretan (Dua pilihan) hanya mengumumkan kalimatnya.
-            umumkan(isiTeks(p.opsiDicoret === undefined ? TEKS.skill.umumPetunjukSaja : TEKS.skill.umumPetunjuk, { kalimat: p.kalimat }));
+            // JS-27 (P-32): pengumuman menurut efek Petunjuk: coretan, jumlah benar, butir yang ditempatkan, atau kalimat saja.
+            const s = TEKS.skill;
+            umumkan(isiTeks(p.opsiDicoret ? s.umumPetunjuk : p.jumlahBenar ? s.umumPetunjukJumlah : p.tetap ? s.umumPetunjukTetap : s.umumPetunjukSaja, { kalimat: p.kalimat, n: p.jumlahBenar ?? 0 }));
             putar("skill"); // JS-14 (P-22)
           }
           aturDialog(baru);
@@ -388,7 +391,8 @@ export default function App() {
           const d = dialogRef.current;
           if (!d) break;
           if (!d.bukaLangkah2) {
-            umumkan(p.benar ? TEKS.pengumuman.langkah1Tepat : TEKS.pengumuman.langkah1Belum);
+            // JS-27b (P-32): "sebagian benar" untuk poin Langkah 1 lebih dari 0 tetapi kurang dari 40.
+            umumkan(p.benar ? TEKS.pengumuman.langkah1Tepat : p.poin > 0 ? isiTeks(TEKS.pengumuman.langkah1Sebagian, { poin: p.poin }) : TEKS.pengumuman.langkah1Belum);
             putar(p.benar ? "tepat" : "lembut"); // JS-14 (P-22); kiriman ulang Langkah 2 tidak berbunyi
           }
           aturDialog(terimaHasil1(d, p, Date.now()));
@@ -706,6 +710,12 @@ export default function App() {
           return;
         case "nomor":
           aturDialog(pilihNomor(d, a.n, kini));
+          return;
+        case "kelompok": // JS-27b (P-25)
+          aturDialog(pilihKelompok(d, a.id, a.k, kini));
+          return;
+        case "ke":
+          aturDialog(keButir(d, a.i));
           return;
         case "kunci": {
           const hasil = kunci(d, kini);

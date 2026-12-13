@@ -133,6 +133,160 @@
       },
       "topik": "Kewajiban anak dalam keluarga",
       "jenis": "pengabaian_kewajiban"
+    },
+    {
+      "kode": "K-903",
+      "judul": "Boncengan Dimas",
+      "zona": "z3",
+      "setTokoh": [
+        "npc_dimas_kanan_motor"
+      ],
+      "situasi": "Kamu sedang menunggu angkot di halte untuk berangkat ke lapangan. Dimas berhenti dengan motornya dan menawarkan boncengan, padahal ia belum punya SIM dan tidak membawa helm cadangan. “Ayo naik, lapangannya cuma dekat,” katanya.",
+      "langkah1": {
+        "bentuk": "beberapa",
+        "pertanyaan": "Kewajiban apa saja yang diabaikan dalam tawaran Dimas?",
+        "opsi": [
+          {
+            "id": "1a",
+            "teks": "Kewajiban pengemudi memiliki SIM sebelum berkendara",
+            "benar": true,
+            "umpanBalik": "Dimas belum punya SIM, padahal pengemudi wajib memilikinya sebelum berkendara di jalan."
+          },
+          {
+            "id": "1b",
+            "teks": "Kewajiban pengemudi dan penumpang memakai helm",
+            "benar": true,
+            "umpanBalik": "Tidak ada helm cadangan, padahal pengemudi dan penumpang wajib memakai helm di jalan."
+          },
+          {
+            "id": "1c",
+            "teks": "Kewajiban datang tepat waktu agar tidak mengecewakan tim",
+            "benar": false,
+            "umpanBalik": "Datang tepat waktu memang baik, tetapi tidak sebanding dengan keselamatan di jalan."
+          },
+          {
+            "id": "1d",
+            "teks": "Kewajiban menerima tawaran teman agar tidak dianggap sombong",
+            "benar": false,
+            "umpanBalik": "Menghargai kebaikan teman tidak berarti menerima tawaran yang membahayakan dan melanggar aturan."
+          }
+        ],
+        "petunjuk": "Perhatikan apa saja yang tidak dimiliki Dimas sebelum ia menawarkan boncengan."
+      },
+      "langkah2": {
+        "pertanyaan": "Apa yang kamu lakukan?",
+        "opsi": [
+          {
+            "id": "2a",
+            "teks": "Ikut membonceng setelah meminjam helm dari warung, walaupun Dimas tetap tanpa helm dan SIM",
+            "tingkat": "kurang",
+            "terjadi": "Bahayanya sedikit berkurang karena kamu berhelm, tetapi Dimas tetap berkendara tanpa helm dan tanpa SIM."
+          },
+          {
+            "id": "2b",
+            "teks": "Ikut membonceng tanpa helm karena lapangannya dekat dan kamu tidak mau terlambat",
+            "tingkat": "berisiko",
+            "terjadi": "Kalian sampai lebih cepat, tetapi berboncengan tanpa helm dengan pengendara tanpa SIM membahayakan keselamatan kalian berdua."
+          },
+          {
+            "id": "2c",
+            "teks": "Menolak dengan sopan, naik angkot atau berjalan, dan mengingatkan Dimas soal helm dan SIM",
+            "tingkat": "tepat",
+            "terjadi": "Kamu tiba di lapangan dengan selamat, sedikit lebih lambat. Dimas jadi berpikir ulang dan menitipkan motornya di rumah."
+          }
+        ]
+      },
+      "kartu": {
+        "hak": "Hak atas rasa aman dan keselamatan di jalan.",
+        "kewajiban": "Kewajiban menaati aturan lalu lintas.",
+        "rujukan": [
+          "JR-08",
+          "JR-18",
+          "JR-05"
+        ]
+      },
+      "topik": "Tertib lalu lintas",
+      "jenis": "pengabaian_kewajiban"
+    },
+    {
+      "kode": "K-904",
+      "judul": "Piknik di tepi sungai",
+      "zona": "z6",
+      "setTokoh": [
+        "npc_siswa3_bawah_diam",
+        "npc_siswa4_bawah_diam",
+        "obj_sisa_piknik",
+        "obj_tempat_sampah"
+      ],
+      "situasi": "Sesudah piknik di tepi sungai, beberapa temanmu membuang sisa makanan dan bungkus plastik ke air. Tempat sampah sebenarnya ada tidak jauh dari situ. “Nanti juga hanyut sendiri,” kata salah satu dari mereka.",
+      "langkah1": {
+        "bentuk": "kelompok",
+        "pertanyaan": "Mana yang termasuk hak dan mana yang termasuk kewajiban?",
+        "kelompok": [
+          "Hak",
+          "Kewajiban"
+        ],
+        "opsi": [
+          {
+            "id": "1a",
+            "teks": "Menikmati air sungai yang bersih dan tidak berbau",
+            "kelompok": 0,
+            "umpanBalik": "Lingkungan yang bersih dan sehat adalah hak setiap orang, termasuk kamu dan teman-temanmu."
+          },
+          {
+            "id": "1b",
+            "teks": "Membuang bungkus plastik ke tempat sampah",
+            "kelompok": 1,
+            "umpanBalik": "Membuang sampah pada tempatnya adalah kewajiban untuk menjaga kelestarian lingkungan."
+          },
+          {
+            "id": "1c",
+            "teks": "Bermain dengan aman di tepi sungai yang tidak tercemar",
+            "kelompok": 0,
+            "umpanBalik": "Tempat bermain yang aman dan tidak tercemar adalah hak yang bisa kamu nikmati."
+          },
+          {
+            "id": "1d",
+            "teks": "Mengingatkan teman agar tidak mencemari sungai",
+            "kelompok": 1,
+            "umpanBalik": "Mengingatkan teman dengan sopan adalah bagian dari kewajiban menjaga lingkungan bersama."
+          }
+        ],
+        "petunjuk": "Hak adalah yang kamu terima, sedangkan kewajiban adalah yang harus kamu lakukan."
+      },
+      "langkah2": {
+        "pertanyaan": "Apa yang kamu lakukan?",
+        "opsi": [
+          {
+            "id": "2a",
+            "teks": "Mengajak teman-teman memungut sampah bersama dan membuangnya ke tempat sampah, tanpa memarahi",
+            "tingkat": "tepat",
+            "terjadi": "Teman-temanmu ikut memungut sampah tanpa merasa dihakimi. Tepi sungai kembali bersih, dan air tidak tercemar plastik."
+          },
+          {
+            "id": "2b",
+            "teks": "Ikut membuang sisa makananmu ke sungai karena teman-temanmu juga melakukannya dan tidak ada yang melihat",
+            "tingkat": "berisiko",
+            "terjadi": "Sampah di sungai makin banyak. Plastik itu hanyut sampai ke pantai dan mencemari tempat bermain warga."
+          },
+          {
+            "id": "2c",
+            "teks": "Memungut sampahmu sendiri saja dan membiarkan sampah teman-temanmu tetap mengapung di sungai",
+            "tingkat": "kurang",
+            "terjadi": "Sampahmu terbuang dengan benar, tetapi plastik teman-temanmu tetap hanyut dan mencemari sungai."
+          }
+        ]
+      },
+      "kartu": {
+        "hak": "Hak atas lingkungan hidup yang baik dan sehat.",
+        "kewajiban": "Kewajiban menjaga kelestarian lingkungan dan mencegah pencemaran.",
+        "rujukan": [
+          "JR-13",
+          "JR-22"
+        ]
+      },
+      "topik": "Lingkungan hidup",
+      "jenis": "pengabaian_kewajiban"
     }
   ]
 }

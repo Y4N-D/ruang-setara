@@ -61,6 +61,21 @@ const CONTOH_KEJADIAN: [KodeTemuan, string, unknown][] = [
   ["FORMAT", "id rujukan R-08", ubah((k) => (k.kartu.rujukan = ["R-08"]))],
   ["BENTUK_JUMLAH", "tiga pilihan Langkah 1", mentah((k) => (k.langkah1 as { opsi: unknown[] }).opsi.pop())], // JS-27 (P-11): sebelumnya JUMLAH
   ["KALIMAT_TIDAK_COCOK", "Pilih kalimat dengan pilihan yang bukan kalimat situasi", mentah((k) => ((k.langkah1 as { bentuk?: string; opsi: unknown[] }).bentuk = "kalimat"))], // JS-27
+  // JS-27b (P-11): Pilih beberapa dengan satu pilihan benar; Kelompokkan dengan label sama.
+  ["OPSI_BENAR_BEBERAPA", "Pilih beberapa dengan satu pilihan benar", mentah((k) => ((k.langkah1 as { bentuk?: string }).bentuk = "beberapa"))],
+  [
+    "KELOMPOK_LABEL",
+    "Kelompokkan dengan dua label sama",
+    mentah((k) => {
+      const l1 = k.langkah1 as { bentuk?: string; kelompok?: string[]; opsi: { benar?: boolean; kelompok?: number }[] };
+      l1.bentuk = "kelompok";
+      l1.kelompok = ["Hak", "hak"];
+      l1.opsi.forEach((o, i) => {
+        delete o.benar;
+        o.kelompok = i % 2;
+      });
+    }),
+  ],
   ["JUMLAH", "set tokoh kosong", ubah((k) => (k.setTokoh = []))],
   ["JUMLAH", "lima kunci set tokoh", ubah((k) => (k.setTokoh = ["obj_bola", "obj_dompet", "obj_gerobak", "obj_motor", "obj_halte"]))],
   ["JUMLAH", "rujukan kosong", ubah((k) => (k.kartu.rujukan = []))],
@@ -186,9 +201,9 @@ describe("periksaPaketPeta (P-16)", () => {
 });
 
 describe("kode temuan", () => {
-  it("29 kode unik; dua peringatan (tabel kode temuan; JS-27a menambah BENTUK_JUMLAH dan KALIMAT_TIDAK_COCOK)", () => {
-    expect(KODE_TEMUAN).toHaveLength(29);
-    expect(new Set(KODE_TEMUAN).size).toBe(29);
+  it("31 kode unik; dua peringatan (tabel kode temuan; JS-27a menambah BENTUK_JUMLAH dan KALIMAT_TIDAK_COCOK, JS-27b OPSI_BENAR_BEBERAPA dan KELOMPOK_LABEL)", () => {
+    expect(KODE_TEMUAN).toHaveLength(31);
+    expect(new Set(KODE_TEMUAN).size).toBe(31);
     expect([...KODE_PERINGATAN].sort()).toEqual(["KAPITAL_TENGAH", "RUJUKAN_TIDAK_DIPAKAI"]);
   });
 

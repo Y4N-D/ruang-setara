@@ -1,7 +1,8 @@
 // Rekap pribadi dan ringkasan hasil ronde (spesifikasi JS-11, P-1, P-2, dan P-14). Murni: dipanggil inti ruang.
+import { barisLangkah1 } from "../../../../app/jejak-setara/inti/aturan";
 import type { RingkasanHasilRuang } from "../../../../app/jejak-setara/inti/hasil";
-import { BATAS_PESAN, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
-import type { KejadianRuang } from "../../../../app/jejak-setara/inti/tipe";
+import { BATAS_PESAN, bentukBanyak, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
+import type { Butir1, KejadianRuang } from "../../../../app/jejak-setara/inti/tipe";
 import { poinLangkah1Jawaban, type JawabanRuang } from "./kejadian-ruang";
 
 export type ButirRekap = Extract<PesanServerPemain, { t: "selesai" }>["rekap"][number];
@@ -17,9 +18,12 @@ export function susunRekap(kejadian: readonly KejadianRuang[], jawaban: Readonly
   for (const kj of kejadian) {
     const j = jawaban.get(kj.kode);
     if (!j || j.langkah1Opsi === null || j.langkah1Benar === null || j.langkah1Pada === null) continue;
-    const opsi1: readonly KejadianRuang["isi"]["langkah1"]["opsi"][number][] = kj.isi.langkah1.opsi;
-    const pilihan1 = opsi1.find((o) => o.id === j.langkah1Opsi);
-    const benar1 = opsi1.find((o) => o.benar);
+    const l1 = kj.isi.langkah1;
+    const opsi1: readonly Butir1[] = l1.opsi;
+    // JS-27b (P-36): bentuk berbutir banyak memakai baris per butir; `pilihan1` dan `opsiBenar1` = teks butir pertama.
+    const baris1 = bentukBanyak(l1.bentuk) ? barisLangkah1(l1, j.langkah1Opsi, j.urutan1.map((i) => opsi1[i].id)) : null;
+    const pilihan1 = baris1 ? opsi1[j.urutan1[0]] : opsi1.find((o) => o.id === j.langkah1Opsi);
+    const benar1 = baris1 ? pilihan1 : opsi1.find((o) => o.benar);
     if (!pilihan1 || !benar1) continue;
     const opsi2 = kj.isi.langkah2.opsi;
     const pilihan2 = j.langkah2Opsi === null ? undefined : opsi2.find((o) => o.id === j.langkah2Opsi);
@@ -30,7 +34,8 @@ export function susunRekap(kejadian: readonly KejadianRuang[], jawaban: Readonly
       benar1: j.langkah1Benar,
       opsiBenar1: benar1.teks,
       // JS-27 (P-36): bentuk dan poin Langkah 1 hanya untuk kejadian berbentuk baru.
-      ...(kj.isi.langkah1.bentuk ? { bentuk1: kj.isi.langkah1.bentuk, poin1: poinLangkah1Jawaban(j) } : {}),
+      ...(l1.bentuk ? { bentuk1: l1.bentuk, poin1: poinLangkah1Jawaban(j) } : {}),
+      ...(baris1 ? { baris1 } : {}),
       pilihan2: pilihan2?.teks ?? null,
       tingkat2: pilihan2?.tingkat ?? null,
       opsiTepat2: opsi2.filter((o) => o.tingkat === "tepat").map((o) => o.teks),

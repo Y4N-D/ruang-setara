@@ -32,7 +32,7 @@ import { durasiSah,
   type RingkasanRuang,
   type StatusRuangKonsol,
 } from "../../../../app/jejak-setara/inti/ruang";
-import type { PengaturanRuang } from "../../../../app/jejak-setara/inti/tipe";
+import type { BentukBaru, PengaturanRuang } from "../../../../app/jejak-setara/inti/tipe";
 import { TEKS } from "../../../../app/jejak-setara/teks";
 import { TEKS_KONSOL } from "../../../../app/jejak-setara/teks-konsol";
 import { buatTiket, periksaTiket } from "../auth/tiket";
@@ -489,7 +489,8 @@ async function rincian(request: Request, env: Env, id: string, bagian: string): 
     waktuMenjawabMs: j.waktuMenjawabMs,
     petunjukDipakai: j.petunjukDipakai, // JS-09, P-46
     // JS-27 (P-51): bentuk dan poin Langkah 1 hanya untuk kejadian berbentuk baru.
-    ...(j.bentukL1 === "dua" || j.bentukL1 === "kalimat" ? { bentuk1: j.bentukL1, poin1: j.poinL1 } : {}),
+    ...(j.bentukL1 !== "satu" ? { bentuk1: j.bentukL1 as BentukBaru, poin1: j.poinL1 } : {}),
+    ...(j.baris1 ? { baris1: j.baris1 } : {}), // JS-27b (P-51)
   }));
   return jawabJson({ peserta: { id: p.id, nama: p.nama_samaran }, jawaban: daftar }, 200);
 }

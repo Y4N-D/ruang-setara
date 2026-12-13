@@ -1,6 +1,7 @@
 // Riwayat ruang, hasil per ruang, dan rincian jawaban (spesifikasi JS-11, P-14, P-17, P-21, P-24). Skema isi jawaban
 // API dipakai konsol untuk memeriksa jawaban; fungsi murninya dipakai server, konsol, dan uji.
 import { z } from "zod";
+import { BENTUK_BARU } from "./protokol";
 import { labelSah, normalkanLabel, skemaRingkasanRuang } from "./ruang";
 
 /** Paling banyak 50 ruang per halaman riwayat (P-17). */
@@ -219,8 +220,10 @@ export const skemaJawabanRincian = z.object({
   /** JS-09 (P-46): Petunjuk dipakai pemain di kejadian ini. */
   petunjukDipakai: z.boolean(),
   /** JS-27 (P-51): bentuk dan poin Langkah 1, hanya untuk kejadian berbentuk baru (pilihan, untuk Worker lama). */
-  bentuk1: z.enum(["dua", "kalimat"]).optional(),
+  bentuk1: z.enum(BENTUK_BARU).optional(),
   poin1: bulat().optional(),
+  /** JS-27b (P-51): baris per butir seperti rekap pemain (P-36), hanya untuk bentuk berbutir banyak. */
+  baris1: z.array(z.object({ teks: z.string(), benar: z.boolean(), kamu: z.string().nullable(), tepat: z.string().nullable() })).optional(),
 });
 export type JawabanRincian = z.infer<typeof skemaJawabanRincian>;
 export const skemaRincianPeserta = z.object({ peserta: z.object({ id: z.string(), nama: z.string() }), jawaban: z.array(skemaJawabanRincian) });

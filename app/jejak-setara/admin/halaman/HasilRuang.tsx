@@ -13,7 +13,7 @@ import {
   type RingkasanHasil,
 } from "../../inti/hasil";
 import type { RingkasanRuang } from "../../inti/ruang";
-import { isiTeks } from "../../teks";
+import { isiTeks, teksStatusButir } from "../../teks";
 import { TEKS_KONSOL } from "../../teks-konsol";
 import { api, unduhCsv, type GalatApi } from "../api";
 import Dialog from "../Dialog";
@@ -368,14 +368,24 @@ function IsiRincian({ muatan, cobaLagi }: { muatan: MuatanRincian; cobaLagi: () 
 
 function BarisRincian({ j }: { j: JawabanRincian }) {
   const tingkat = j.tingkat2;
+  // JS-27b (P-51): "Sebagian benar" dengan poinnya, dan status setiap butir untuk bentuk berbutir banyak (P-36).
+  const sebagian = !j.benar1 && (j.poin1 ?? 0) > 0;
   return (
     <tr>
       <td>{isiTeks(t.rJudul, { kode: j.kode, judul: j.judul })}</td>
       <td>
-        <p>{isiTeks(t.rPilihan, { huruf: j.huruf1, teks: j.pilihan1 })}</p>
-        <span className="js-konsol-tanda js-hasil-tanda" data-jenis={j.benar1 ? "tepat" : "belum"}>
-          <Ikon src={j.benar1 ? EMOSI_HASIL.tepat : EMOSI_HASIL.belum} />
-          {j.benar1 ? t.rTepat : t.rBelumTepat}
+        {j.baris1 ? (
+          <ul className="js-hasil-baris1">
+            {j.baris1.map((b) => (
+              <li key={b.teks}>{`${b.teks}: ${j.bentuk1 === "kelompok" ? teksStatusButir("kelompok", b.benar, false, b.tepat ?? "") : teksStatusButir(j.bentuk1, b.benar, b.kamu !== null)}`}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>{isiTeks(t.rPilihan, { huruf: j.huruf1, teks: j.pilihan1 })}</p>
+        )}
+        <span className="js-konsol-tanda js-hasil-tanda" data-jenis={j.benar1 ? "tepat" : sebagian ? "kurang" : "belum"}>
+          <Ikon src={j.benar1 ? EMOSI_HASIL.tepat : sebagian ? EMOSI_HASIL.kurang : EMOSI_HASIL.belum} />
+          {j.benar1 ? t.rTepat : sebagian ? `${t.rSebagian} · ${isiTeks(t.rPoin1, { n: j.poin1 ?? 0 })}` : t.rBelumTepat}
         </span>
         {j.petunjukDipakai ? (
           <span className="js-konsol-tanda js-hasil-tanda" data-jenis="petunjuk">
@@ -383,7 +393,7 @@ function BarisRincian({ j }: { j: JawabanRincian }) {
             {TEKS_KONSOL.skill.petunjuk}
           </span>
         ) : null}
-        {j.benar1 ? null : <p className="js-hasil-tepat">{isiTeks(t.rJawabanTepat, { teks: j.jawabanTepat1 })}</p>}
+        {j.benar1 || j.baris1 ? null : <p className="js-hasil-tepat">{isiTeks(t.rJawabanTepat, { teks: j.jawabanTepat1 })}</p>}
       </td>
       <td>
         {tingkat === null || j.huruf2 === null || j.pilihan2 === null ? (

@@ -1868,3 +1868,16 @@
   display: grid;
   gap: 2px;
 }
+
+/* JS-27b (P-37, P-51): catatan persen per butir di kartu pembahasan, dan baris status butir di rincian pemain. */
+.js-kelas-catatan {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--js-dusk);
+}
+
+.js-hasil-baris1 {
+  margin: 0 0 4px;
+  padding-left: 18px;
+}
+

@@ -3,7 +3,7 @@
 // disimpan di memori tab.
 import { useRef, type ReactNode } from "react";
 import { IKON } from "../assets/manifest";
-import { isiTeks, TEKS } from "../teks";
+import { isiTeks, TEKS, teksStatusButir } from "../teks";
 import { tampilanSkor, type AkhirRekap, type ButirRekap } from "./rekapKeadaan";
 
 const R = TEKS.rekap;
@@ -37,6 +37,14 @@ const daftar = (isi: readonly string[]) => (
   </ul>
 );
 
+const baris1 = (b: ButirRekap) =>
+  baris(
+    D.pilihanmu,
+    daftar(
+      (b.baris1 ?? []).map((x) => `${x.teks}: ${b.bentuk1 === "kelompok" ? teksStatusButir("kelompok", x.benar, false, x.tepat ?? "") : teksStatusButir(b.bentuk1, x.benar, x.kamu !== null)}`),
+    ),
+  );
+
 function Butir({ b }: { b: ButirRekap }) {
   const t2 = b.tingkat2;
   return (
@@ -46,9 +54,13 @@ function Butir({ b }: { b: ButirRekap }) {
         <span className="js-rekap-poin">{isiTeks(R.poin, { poin: b.poin })}</span>
       </h3>
       <dl className="js-rekap-langkah">
-        {baris(isiTeks(R.langkah, { n: 1 }), b.benar1 ? tanda("tepat", IKON_TINGKAT.tepat, D.tepat) : tanda("belum", IKON.ikon_emosi_tanya.url, D.belumTepat))}
-        {baris(D.pilihanmu, b.pilihan1)}
-        {b.benar1 ? null : baris(D.jawabanTepat, b.opsiBenar1)}
+        {baris(
+          isiTeks(R.langkah, { n: 1 }),
+          b.benar1 ? tanda("tepat", IKON_TINGKAT.tepat, D.tepat) : b.poin1 ? tanda("kurang", IKON_TINGKAT.kurang, D.sebagianBenar) : tanda("belum", IKON.ikon_emosi_tanya.url, D.belumTepat),
+        )}
+        {/* JS-27b (P-36): bentuk berbutir banyak menulis setiap butir dengan statusnya. */}
+        {b.baris1 ? baris1(b) : baris(D.pilihanmu, b.pilihan1)}
+        {b.benar1 || b.baris1 ? null : baris(D.jawabanTepat, b.opsiBenar1)}
         {baris(isiTeks(R.langkah, { n: 2 }), t2 ? tanda(t2, IKON_TINGKAT[t2], K.tingkat[t2]) : tanda("kabut", null, R.belumDijawab))}
         {b.pilihan2 === null ? null : baris(D.pilihanmu, b.pilihan2)}
         {t2 === "tepat" ? null : baris(K.pilihanTepat, b.opsiTepat2.length > 1 ? daftar(b.opsiTepat2) : b.opsiTepat2[0])}

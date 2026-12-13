@@ -64,7 +64,7 @@ function jawabSelesai(k: KeadaanRuang, pemainId: string, i: number, opsi1: numbe
     id2: ["b1", "b2", "b3"],
     status: "selesai",
     langkah1Opsi: kj.isi.langkah1.opsi[opsi1].id,
-    langkah1Benar: kj.isi.langkah1.opsi[opsi1].benar,
+    langkah1Benar: kj.isi.langkah1.opsi[opsi1].benar === true,
     langkah2Opsi: kj.isi.langkah2.opsi[opsi2].id,
     tingkat: kj.isi.langkah2.opsi[opsi2].tingkat,
     poin: 0,

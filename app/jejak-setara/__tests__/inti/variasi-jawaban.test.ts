@@ -70,8 +70,8 @@ describe("isi dan validasi per bentuk (P-1 sampai P-4, P-10 sampai P-12; AC-1, A
     expect(kode(salin(SATU, (k) => (k.langkah1.bentuk = "satu")))).toContain("NILAI");
   });
 
-  it("bentuk JS-27b sampai JS-27d belum diterima (NILAI)", () => {
-    for (const b of ["beberapa", "kelompok", "urut", "pasang", "susun"]) expect(kode(salin(SATU, (k) => (k.langkah1.bentuk = b))), b).toContain("NILAI");
+  it("bentuk JS-27c dan JS-27d belum diterima (NILAI)", () => {
+    for (const b of ["urut", "pasang", "susun"]) expect(kode(salin(SATU, (k) => (k.langkah1.bentuk = b))), b).toContain("NILAI");
   });
 
   const CACAT: [KodeTemuan, string, unknown][] = [
@@ -165,7 +165,7 @@ describe("protokol dan tambahan (bagian Data, protokol; P-44; AC-8)", () => {
     expect(sah(terbuka({ bentuk: "kalimat", opsi1: [...dua, { id: "cccccccc", teks: "x".repeat(161) }] }))).toBe(false);
     expect(sah(terbuka({ bentuk: "dua", opsi1: [dua[0], { id: "bbbbbbbb", teks: "x".repeat(91) }] }))).toBe(false);
     expect(sah(terbuka({ opsi1: [{ id: "aaaaaaaa", teks: "x".repeat(91) }, ...terbuka({}).opsi1.slice(1)] }))).toBe(false);
-    expect(sah(terbuka({ bentuk: "beberapa" }))).toBe(false); // belum dibangun
+    expect(sah(terbuka({ bentuk: "urut" }))).toBe(false); // belum dibangun
     expect(sah(terbuka({ bentuk: undefined, opsi1: [...terbuka({}).opsi1, { id: "eeeeeeee", teks: "E" }] }))).toBe(false);
   });
 
@@ -505,7 +505,7 @@ describe("pratinjau konsol (P-35)", () => {
     expect(pesan(DUA)?.jenis).toBe("isi");
     expect(pesan(KALIMAT)?.jenis).toBe("isi");
     expect(pesan(salin(DUA, (k) => k.langkah1.opsi.push({ id: "1c", teks: "x", benar: false, umpanBalik: "y" })))).toBeNull();
-    expect(pesan(salin(SATU, (k) => (k.langkah1.bentuk = "beberapa")))).toBeNull();
+    expect(pesan(salin(SATU, (k) => (k.langkah1.bentuk = "urut")))).toBeNull();
     expect(terbukaPratinjau(DUA)).toMatchObject({ bentuk: "dua", opsi1: [{ id: "1a", teks: "Benar" }, { id: "1b", teks: "Salah" }] });
     expect(terbukaPratinjau(SATU)).not.toHaveProperty("bentuk");
     expect(petunjukPratinjau(DUA)).toEqual({ kejadianId: "pratinjau", kalimat: DUA.langkah1.petunjuk });

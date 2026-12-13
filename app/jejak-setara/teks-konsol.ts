@@ -149,6 +149,10 @@ export const TEKS_KONSOL = {
     faktaPetunjuk: "{n}% memakai Petunjuk",
     bentuk: "Bentuk Langkah 1: {bentuk}", // JS-27 (P-50)
     faktaPoin1: "rata-rata poin Langkah 1 {n}", // JS-27 (P-50)
+    persenPemilih: "Persen pemain yang memilih setiap pilihan; jumlahnya bisa lebih dari 100%.", // JS-27b (P-50)
+    persenBenarButir: "Persen pemain yang benar untuk setiap butir.",
+    terlewatTerbanyak: "Paling sering terlewat",
+    salahTerbanyak: "Paling sering salah",
     huruf: "Huruf mengikuti urutan asli di bank kejadian. Di ronde, urutan pilihan diacak untuk setiap pemain.",
     keBank: "Buka di bank kejadian",
     memuat: "Memuat statistik…",
@@ -437,6 +441,9 @@ export const TEKS_KONSOL = {
     langkah2: "Langkah 2: {pertanyaan}",
     jawabanTepat: "Jawaban tepat", // JS-11 (P-34): tanda ✓ menjadi ikon_centang
     tepatSemua: "Tepat semua: {n}%", // JS-27 (P-37)
+    persenPemilih: "Persen pemain yang memilih setiap pilihan.", // JS-27b (P-37)
+    persenBenarButir: "Persen pemain yang benar untuk setiap butir.",
+    jawabanButir: "Jawaban: {teks}",
     tingkatTepat: "Tepat",
     tingkatKurang: "Kurang tepat",
     tingkatBerisiko: "Berisiko",
@@ -535,11 +542,13 @@ export const TEKS_KONSOL = {
     tidakAda: "Kejadian tidak ditemukan.",
     // JS-27 (P-60 sampai P-62): bentuk Langkah 1 (JS-27a: Pilih satu, Dua pilihan, Pilih kalimat).
     bentuk: "Bentuk Langkah 1",
-    bentukNama: { satu: "Pilih satu", dua: "Dua pilihan", kalimat: "Pilih kalimat" },
+    bentukNama: { satu: "Pilih satu", dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan" },
     bentukKet: {
       satu: "Empat pilihan, satu benar. Urutan pilihan diacak untuk setiap pemain.",
       dua: "Dua pilihan, satu benar, urutan tetap. Cocok untuk Benar atau salah dan \"Siapa yang benar?\". Petunjuk hanya menampilkan kalimat petunjuk.",
       kalimat: "Situasi harus tepat 3 kalimat. Pemain mengetuk satu kalimat yang menjawab pertanyaan. Petunjuk mencoret satu kalimat yang keliru.",
+      beberapa: "Empat pilihan, 2 atau 3 benar. Pemain yang memakai Petunjuk melihat jumlah jawaban benar, jadi jangan sebut jumlahnya di kalimat petunjuk.",
+      kelompok: "Empat pernyataan dan dua kelompok. Setiap kelompok berisi sedikitnya satu pernyataan.",
     },
     ubahBentukJudul: "Ubah bentuk Langkah 1?",
     ubahBentukIsi: "Isian pilihan yang tidak dipakai bentuk baru akan dihapus. Pertanyaan dan kalimat petunjuk tetap.",
@@ -548,6 +557,11 @@ export const TEKS_KONSOL = {
     teksBenar: "Benar",
     teksSalah: "Salah",
     kalimatKe: "Kalimat {huruf} (dari situasi)",
+    // JS-27b (P-61, P-62): Kelompokkan.
+    labelKelompok: "Label kelompok {n}",
+    labelHak: "Hak",
+    labelKewajiban: "Kewajiban",
+    pernyataan: "Pernyataan {huruf}",
   },
   aksi: {
     ajukan: "Ajukan",
@@ -665,6 +679,8 @@ export const TEKS_KONSOL = {
     PAKET_TITIK_KURANG: "Terlalu banyak kejadian di satu zona untuk titik yang tersedia di peta.",
     BENTUK_JUMLAH: "Jumlah isian Langkah 1 tidak sesuai bentuknya.", // JS-27
     KALIMAT_TIDAK_COCOK: "Untuk Pilih kalimat, situasi harus tepat 3 kalimat.", // JS-27
+    OPSI_BENAR_BEBERAPA: "Tandai 2 atau 3 pilihan Langkah 1 sebagai kunci.", // JS-27b
+    KELOMPOK_LABEL: "Dua label kelompok harus berbeda, dan setiap kelompok berisi sedikitnya satu pernyataan.", // JS-27b
   },
   galat: {
     MASUK_SALAH: "Email atau sandi salah.",
@@ -808,6 +824,8 @@ export const TEKS_KONSOL = {
     rPilihan: "{huruf}. {teks}",
     rTepat: "Tepat",
     rBelumTepat: "Belum tepat",
+    rSebagian: "Sebagian benar", // JS-27b (P-51)
+    rPoin1: "{n} poin",
     rJawabanTepat: "Jawaban tepat: {teks}",
     rPilihanTepat: "Pilihan yang tepat: {teks}",
     rBelumDijawab: "Belum dijawab",

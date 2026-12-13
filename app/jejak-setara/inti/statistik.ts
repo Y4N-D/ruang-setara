@@ -2,9 +2,9 @@
 // penyusun murni dari baris agregat, median dari hitungan per detik, kategori indeks kesulitan, dan urutan tabel.
 // Murni: tanpa DOM, React, jam, atau API Workers; dipakai server, konsol, dan uji.
 import { z } from "zod";
-import { langkah1Tepat, poinLangkah1 } from "./aturan";
+import { langkah1Tepat, poinLangkah1, uraiJawaban1 } from "./aturan";
 import { persen, rataRata, WAKTU_MAKS } from "./hasil";
-import { BENTUK_BARU } from "./protokol";
+import { BENTUK_BARU, bentukBanyak } from "./protokol";
 import { labelSah, normalkanLabel } from "./ruang";
 
 /** Versi dengan jawaban selesai kurang dari ini bertanda "Data sedikit" (P-19, usulan 7a). */
@@ -28,7 +28,9 @@ export const skemaStatistikKejadian = z.object({
   selesai: bulat(),
   benar1: bulat(),
   ketepatan1: persenNull,
-  pilihan1: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean(), n: bulat() })).min(2).max(4), // JS-27: 2–4 menurut bentuk
+  // JS-27: 2–6 butir menurut bentuk; `tepat` = label kelompok benar (Kelompokkan), dan `n` = pemain yang benar untuk
+  // bentuk yang dinilai per butir (Kelompokkan) atau pemain yang memilihnya (bentuk lain).
+  pilihan1: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean(), n: bulat(), tepat: z.string().optional() })).min(2).max(6),
   pilihan2: z.array(z.object({ id: z.string(), teks: z.string(), tingkat, n: bulat() })).length(3),
   tingkat: z.object({ tepat: persenNull, kurang: persenNull, berisiko: persenNull }),
   penuh: bulat(),
@@ -39,6 +41,8 @@ export const skemaStatistikKejadian = z.object({
   // JS-27 (P-50): hanya untuk kejadian berbentuk baru; pilihan agar konsol tetap membaca Worker lama.
   bentuk1: z.enum(BENTUK_BARU).optional(),
   poin1Rata: z.number().min(0).max(40).nullable().optional(),
+  terlewatTerbanyak: z.string().nullable().optional(), // JS-27b (P-50): Pilih beberapa
+  salahTerbanyak: z.string().nullable().optional(), // JS-27b (P-50): Kelompokkan
 });
 export type StatistikKejadian = z.infer<typeof skemaStatistikKejadian>;
 
@@ -117,7 +121,8 @@ const skemaIsiStatistik = z.object({
   langkah1: z.object({
     bentuk: z.enum(BENTUK_BARU).optional(), // JS-27: tanpa isian berarti Pilih satu
     pertanyaan: z.string(),
-    opsi: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean() })).min(2).max(4),
+    kelompok: z.array(z.string()).optional(), // JS-27b: label Kelompokkan
+    opsi: z.array(z.object({ id: z.string(), teks: z.string(), benar: z.boolean().optional(), kelompok: z.number().optional() })).min(2).max(6),
   }),
   langkah2: z.object({ pertanyaan: z.string(), opsi: z.array(z.object({ id: z.string(), teks: z.string(), tingkat })).length(3) }),
 });
@@ -194,13 +199,16 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
       if (b.detik !== null) x.detik.push([Math.max(0, b.detik), b.n]);
       continue;
     }
-    const o1 = x.isi.langkah1.opsi.find((o) => o.id === b.o1);
-    if (!o1) continue;
-    // JS-27 (P-14): Langkah 1 benar berarti 40 poin; satu, dua, dan kalimat memakai satu id seperti sebelumnya.
-    const poin1 = poinLangkah1(x.isi.langkah1, o1.id);
+    const l1 = x.isi.langkah1;
+    // JS-27b (P-41, P-50): Pilih beberapa dan Kelompokkan menyimpan jawaban ringkas berisi beberapa id; `n1` menghitung
+    // pemilih (Pilih beberapa) atau pemain yang benar (Kelompokkan) setiap butir. Bentuk lain memakai satu id.
+    const isian = bentukBanyak(l1.bentuk) ? uraiJawaban1(b.o1 ?? "") : [[b.o1 ?? ""]];
+    const butir = isian.map(([id, k]) => [l1.opsi.find((o) => o.id === id), k] as const);
+    if (butir.some(([o]) => !o)) continue;
+    const poin1 = poinLangkah1(l1, b.o1 ?? "");
     const tepat1 = langkah1Tepat(poin1);
     x.dijawab += b.n;
-    x.n1.set(o1.id, (x.n1.get(o1.id) ?? 0) + b.n);
+    for (const [o, k] of butir) if (o && (k === undefined || Number(k) === o.kelompok)) x.n1.set(o.id, (x.n1.get(o.id) ?? 0) + b.n);
     x.poin1 += poin1 * b.n;
     if (tepat1) x.benar1 += b.n;
     x.np += b.np ?? 0;
@@ -214,11 +222,14 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
   const daftar: StatistikKejadian[] = [];
   for (const x of isi.values()) {
     if (x.dijawab === 0) continue;
-    const pilihan1 = x.isi.langkah1.opsi.map((o) => ({ id: o.id, teks: o.teks, benar: o.benar, n: x.n1.get(o.id) ?? 0 }));
+    const l1 = x.isi.langkah1;
+    const pilihan1 = l1.opsi.map((o) => ({ id: o.id, teks: o.teks, benar: o.benar ?? false, n: x.n1.get(o.id) ?? 0, ...(l1.kelompok ? { tepat: l1.kelompok[o.kelompok ?? 0] } : {}) }));
+    // JS-27b (P-50): benar yang paling jarang dipilih (Pilih beberapa) dan butir yang paling jarang benar (Kelompokkan).
+    const palingJarang = (daftar: typeof pilihan1) => daftar.reduce<(typeof pilihan1)[number] | null>((m, o) => (o.n < x.dijawab && (m === null || o.n < m.n) ? o : m), null)?.id ?? null;
     const pilihan2 = x.isi.langkah2.opsi.map((o) => ({ id: o.id, teks: o.teks, tingkat: o.tingkat, n: x.n2.get(o.id) ?? 0 }));
     const perTingkat = (t: string) => pilihan2.filter((o) => o.tingkat === t).reduce((s, o) => s + o.n, 0);
     let keliru: { id: string; n: number } | null = null;
-    for (const o of pilihan1) if (!o.benar && o.n > 0 && (keliru === null || o.n > keliru.n)) keliru = { id: o.id, n: o.n };
+    if (l1.bentuk !== "kelompok") for (const o of pilihan1) if (!o.benar && o.n > 0 && (keliru === null || o.n > keliru.n)) keliru = { id: o.id, n: o.n };
     daftar.push({
       kode: x.versi.kode,
       judul: x.isi.judul,
@@ -238,7 +249,9 @@ export function susunStatistik(baris: readonly BarisAgregat[], versi: readonly V
       medianDetik: x.selesai > 0 ? medianDetik(x.detik) : null,
       keliruTerbanyak: keliru?.id ?? null,
       petunjuk: persen(x.pt, x.np),
-      ...(x.isi.langkah1.bentuk ? { bentuk1: x.isi.langkah1.bentuk, poin1Rata: rataRata(x.poin1, x.dijawab) } : {}),
+      ...(l1.bentuk ? { bentuk1: l1.bentuk, poin1Rata: rataRata(x.poin1, x.dijawab) } : {}),
+      ...(l1.bentuk === "beberapa" ? { terlewatTerbanyak: palingJarang(pilihan1.filter((o) => o.benar)) } : {}),
+      ...(l1.bentuk === "kelompok" ? { salahTerbanyak: palingJarang(pilihan1) } : {}),
     });
   }
   return urutStatistik(daftar, "kode");

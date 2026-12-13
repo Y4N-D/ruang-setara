@@ -13,12 +13,12 @@
 // lewat jalur keterlihatan JS-08, pindah halte lewat `koreksi`, dan butir `dunia` perpisahan bagi pengamat posisi lama.
 import { HAPUS_PAKSA_MS } from "./pengaman";
 import { rondeDimainkan, type RingkasanHasilRuang } from "../../../../app/jejak-setara/inti/hasil";
-import { BATAS, dalamTeropong, hitungPeringkat, kompasTiba, lariBerlaku, SKILL_KOTAK, SKILL_URUT, titikHalte } from "../../../../app/jejak-setara/inti/aturan";
+import { BATAS, dalamTeropong, hitungPeringkat, kompasTiba, lariBerlaku, SKILL_KOTAK, SKILL_URUT, titikHalte, uraiJawaban1 } from "../../../../app/jejak-setara/inti/aturan";
 import { koreksi, periksaGerak, posisiSah, STATUS_GERAK } from "../../../../app/jejak-setara/inti/gerak";
 import { UKURAN_UBIN } from "../../../../app/jejak-setara/inti/peta";
-import { BATAS_PESAN, PROTOKOL_VERSI, type KodeGalat, type PesanPemain, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
+import { BATAS_PESAN, bentukBanyak, PROTOKOL_VERSI, type KodeGalat, type PesanPemain, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
 import type { PesanKelas, PesanServerKelas } from "../../../../app/jejak-setara/inti/protokol-kelas";
-import type { Arah, KejadianRuang, ModeNama, PengaturanRuang, SkillId, StatusRuang, TitikPeta, WarnaTas } from "../../../../app/jejak-setara/inti/tipe";
+import type { Arah, Butir1, KejadianRuang, ModeNama, PengaturanRuang, SkillId, StatusRuang, TitikPeta, WarnaTas } from "../../../../app/jejak-setara/inti/tipe";
 import { bentukNamaSah, kunciNama, rapikanNama, sidikNama } from "../../../../app/jejak-setara/inti/nama";
 import { namaTertolak } from "./penyaring-nama";
 import { TEKS } from "../../../../app/jejak-setara/teks";
@@ -28,6 +28,7 @@ import {
   JEDA_PRIBADI_MS,
   jawabanBaru,
   kunciLangkah1,
+  type IsianKunci1,
   kunciLangkah2,
   pesanHasil1,
   pesanHasil2,
@@ -860,12 +861,13 @@ function terimaPeriksa(k: KeadaanRuang, o: Keluaran, p: PemainRuang, sid: string
 }
 
 /** `kunci_1` dan `kunci_2` (P-31, P-32): hanya sekali per langkah, untuk dialog yang terbuka. */
-function terimaKunci(k: KeadaanRuang, o: Keluaran, p: PemainRuang, sid: string, langkah: 1 | 2, kejadianId: string, opsiId: string, sekarang: number): void {
+function terimaKunci(k: KeadaanRuang, o: Keluaran, p: PemainRuang, sid: string, langkah: 1 | 2, kejadianId: string, isian: IsianKunci1, sekarang: number): void {
   if (!bolehMenjawab(k, sekarang) || k.dialog.get(p.id) !== kejadianId) return;
   const kj = k.kejadian.find((x) => x.kode === kejadianId);
   const j = k.jawaban.get(p.id)?.get(kejadianId);
   if (!kj || !j) return;
-  const baru = langkah === 1 ? kunciLangkah1(kj, j, opsiId, sekarang) : kunciLangkah2(kj, j, opsiId, sekarang);
+  // JS-27 (P-40, P-43): isian per bentuk; butir yang dikunci Petunjuk diterapkan sebelum menilai.
+  const baru = langkah === 1 ? kunciLangkah1(kj, j, isian, sekarang, k.petunjuk.get(p.id)?.get(kejadianId)) : kunciLangkah2(kj, j, isian.opsiId, sekarang);
   if (!baru) return;
   simpanJawaban(k, o, kj, baru);
   perbaruiSkor(k, p.id);
@@ -1562,7 +1564,7 @@ export function terimaPemain(k: KeadaanRuang, sid: string, pesan: PesanPemain, s
       return o;
     case "kunci_1":
     case "kunci_2":
-      terimaKunci(k, o, p, sid, pesan.t === "kunci_1" ? 1 : 2, pesan.kejadianId, pesan.opsiId, sekarang);
+      terimaKunci(k, o, p, sid, pesan.t === "kunci_1" ? 1 : 2, pesan.kejadianId, pesan, sekarang);
       return o;
     case "tutup_dialog":
       // P-33: menutup dialog kejadian itu tanpa mengubah jawaban; pesan untuk kejadian lain diabaikan.
@@ -1987,18 +1989,22 @@ export function pesanDataPembahasan(k: KeadaanRuang, kj: KejadianRuang): PesanSe
   const hitung2 = new Map<string, number>();
   let menjawab1 = 0;
   let tepatSemua1 = 0;
+  const isi = kj.isi;
+  const opsi1: readonly Butir1[] = isi.langkah1.opsi;
+  const kelompok = isi.langkah1.bentuk === "kelompok" ? isi.langkah1.kelompok : null;
+  const tambah = (id: string) => hitung1.set(id, (hitung1.get(id) ?? 0) + 1);
   for (const p of pemainKelas(k)) {
     const j = k.jawaban.get(p.id)?.get(kj.kode);
     if (!j) continue;
     if (j.langkah1Opsi) {
-      hitung1.set(j.langkah1Opsi, (hitung1.get(j.langkah1Opsi) ?? 0) + 1);
+      // JS-27b (P-37): Pilih beberapa menghitung pemilih setiap pilihan; Kelompokkan menghitung pemain yang benar.
+      if (!bentukBanyak(isi.langkah1.bentuk)) tambah(j.langkah1Opsi);
+      else for (const [id, n] of uraiJawaban1(j.langkah1Opsi)) if (n === undefined || opsi1.find((o) => o.id === id)?.kelompok === Number(n)) tambah(id);
       menjawab1++;
       if (j.langkah1Benar) tepatSemua1++;
     }
     if (j.langkah2Opsi) hitung2.set(j.langkah2Opsi, (hitung2.get(j.langkah2Opsi) ?? 0) + 1);
   }
-  const isi = kj.isi;
-  const opsi1: readonly KejadianRuang["isi"]["langkah1"]["opsi"][number][] = isi.langkah1.opsi;
   return {
     v: V,
     t: "data_pembahasan",
@@ -2008,7 +2014,7 @@ export function pesanDataPembahasan(k: KeadaanRuang, kj: KejadianRuang): PesanSe
     pertanyaan1: isi.langkah1.pertanyaan,
     // JS-27 (P-37): bentuk, jumlah pemain yang mengunci Langkah 1, dan "Tepat semua" hanya untuk bentuk baru.
     ...(isi.langkah1.bentuk ? { bentuk1: isi.langkah1.bentuk, menjawab1, tepatSemua1 } : {}),
-    opsi1: opsi1.map((x) => ({ id: x.id, teks: x.teks, benar: x.benar, jumlah: hitung1.get(x.id) ?? 0 })),
+    opsi1: opsi1.map((x) => ({ id: x.id, teks: x.teks, benar: x.benar ?? true, jumlah: hitung1.get(x.id) ?? 0, ...(kelompok ? { tepat: kelompok[x.kelompok ?? 0] } : {}) })),
     pertanyaan2: isi.langkah2.pertanyaan,
     opsi2: isi.langkah2.opsi.map((x) => ({ id: x.id, teks: x.teks, tingkat: x.tingkat, terjadi: x.terjadi, jumlah: hitung2.get(x.id) ?? 0 })),
     kartu: { hak: isi.kartu.hak, kewajiban: isi.kartu.kewajiban, rujukan: kj.rujukan },

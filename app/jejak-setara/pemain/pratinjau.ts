@@ -5,11 +5,13 @@
 // JS-09 (P-44, D-3a): Petunjuk tiruan bermuatan 2 yang mencoret pilihan keliru pertama menurut urutan asli A sampai D.
 // JS-27a (P-35): Dua pilihan dan Pilih kalimat memakai dialog sungguhan; penilaian dengan `poinLangkah1` yang sama, dan
 // Petunjuk tiruan memakai efek P-29 (Dua pilihan tanpa coretan; Pilih kalimat mencoret kalimat keliru pertama).
-import { langkah1Tepat, POIN, poinLangkah1 } from "../inti/aturan";
-import { PILIHAN_BENTUK } from "../inti/protokol";
-import type { Hasil1, Hasil2 } from "../bersama/dialogKeadaan";
+// JS-27b: Pilih beberapa (jumlah benar) dan Kelompokkan (pernyataan pertama ditempatkan); urutan tetap urutan asli, jadi
+// id tampil sama dengan id asli dan jawaban ringkasnya disusun di sini.
+import { langkah1Tepat, POIN, poinLangkah1, rincianLangkah1 } from "../inti/aturan";
+import { BENTUK_BARU, bentukBanyak, PILIHAN_BENTUK } from "../inti/protokol";
+import type { Hasil1, Hasil2, PesanKunci } from "../bersama/dialogKeadaan";
 import type { PesanServerPemain } from "../inti/protokol";
-import type { IsiKejadian } from "../inti/tipe";
+import type { Butir1, IsiKejadian } from "../inti/tipe";
 import { PROTOKOL_VERSI } from "../inti/versi";
 
 export interface IsiPratinjau {
@@ -26,7 +28,7 @@ export function bacaPesanPratinjau(data: unknown): PesanPratinjau | null {
   const isi = p?.jenis === "jejak-pratinjau" ? p.isi : undefined;
   // JS-27 (P-35): jumlah pilihan Langkah 1 menurut bentuk (4, 2, atau 3); bentuk yang tidak dikenal ditolak.
   const bentuk = (isi?.langkah1 as { bentuk?: unknown } | undefined)?.bentuk;
-  const aturan = bentuk === undefined ? PILIHAN_BENTUK.satu : bentuk === "dua" || bentuk === "kalimat" ? PILIHAN_BENTUK[bentuk] : null;
+  const aturan = bentuk === undefined ? PILIHAN_BENTUK.satu : (BENTUK_BARU as readonly unknown[]).includes(bentuk) ? PILIHAN_BENTUK[bentuk as (typeof BENTUK_BARU)[number]] : null;
   if (typeof isi?.judul !== "string" || !aturan || isi.langkah1?.opsi?.length !== aturan.jumlah || isi.langkah2?.opsi?.length !== 3 || !isi.kartu) return null;
   return { jenis: "isi", isi, rujukan: Array.isArray(p?.rujukan) ? p.rujukan.map(String) : [], bentuk: p?.bentuk === "lembar" ? "lembar" : "panel" };
 }
@@ -36,7 +38,8 @@ export function pesanTerbuka(isi: IsiKejadian): Extract<PesanServerPemain, { t: 
   const { judul, situasi, setTokoh } = isi;
   const bentuk = isi.langkah1.bentuk ? { bentuk: isi.langkah1.bentuk } : {};
   const opsi1 = (isi.langkah1.opsi as readonly IsiKejadian["langkah1"]["opsi"][number][]).map(({ id, teks }) => ({ id, teks }));
-  return { v: PROTOKOL_VERSI, t: "kejadian_terbuka", kejadianId: "pratinjau", judul, situasi, setTokoh, pertanyaan1: isi.langkah1.pertanyaan, ...bentuk, opsi1, langkah: 1 };
+  const kelompok1 = isi.langkah1.bentuk === "kelompok" ? { kelompok1: isi.langkah1.kelompok } : {};
+  return { v: PROTOKOL_VERSI, t: "kejadian_terbuka", kejadianId: "pratinjau", judul, situasi, setTokoh, pertanyaan1: isi.langkah1.pertanyaan, ...bentuk, opsi1, ...kelompok1, langkah: 1 };
 }
 
 /** Muatan Petunjuk tiruan di pratinjau (P-44). */
@@ -46,29 +49,34 @@ export const MUATAN_PETUNJUK_PRATINJAU = 2;
  * Isi `petunjuk` tiruan (P-44, D-3a): kalimat dari isi yang disunting dan pilihan keliru pertama menurut urutan asli.
  * JS-27 (P-29, P-35): Dua pilihan tanpa coretan.
  */
-export function petunjukPratinjau(isi: IsiKejadian): { kejadianId: string; kalimat: string; opsiDicoret?: string } {
-  const kalimat = typeof isi.langkah1.petunjuk === "string" ? isi.langkah1.petunjuk.trim() : "";
-  if (isi.langkah1.bentuk === "dua") return { kejadianId: "pratinjau", kalimat };
-  const opsi: readonly IsiKejadian["langkah1"]["opsi"][number][] = isi.langkah1.opsi;
+export function petunjukPratinjau(isi: IsiKejadian): { kejadianId: string; kalimat: string; opsiDicoret?: string; jumlahBenar?: number; tetap?: { id: string; nilai: number } } {
+  const l1 = isi.langkah1;
+  const kalimat = typeof l1.petunjuk === "string" ? l1.petunjuk.trim() : "";
+  if (l1.bentuk === "dua") return { kejadianId: "pratinjau", kalimat };
+  // JS-27b (P-29, P-35): jumlah jawaban benar, atau pernyataan pertama dengan kelompok benarnya.
+  if (l1.bentuk === "beberapa") return { kejadianId: "pratinjau", kalimat, jumlahBenar: l1.opsi.filter((o) => o.benar).length };
+  if (l1.bentuk === "kelompok") return { kejadianId: "pratinjau", kalimat, tetap: { id: l1.opsi[0].id, nilai: l1.opsi[0].kelompok } };
+  const opsi: readonly Butir1[] = l1.opsi;
   const keliru = opsi.find((o) => !o.benar) ?? opsi[0];
   return { kejadianId: "pratinjau", kalimat, opsiDicoret: keliru.id };
 }
 
-export function hasilLangkah1(isi: IsiKejadian, opsiId: string): Hasil1 {
-  const o: readonly IsiKejadian["langkah1"]["opsi"][number][] = isi.langkah1.opsi;
-  const dipilih = o.find((x) => x.id === opsiId) ?? o[0];
+export function hasilLangkah1(isi: IsiKejadian, kunci: string | Pick<PesanKunci, "opsiId" | "pilihanIds" | "kelompokIsi">): Hasil1 {
+  const k = typeof kunci === "string" ? { opsiId: kunci } : kunci;
+  const l1 = isi.langkah1;
+  const o: readonly Butir1[] = l1.opsi;
+  const dasar = { ...(l1.bentuk ? { bentuk: l1.bentuk } : {}), pertanyaan2: isi.langkah2.pertanyaan, opsi2: isi.langkah2.opsi.map(({ id, teks }) => ({ id, teks })) };
+  if (bentukBanyak(l1.bentuk)) {
+    // JS-27b (P-35): jawaban ringkas seperti server (P-41), dinilai dengan fungsi yang sama.
+    const jawaban = k.pilihanIds ? o.filter((x) => k.pilihanIds?.includes(x.id)).map((x) => x.id).join(",") : (k.kelompokIsi ?? []).map((x) => `${x.id}:${x.k}`).join(",");
+    const poin = poinLangkah1(l1, jawaban);
+    const r = rincianLangkah1(l1, jawaban, o.map((x) => x.id));
+    return { ...dasar, benar: langkah1Tepat(poin), opsiBenar: o[0].id, umpanBalik: r.umpanBalik, poin, rincian1: r.rincian };
+  }
+  const dipilih = o.find((x) => x.id === k.opsiId) ?? o[0];
   const benar = o.find((x) => x.benar) ?? o[0];
-  const poin = poinLangkah1(isi.langkah1, dipilih.id); // JS-27 (P-35): penilaian yang sama dengan server
-  return {
-    ...(isi.langkah1.bentuk ? { bentuk: isi.langkah1.bentuk } : {}),
-    benar: langkah1Tepat(poin),
-    opsiBenar: benar.id,
-    umpanBalik: dipilih.umpanBalik,
-    umpanBalikBenar: dipilih.benar ? undefined : benar.umpanBalik,
-    poin,
-    pertanyaan2: isi.langkah2.pertanyaan,
-    opsi2: isi.langkah2.opsi.map(({ id, teks }) => ({ id, teks })),
-  };
+  const poin = poinLangkah1(l1, dipilih.id); // JS-27 (P-35): penilaian yang sama dengan server
+  return { ...dasar, benar: langkah1Tepat(poin), opsiBenar: benar.id, umpanBalik: dipilih.umpanBalik, umpanBalikBenar: dipilih.benar ? undefined : benar.umpanBalik, poin };
 }
 
 export function hasilLangkah2(isi: IsiKejadian, rujukan: string[], opsiId: string): Hasil2 {

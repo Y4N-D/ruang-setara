@@ -33,7 +33,8 @@
 // tinjau, versi kerja), membuat paket "Uji variasi" berisi kejadian itu ditambah 9 kejadian Paket inti, lalu memakai
 // ruang uji dengan paket itu. Bot menyambung dengan ?tambahan dari /api/sehat (2 sejak JS-27), menjawab setiap bentuk
 // dengan pilihan acak yang sah (termasuk sesudah Petunjuk), mendahulukan kejadian bentuk baru yang pernah terlihat
-// (tanpa batas 12 ubin), dan ringkasan mencatat jawaban Langkah 1 per bentuk.
+// (tanpa batas 12 ubin; sejak JS-27b letaknya dibaca dari API uji lokal sejak awal, dan kejadian yang paling sedikit
+// dijawab didahulukan), dan ringkasan mencatat jawaban Langkah 1 per bentuk.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
@@ -261,6 +262,23 @@ const idRuangKode = new Map();
 let paketVariasi = null;
 /** Kode kejadian bentuk baru di paket "Uji variasi"; bot mendahulukannya agar setiap bentuk cukup sering dijawab (AC-15). */
 const kodeVariasi = new Set();
+/** JS-27b (P-71): titik kejadian bentuk baru per kode ruang (API uji lokal), dan jumlah Langkah 1 per kejadian itu. */
+const titikVariasi = new Map();
+const jawabVariasi = new Map();
+/** Titik kejadian bentuk baru untuk bot ke-`nomor`, mulai dari kejadian ke-(nomor mod jumlah). */
+const antreVariasi = (kodeRuang, nomor) => {
+  const t = titikVariasi.get(kodeRuang) ?? [];
+  return t.map((_, i) => t[(nomor + i) % t.length]);
+};
+async function muatTitikVariasi(kodeRuang) {
+  const j = await fetch(`${alamat}/api/uji/ruang/${kodeRuang}/kejadian`);
+  if (!j.ok) return;
+  const { kejadian } = await j.json();
+  titikVariasi.set(
+    kodeRuang,
+    kejadian.filter((k) => kodeVariasi.has(k.kejadianId)).map((k) => ({ kode: k.kejadianId, x: k.titik[0].x, y: k.titik[0].y })),
+  );
+}
 async function siapkanPaketVariasi() {
   if (paketVariasi) return paketVariasi;
   const data = JSON.parse(readFileSync(join(akar, "e2e/jejak-setara/data/kejadian-variasi.json"), "utf8"));
@@ -295,6 +313,7 @@ async function buatRuang() {
   if (j.status !== 201) throw await galatJawaban("ruang", j);
   const { ruang } = await j.json();
   idRuangKode.set(ruang.kode, ruang.id);
+  if (VARIASI) await muatTitikVariasi(ruang.kode); // JS-27b (P-71)
   const l = await bukaLayarKelas(ruang.id, ruang.kode);
   kejadianRuang.push(l.info?.jumlahKejadian ?? 0);
   return ruang.kode;
@@ -429,7 +448,11 @@ function buatBot(kode, nomor) {
   const b = { kode, nomor, ws: null, id: null, seq: 0, x: null, y: null, arah: "bawah", jalur: [], diamSampai: 0, kirimTerakhir: 0, majuTerakhir: 0,
     jalan: false, naik: 0, turun: 0, byteTurun: 0, dunia: 0, rtt: [], koreksi: 0, gerak: 0, tersinkron: false, antreKirim: 0, antreTerima: 0, putus: false,
     // JS-08: kejadian yang terlihat dan selesai, sasaran, dialog yang terbuka, dan hitungan.
-    lihat: new Map(), selesai: new Set(), sasaran: null, dialog: null, menungguSampai: 0, terlihat: 0, terbuka: 0, jawaban: 0, pribadi: 0, poin: 0,
+    // JS-27b (P-71): dengan --variasi, setiap bot sudah tahu letak satu kejadian bentuk baru (bergiliran menurut nomor
+    // bot, seperti pemain yang diberi tahu temannya), dan sesudah menjawabnya diberi tahu satu lagi (`variasiAntre`),
+    // agar bot tersebar ke keempat kejadian dan tidak berkumpul di satu tempat sekaligus.
+    lihat: new Map(antreVariasi(kode, nomor).slice(0, 1).map((t) => [`${t.kode}@${t.x},${t.y}`, t])),
+    variasiAntre: antreVariasi(kode, nomor).slice(1, 2), selesai: new Set(), sasaran: null, dialog: null, menungguSampai: 0, terlihat: 0, terbuka: 0, jawaban: 0, pribadi: 0, poin: 0,
     // JS-11 (AC-23): pesan `selesai` terakhir dan ukurannya dalam bita.
     pesanSelesai: null, byteSelesai: 0,
     // JS-15 (D-6 a): sambung ulang dengan token seperti HP, beserta catatan setiap penutupan yang tidak disengaja.
@@ -532,7 +555,10 @@ function buatBot(kode, nomor) {
         }
       } else if (m.t === "petunjuk") {
         b.pesanPetunjuk++;
-        if (b.dialog && b.dialog.kode === m.kejadianId) b.dialog.coret = m.opsiDicoret;
+        if (b.dialog && b.dialog.kode === m.kejadianId) {
+          b.dialog.coret = m.opsiDicoret;
+          b.dialog.tetap = m.tetap; // JS-27b (P-29): Kelompokkan
+        }
       } else if (m.t === "kejadian_terbuka") {
         b.terbuka++;
         b.dialog = { kode: m.kejadianId, coret: null, bentuk: m.bentuk ?? "satu" };
@@ -543,12 +569,29 @@ function buatBot(kode, nomor) {
         }
         const dialog = b.dialog;
         setTimeout(() => {
+          // JS-27b (P-40, P-71): isian acak yang sah per bentuk; butir dari Petunjuk memakai nilainya.
+          if (dialog.bentuk === "beberapa") {
+            const ids = m.opsi1.filter(() => Math.random() < 0.5).map((o) => o.id);
+            if (ids.length === 0) ids.push(m.opsi1[Math.floor(Math.random() * m.opsi1.length)].id);
+            b.kirim({ v: V, t: "kunci_1", kejadianId: m.kejadianId, opsiId: ids[0], pilihanIds: ids });
+            return;
+          }
+          if (dialog.bentuk === "kelompok") {
+            const kelompokIsi = m.opsi1.map((o) => ({ id: o.id, k: dialog.tetap?.id === o.id ? dialog.tetap.nilai : Math.random() < 0.5 ? 0 : 1 }));
+            b.kirim({ v: V, t: "kunci_1", kejadianId: m.kejadianId, opsiId: m.opsi1[0].id, kelompokIsi });
+            return;
+          }
           const boleh = m.opsi1.filter((o) => o.id !== dialog.coret);
           const opsi = boleh[Math.floor(Math.random() * boleh.length)].id;
           b.kirim({ v: V, t: "kunci_1", kejadianId: m.kejadianId, opsiId: opsi });
         }, 1000 + Math.random() * 2000);
       } else if (m.t === "hasil_1") {
         if (b.dialog) b.perBentuk[b.dialog.bentuk] = (b.perBentuk[b.dialog.bentuk] ?? 0) + 1; // JS-27 (P-71)
+        if (b.dialog && kodeVariasi.has(b.dialog.kode)) {
+          jawabVariasi.set(b.dialog.kode, (jawabVariasi.get(b.dialog.kode) ?? 0) + 1);
+          const lagi = b.variasiAntre.shift(); // JS-27b (P-71)
+          if (lagi && !b.selesai.has(lagi.kode)) b.lihat.set(`${lagi.kode}@${lagi.x},${lagi.y}`, lagi);
+        }
         if (b.dialog) {
           const kode = b.dialog.kode;
           const opsi = m.opsi2[Math.floor(Math.random() * m.opsi2.length)].id;
@@ -714,7 +757,7 @@ function langkahBot(b, sekarang, hz, fase) {
     const belum = [...b.lihat.values()].filter((k) => !b.selesai.has(k.kode));
     const dekat =
       b.sasaran ??
-      belum.filter((k) => kodeVariasi.has(k.kode)).sort(jarak)[0] ??
+      belum.filter((k) => kodeVariasi.has(k.kode)).sort((a, c) => (jawabVariasi.get(a.kode) ?? 0) - (jawabVariasi.get(c.kode) ?? 0) || jarak(a, c))[0] ??
       belum.filter((k) => Math.max(Math.abs(k.x - ux), Math.abs(k.y - uy)) <= 12).sort(jarak)[0];
     if (dekat) {
       const jalur = jalurUbin(GRID, [ux, uy], [dekat.x, dekat.y]);

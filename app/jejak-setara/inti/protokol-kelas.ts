@@ -105,7 +105,8 @@ const kelasDataPembahasan = /* @__PURE__ */ pesan("data_pembahasan", () => ({
   bentuk1: bentukBaru().optional(),
   opsi1: z
     .array(
-      z.object({ id: id(), teks: teksOpsi1(), benar: z.boolean(), jumlah: angkaBulat(0, BATAS_PESAN.pemainMaks) }).strict(),
+      // JS-27 (P-37): `tepat` = jawaban benar butir (label kelompok) untuk bentuk yang dinilai per butir.
+      z.object({ id: id(), teks: teksOpsi1(), benar: z.boolean(), jumlah: angkaBulat(0, BATAS_PESAN.pemainMaks), tepat: teksOpsi1().optional() }).strict(),
     )
     .min(2)
     .max(4),

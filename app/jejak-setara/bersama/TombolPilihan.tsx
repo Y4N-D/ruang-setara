@@ -14,9 +14,11 @@ export interface PropsTombolPilihan {
   saatTombol: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
   /** JS-09 (P-29): dicoret Petunjuk; tidak bisa dipilih. */
   dicoret?: boolean;
+  /** JS-27b (P-24): kotak centang Pilih beberapa (`role="checkbox"`). */
+  centang?: boolean;
 }
 
-const TombolPilihan = forwardRef<HTMLButtonElement, PropsTombolPilihan>(function TombolPilihan({ huruf, teks, terpilih, nonaktif, saatPilih, saatTombol, dicoret = false }, ref) {
+const TombolPilihan = forwardRef<HTMLButtonElement, PropsTombolPilihan>(function TombolPilihan({ huruf, teks, terpilih, nonaktif, saatPilih, saatTombol, dicoret = false, centang = false }, ref) {
   return (
     <button
       ref={ref}
@@ -24,7 +26,9 @@ const TombolPilihan = forwardRef<HTMLButtonElement, PropsTombolPilihan>(function
       className="js-pilihan-dialog"
       data-pilihan="ya"
       data-dicoret={dicoret ? "ya" : undefined}
-      aria-pressed={terpilih && !dicoret}
+      role={centang ? "checkbox" : undefined}
+      aria-checked={centang ? terpilih : undefined}
+      aria-pressed={centang ? undefined : terpilih && !dicoret}
       aria-disabled={nonaktif || dicoret ? true : undefined}
       onClick={() => {
         if (!nonaktif && !dicoret) saatPilih();
@@ -32,7 +36,8 @@ const TombolPilihan = forwardRef<HTMLButtonElement, PropsTombolPilihan>(function
       onKeyDown={saatTombol}
     >
       <span className="js-huruf" aria-hidden="true">
-        {terpilih && !dicoret ? "▶" : ""}
+        {/* JS-27b (P-24): kotak centang menggantikan tempat ▶; ▶ tampil di dalam kotak yang terisi. */}
+        {centang ? <span className="js-kotak-centang">{terpilih ? "▶" : ""}</span> : terpilih && !dicoret ? "▶" : ""}
         {huruf}
       </span>
       <span className="js-sr">{huruf}. </span>

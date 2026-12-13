@@ -123,12 +123,27 @@ export const TEKS = {
     tepat: "Tepat",
     belumTepat: "Belum tepat",
     poin: "+{poin}",
-    // JS-27 (P-20): chip dan arahan bentuk Langkah 1 baru (JS-27a: Dua pilihan dan Pilih kalimat).
+    // JS-27 (P-20): chip dan arahan bentuk Langkah 1 baru (JS-27a dan JS-27b).
     langkahBentuk: "Langkah {n} dari 2 · {bentuk}",
-    bentuk: { dua: "Dua pilihan", kalimat: "Pilih kalimat" },
+    bentuk: { dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan" },
     arahan: {
       dua: "Pilih satu dari dua pilihan, lalu kunci jawaban.",
       kalimat: "Ketuk kalimat dari situasi yang menjawab pertanyaan, lalu kunci jawaban.",
+      beberapa: "Pilih semua yang benar, bisa lebih dari satu, lalu kunci jawaban.",
+      kelompok: "Pilih kelompok untuk setiap pernyataan, lalu kunci jawaban.",
+    },
+    // JS-27b (P-25, P-29 sampai P-31): Kelompokkan, butir dari Petunjuk, skor sebagian, dan status butir.
+    sebagianBenar: "Sebagian benar",
+    pernyataanKe: "Pernyataan {i} dari 4",
+    penanda: "{i} · {label}",
+    dariPetunjuk: "dari Petunjuk",
+    status: {
+      benarDipilih: "Benar, kamu pilih",
+      benarTerlewat: "Benar, terlewat",
+      keliruDipilih: "Keliru, kamu pilih",
+      keliruDilewati: "Keliru, kamu lewati",
+      kelompokBenar: "Benar: {label}",
+      kelompokSeharusnya: "Seharusnya {label}",
     },
   },
   kartu: {
@@ -171,6 +186,7 @@ export const TEKS = {
     dekat: "Kejadian di dekatmu. Tekan E atau tombol Periksa.",
     langkah1Tepat: "Langkah 1 tepat. Tambah 40 poin.",
     langkah1Belum: "Langkah 1 belum tepat.",
+    langkah1Sebagian: "Langkah 1 sebagian benar. Tambah {poin} poin.", // JS-27 (P-32)
     kartu: "Kartu dampak: {tingkat}.",
     tambahPoin: "Tambah {poin} poin.",
   },
@@ -233,6 +249,9 @@ export const TEKS = {
     dicoret: "dicoret Petunjuk",
     umumPetunjuk: "Petunjuk: {kalimat} Satu pilihan dicoret.",
     umumPetunjukSaja: "Petunjuk: {kalimat}", // JS-27 (P-29, P-32): Petunjuk tanpa coretan (Dua pilihan)
+    jumlahBenar: "Ada {n} jawaban benar.", // JS-27 (P-29): Pilih beberapa
+    umumPetunjukJumlah: "Petunjuk: {kalimat} Ada {n} jawaban benar.",
+    umumPetunjukTetap: "Petunjuk: {kalimat} Satu jawaban sudah ditempatkan.",
     // JS-18 (spesifikasi JS-18, bagian "Teks yang tampil (final)"): Teropong dan Angkot.
     teropong: "Teropong",
     angkot: "Angkot",
@@ -309,4 +328,15 @@ export const TEKS = {
 /** Mengisi {nama} di dalam teks, misalnya isiTeks(TEKS.lobi.jumlah, { n: 3 }). */
 export function isiTeks(teks: string, nilai: Record<string, string | number>): string {
   return teks.replace(/\{(\w+)\}/g, (asli, kunci: string) => (kunci in nilai ? String(nilai[kunci]) : asli));
+}
+
+/**
+ * JS-27b (P-31, P-36): status satu butir Langkah 1 dengan kata, dipakai dialog, rekap, dan rincian konsol. Pilih
+ * beberapa: `benar` = pilihan itu kunci, `dipilih` = dipilih pemain. Kelompokkan: `benar` = kelompok pemain sama dengan
+ * kelompok benar, `label` = label kelompok benar.
+ */
+export function teksStatusButir(bentuk: string | undefined, benar: boolean, dipilih: boolean, label = ""): string {
+  const s = TEKS.dialog.status;
+  if (bentuk === "kelompok") return isiTeks(benar ? s.kelompokBenar : s.kelompokSeharusnya, { label });
+  return benar ? (dipilih ? s.benarDipilih : s.benarTerlewat) : dipilih ? s.keliruDipilih : s.keliruDilewati;
 }

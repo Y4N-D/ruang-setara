@@ -2,10 +2,11 @@
 // Langkah 2, dan kartu dampak, dengan hitungan karakter dan temuan validasi di bawah kolomnya.
 // JS-27a (P-60 sampai P-64): pilihan bentuk Langkah 1 (Pilih satu, Dua pilihan, Pilih kalimat) dengan konfirmasi pindah
 // bentuk, tombol "Isi Benar dan Salah", dan kalimat Pilih kalimat yang diambil dari situasi (hanya baca).
+// JS-27b (P-62): kunci Pilih beberapa berupa kotak centang; Kelompokkan dengan dua label dan kelompok setiap pernyataan.
 import { useId, useState, type ReactNode } from "react";
 import { kolomDariLetak, type PilihanBank, type TemuanApi } from "../../inti/bank";
 import { PANJANG_KONTEN } from "../../inti/konten/skema";
-import type { IsiKejadian, Opsi1 } from "../../inti/tipe";
+import type { Butir1, IsiKejadian } from "../../inti/tipe";
 import { isiTeks } from "../../teks";
 import { TEKS_KONSOL } from "../../teks-konsol";
 import Dialog from "../Dialog";
@@ -23,7 +24,8 @@ export function batasKolom(kolom: string, bentuk: BentukPenyunting = "satu"): nu
   if (kolom === "situasi") return PANJANG_KONTEN.situasi;
   if (kolom === "topik") return PANJANG_KONTEN.topik;
   if (akhir === "pertanyaan") return PANJANG_KONTEN.pertanyaan;
-  if (kolom.startsWith("langkah1.opsi.") && akhir === "teks") return bentuk === "kalimat" ? PANJANG_KONTEN.opsiKalimat : PANJANG_KONTEN.opsi1;
+  if (kolom.startsWith("langkah1.opsi.") && akhir === "teks") return bentuk === "kalimat" ? PANJANG_KONTEN.opsiKalimat : bentuk === "kelompok" ? PANJANG_KONTEN.pernyataan : PANJANG_KONTEN.opsi1;
+  if (kolom.startsWith("langkah1.kelompok.")) return PANJANG_KONTEN.labelKelompok; // JS-27b (P-6)
   if (akhir === "umpanBalik") return PANJANG_KONTEN.umpanBalik;
   if (kolom === "langkah1.petunjuk") return PANJANG_KONTEN.petunjuk;
   if (kolom.startsWith("langkah2.opsi.") && akhir === "teks") return PANJANG_KONTEN.opsi2;
@@ -129,14 +131,14 @@ interface PropsForm {
 }
 
 /** Isi dengan setiap pilihan Langkah 1 diubah `f`; bentuk dan jumlah pilihan tetap. */
-const petakanOpsi1 = (x: IsiKejadian, f: (o: Opsi1, j: number) => Opsi1): IsiKejadian => ({
+const petakanOpsi1 = (x: IsiKejadian, f: (o: Butir1, j: number) => Butir1): IsiKejadian => ({
   ...x,
-  langkah1: { ...x.langkah1, opsi: (x.langkah1.opsi as readonly Opsi1[]).map(f) } as IsiKejadian["langkah1"],
+  langkah1: { ...x.langkah1, opsi: (x.langkah1.opsi as readonly Butir1[]).map(f) } as IsiKejadian["langkah1"],
 });
 
 export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) {
   const umum = { peta, nonaktif };
-  const opsi1 = (i: number, lain: Partial<Opsi1>) => ubah((x) => petakanOpsi1(x, (o, j) => (j === i ? { ...o, ...lain } : o)));
+  const opsi1 = (i: number, lain: Partial<Butir1>) => ubah((x) => petakanOpsi1(x, (o, j) => (j === i ? { ...o, ...lain } : o)));
   // JS-27 (P-60, P-61): bentuk Langkah 1 dan konfirmasi pindah bentuk bila ada isian berisi yang akan hilang.
   const bentuk = bentukIsi(isi);
   const [pindahKe, setPindahKe] = useState<{ bentuk: BentukPenyunting; pembuka: HTMLElement } | null>(null);
@@ -145,7 +147,8 @@ export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) 
     if (isianHilang(isi, baru)) setPindahKe({ bentuk: baru, pembuka });
     else ubah((x) => ubahBentukIsi(x, baru));
   };
-  const opsiL1 = isi.langkah1.opsi as readonly Opsi1[];
+  const opsiL1 = isi.langkah1.opsi as readonly Butir1[];
+  const label = isi.langkah1.bentuk === "kelompok" ? isi.langkah1.kelompok : null;
   const kosongDua = bentuk === "dua" && opsiL1.every((o) => o.teks.trim() === "");
   const opsi2 = (i: number, lain: Partial<IsiKejadian["langkah2"]["opsi"][number]>) =>
     ubah((x) => ({ ...x, langkah2: { ...x.langkah2, opsi: x.langkah2.opsi.map((o, j) => (j === i ? { ...o, ...lain } : o)) as IsiKejadian["langkah2"]["opsi"] } }));
@@ -222,21 +225,46 @@ export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) 
             </button>
           </div>
         ) : null}
+        {label
+          ? label.map((l, n) => (
+              <KolomTeks
+                key={n}
+                kolom={`langkah1.kelompok.${n}`}
+                label={isiTeks(t.labelKelompok, { n: n + 1 })}
+                nilai={l}
+                ubah={(v) => ubah((x) => ({ ...x, langkah1: { ...x.langkah1, kelompok: label.map((y, m) => (m === n ? v : y)) } as IsiKejadian["langkah1"] }))}
+                {...umum}
+              />
+            ))
+          : null}
         {opsiL1.map((o, i) => (
           <div key={o.id} className="js-sunting-opsi">
             <KolomTeks
               kolom={`langkah1.opsi.${i}.teks`}
-              label={isiTeks(bentuk === "kalimat" ? t.kalimatKe : t.pilihan, { huruf: HURUF[i] })}
+              label={isiTeks(bentuk === "kalimat" ? t.kalimatKe : label ? t.pernyataan : t.pilihan, { huruf: HURUF[i] })}
               nilai={o.teks}
               ubah={(v) => opsi1(i, { teks: v })}
               hanyaBaca={bentuk === "kalimat"}
               bentuk={bentuk}
               {...umum}
             />
-            <label className="js-bank-centang">
-              <input type="radio" name="kunci1" checked={o.benar} disabled={nonaktif} onChange={() => ubah((x) => petakanOpsi1(x, (p, j) => ({ ...p, benar: j === i })))} />
-              <span>{t.kunci}</span>
-            </label>
+            {label ? (
+              label.map((l, k) => (
+                <label key={k} className="js-bank-centang">
+                  <input type="radio" name={`kelompok-${i}`} checked={o.kelompok === k} disabled={nonaktif} onChange={() => opsi1(i, { kelompok: k as 0 | 1 })} />
+                  <span>{l}</span>
+                </label>
+              ))
+            ) : (
+              <label className="js-bank-centang">
+                {bentuk === "beberapa" ? (
+                  <input type="checkbox" checked={o.benar === true} disabled={nonaktif} onChange={(e) => opsi1(i, { benar: e.currentTarget.checked })} />
+                ) : (
+                  <input type="radio" name="kunci1" checked={o.benar === true} disabled={nonaktif} onChange={() => ubah((x) => petakanOpsi1(x, (p, j) => ({ ...p, benar: j === i })))} />
+                )}
+                <span>{t.kunci}</span>
+              </label>
+            )}
             <KolomTeks kolom={`langkah1.opsi.${i}.umpanBalik`} label={t.umpanBalik} nilai={o.umpanBalik} baris={2} ubah={(v) => opsi1(i, { umpanBalik: v })} {...umum} />
           </div>
         ))}

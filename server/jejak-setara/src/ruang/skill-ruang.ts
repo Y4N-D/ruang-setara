@@ -17,7 +17,7 @@ import {
   SKILL_KOTAK,
   tambahMuatanKompas,
 } from "../../../../app/jejak-setara/inti/aturan";
-import type { IsiKejadian, KeadaanSkill, KotakJenis, Posisi, SkillId, TitikPeta } from "../../../../app/jejak-setara/inti/tipe";
+import type { Butir1, IsiKejadian, KeadaanSkill, KotakJenis, Posisi, SkillId, TitikPeta } from "../../../../app/jejak-setara/inti/tipe";
 
 /** Satu kotak bantuan peta (kampung.json). */
 export interface KotakPeta {
@@ -253,11 +253,15 @@ export function pilihSasaran(
 
 /**
  * Id asli pilihan keliru Langkah 1 yang dicoret Petunjuk: acak berbenih (benihRuang, pemainId, kode, "petunjuk").
- * JS-27 (P-29, P-43): Pilih kalimat juga mencoret satu kalimat keliru; Dua pilihan tanpa efek (teks kosong).
+ * JS-27 (P-29, P-41, P-43): Pilih kalimat juga mencoret satu kalimat keliru; Dua pilihan dan Pilih beberapa tanpa efek
+ * (teks kosong); Kelompokkan mengunci satu pernyataan acak berbenih dengan kelompok benarnya (`{id asli}:{nilai}`).
  */
 export function pilihCoretan(benihRuang: number, pemainId: string, kode: string, isi: Pick<IsiKejadian, "langkah1">): string {
-  if (bentukLangkah1(isi) === "dua") return "";
-  const keliru = (isi.langkah1.opsi as readonly IsiKejadian["langkah1"]["opsi"][number][]).filter((o) => !o.benar);
+  const bentuk = bentukLangkah1(isi);
+  if (bentuk === "dua" || bentuk === "beberapa") return "";
+  const opsi: readonly Butir1[] = isi.langkah1.opsi;
+  const calon = bentuk === "kelompok" ? opsi : opsi.filter((o) => !o.benar);
   const acak = acakBerbenih(benih(benihRuang, pemainId, kode, "petunjuk"));
-  return keliru[Math.min(keliru.length - 1, Math.floor(acak() * keliru.length))].id;
+  const o = calon[Math.min(calon.length - 1, Math.floor(acak() * calon.length))];
+  return bentuk === "kelompok" ? `${o.id}:${o.kelompok}` : o.id;
 }

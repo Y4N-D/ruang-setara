@@ -3,11 +3,13 @@
 // penguncian, dan masa tunggu ada di modul murni itu. Dipakai layar pemain dan, di JS-12, pratinjau konsol.
 // JS-09 (P-27 sampai P-32): tombol Petunjuk, kotak petunjuk, pilihan yang dicoret, dan "+1 Kompas" di kartu dampak.
 // JS-27a (P-20 sampai P-23): chip bentuk, baris arahan, Dua pilihan dalam satu baris, dan Pilih kalimat dalam satu kolom.
+// JS-27b (P-24, P-25, P-29 sampai P-31): kotak centang Pilih beberapa, baris dan layar per pernyataan Kelompokkan, butir
+// dari Petunjuk, pita "Sebagian benar", dan status setiap butir di umpan balik.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useKetik } from "../pemain/ketik";
 import { IKON } from "../assets/manifest";
 import type { Tingkat } from "../inti/tipe";
-import { isiTeks, TEKS } from "../teks";
+import { isiTeks, TEKS, teksStatusButir } from "../teks";
 import BingkaiPiksel from "./BingkaiPiksel";
 import {
   dicoret,
@@ -26,7 +28,7 @@ import {
 import KartuDampak from "./KartuDampak";
 import TombolPilihan, { PilihanTerkunci } from "./TombolPilihan";
 
-export type AksiDialog = { jenis: "pilih"; id: string } | { jenis: "nomor"; n: number } | { jenis: AksiKaki };
+export type AksiDialog = { jenis: "pilih"; id: string } | { jenis: "nomor"; n: number } | { jenis: "kelompok"; id: string; k: number } | { jenis: "ke"; i: number } | { jenis: AksiKaki };
 
 const HURUF = ["A", "B", "C", "D"] as const;
 const LABEL_KAKI: Readonly<Record<AksiKaki, string>> = {
@@ -119,6 +121,8 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
   const langkah = langkahPilihan(d);
   const opsi = langkah ? opsiLangkah(d, langkah) : [];
   const terpilih = langkah === 1 ? d.pilihan1 : langkah === 2 ? d.pilihan2 : null;
+  const beberapa = d.bentuk === "beberapa";
+  const isian = d.isian1 ?? {};
   const tanpaHasil1 = d.hasil1 === null;
 
   // Fokus awal setiap tampilan baru (P-49): pilihan pertama (atau yang terpilih), atau tombol utama.
@@ -160,7 +164,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
       return;
     }
     const n = Number(e.key);
-    if (langkah && Number.isInteger(n) && n >= 1 && n <= opsi.length) {
+    if (langkah && !(langkah === 1 && d.bentuk === "kelompok") && Number.isInteger(n) && n >= 1 && n <= opsi.length) {
       e.preventDefault();
       saatAksi({ jenis: "nomor", n });
       fokusPilihan(n - 1);
@@ -182,7 +186,8 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
     e.preventDefault();
     e.stopPropagation();
     if (coret) return;
-    saatAksi(terpilih ? { jenis: "kunci" } : { jenis: "pilih", id });
+    // JS-27b (P-24): di Pilih beberapa, Enter membalik pilihan dan tidak mengunci.
+    saatAksi(terpilih && !(langkah === 1 && beberapa) ? { jenis: "kunci" } : { jenis: "pilih", id });
   };
 
   const situasi = <KotakSituasi key={d.kejadianId} teks={d.situasi} kunci={d.kejadianId} aktif={ketik === true} saatHuruf={saatHurufKetik} />;
@@ -197,55 +202,127 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
       </p>
     ) : null;
   const kolom1 = pilihanSatuKolom(d) ? "js-susun-opsi" : "js-kisi-opsi";
+  const label = d.kelompok ?? ["", ""];
+  const tetap = d.petunjuk?.tetap;
+  // JS-27b (P-25, P-29): satu pernyataan Kelompokkan dengan dua tombol kelompok; pernyataan dari Petunjuk dikunci.
+  const barisKelompok = (i: number) => {
+    const o = d.opsi1[i];
+    const dikunci = o.id === tetap;
+    return (
+      <div key={o.id} className="js-baris-kelompok" role="group" aria-label={`${HURUF[i]}. ${o.teks}`}>
+        <p className="js-teks-pilihan">
+          <b>{HURUF[i]}</b> {o.teks}
+          {dikunci ? <span className="js-tanda-petunjuk">{TEKS.dialog.dariPetunjuk}</span> : null}
+        </p>
+        <div className="js-kisi-opsi">
+          {[0, 1].map((k) => (
+            <button
+              key={k}
+              type="button"
+              className="js-pilihan-dialog js-tombol-kelompok"
+              data-pilihan="ya"
+              aria-pressed={isian[o.id] === k}
+              aria-disabled={d.mengunci || dikunci ? true : undefined}
+              onClick={() => {
+                if (!d.mengunci && !dikunci) saatAksi({ jenis: "kelompok", id: o.id, k });
+              }}
+            >
+              {label[k]}
+              {dikunci ? <span className="js-sr">, {TEKS.dialog.dariPetunjuk}</span> : null}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+  const ke = d.ke ?? 0;
   const pilihan = (l: 1 | 2) => (
     <div
-      className={l === 1 ? kolom1 : "js-susun-opsi"}
+      className={l === 1 ? (d.bentuk === "kelompok" ? "js-susun-opsi" : kolom1) : "js-susun-opsi"}
       role="group"
       aria-label={l === 1 ? d.pertanyaan1 : d.hasil1?.pertanyaan2}
       aria-describedby={l === 1 && teksArahan ? ID_ARAHAN : undefined}
     >
-      {opsi.map((o, i) => {
-        const coret = l === 1 && dicoret(d, o.id);
-        return (
-          <TombolPilihan
-            key={o.id}
-            huruf={HURUF[i]}
-            teks={o.teks}
-            terpilih={o.id === terpilih}
-            nonaktif={d.mengunci}
-            dicoret={coret}
-            saatPilih={() => saatAksi({ jenis: "pilih", id: o.id })}
-            saatTombol={enterPilihan(o.id, coret)}
-          />
-        );
-      })}
+      {l === 1 && d.bentuk === "kelompok" ? (
+        d.ringkas ? (
+          <>
+            <p className="js-kelompok-ke">{isiTeks(TEKS.dialog.pernyataanKe, { i: ke + 1 })}</p>
+            {barisKelompok(ke)}
+            <div className="js-penanda-kelompok">
+              {d.opsi1.map((o, i) => (
+                <button key={o.id} type="button" className="js-tombol js-penanda" aria-current={i === ke ? "true" : undefined} onClick={() => saatAksi({ jenis: "ke", i })}>
+                  {isian[o.id] === undefined ? String(i + 1) : isiTeks(TEKS.dialog.penanda, { i: i + 1, label: label[isian[o.id]] })}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          d.opsi1.map((_, i) => barisKelompok(i))
+        )
+      ) : (
+        opsi.map((o, i) => {
+          const coret = l === 1 && dicoret(d, o.id);
+          const centang = l === 1 && beberapa;
+          return (
+            <TombolPilihan
+              key={o.id}
+              huruf={HURUF[i]}
+              teks={o.teks}
+              terpilih={centang ? isian[o.id] === 1 : o.id === terpilih}
+              nonaktif={d.mengunci}
+              dicoret={coret}
+              centang={centang}
+              saatPilih={() => saatAksi({ jenis: "pilih", id: o.id })}
+              saatTombol={enterPilihan(o.id, coret)}
+            />
+          );
+        })
+      )}
     </div>
   );
   // JS-09 (P-29): kotak petunjuk sesudah Petunjuk dipakai; kalimat kosong (pratinjau) tidak menampilkan kotak.
   const kalimatPetunjuk = d.petunjuk?.kalimat;
+  const jumlahBenar = d.petunjuk?.jumlah;
   const kotakPetunjuk = kalimatPetunjuk ? (
     <div className="js-kotak-petunjuk" role="note" aria-label={TEKS.skill.petunjuk}>
       {/* eslint-disable-next-line @next/next/no-img-element -- halaman Vite, bukan Next.js */}
       <img src={IKON.ikon_petunjuk.url} alt="" width={16} height={16} />
-      <p>{kalimatPetunjuk}</p>
+      <p>
+        {kalimatPetunjuk}
+        {/* JS-27b (P-29): Pilih beberapa menambah jumlah jawaban benar. */}
+        {jumlahBenar ? ` ${isiTeks(TEKS.skill.jumlahBenar, { n: jumlahBenar })}` : null}
+      </p>
     </div>
   ) : null;
   const h1 = d.hasil1;
+  // JS-27b (P-30): "Sebagian benar" bila poin lebih dari 0 tetapi kurang dari 40, dengan ikon tingkat kurang tepat.
+  const jenisPita = h1?.benar ? "tepat" : h1 && h1.poin > 0 ? "sebagian" : "belum";
   const pita = h1 ? (
-    <div className="js-pita-umpan" data-benar={h1.benar ? "ya" : "tidak"}>
+    <div className="js-pita-umpan" data-benar={h1.benar ? "ya" : "tidak"} data-jenis={jenisPita}>
       <p className="js-pita-kepala">
         {/* eslint-disable-next-line @next/next/no-img-element -- halaman Vite, bukan Next.js */}
-        <img className="js-ikon-emosi" src={h1.benar ? IKON.ikon_emosi_hati.url : IKON.ikon_emosi_tanya.url} alt="" width={16} height={16} />
-        <span>{h1.benar ? TEKS.dialog.tepat : TEKS.dialog.belumTepat}</span>
-        {h1.benar && h1.poin > 0 ? <span className="js-pita-poin">{isiTeks(TEKS.dialog.poin, { poin: h1.poin })}</span> : null}
+        <img className="js-ikon-emosi" src={jenisPita === "tepat" ? IKON.ikon_emosi_hati.url : jenisPita === "sebagian" ? IKON.ikon_emosi_keringat.url : IKON.ikon_emosi_tanya.url} alt="" width={16} height={16} />
+        <span>{jenisPita === "tepat" ? TEKS.dialog.tepat : jenisPita === "sebagian" ? TEKS.dialog.sebagianBenar : TEKS.dialog.belumTepat}</span>
+        {h1.poin > 0 ? <span className="js-pita-poin">{isiTeks(TEKS.dialog.poin, { poin: h1.poin })}</span> : null}
       </p>
       <p>{h1.umpanBalik}</p>
       {!h1.benar && h1.umpanBalikBenar ? <p>{h1.umpanBalikBenar}</p> : null}
     </div>
   ) : null;
-  const terkunci = opsiUmpanBalik(d).map((o) => (
-    <PilihanTerkunci key={o.id} huruf={HURUF[d.opsi1.findIndex((x) => x.id === o.id)] ?? "A"} teks={o.teks} label={o.label} />
-  ));
+  // JS-27b (P-31): status setiap butir dengan kata; mode ringkas hanya huruf dan status dalam kisi dua kolom.
+  const rincian = h1?.rincian1;
+  const terkunci = rincian
+    ? rincian.map((r) => {
+        const i = d.opsi1.findIndex((o) => o.id === r.id);
+        const status = d.bentuk === "kelompok" ? teksStatusButir("kelompok", r.kamu === r.tepat, false, label[Number(r.tepat)]) : teksStatusButir(d.bentuk, r.tepat === "1", r.kamu === "1");
+        return (
+          <p key={r.id} className="js-status-butir" data-benar={r.kamu === r.tepat ? "ya" : "tidak"}>
+            <b>{HURUF[i]}</b> {d.ringkas ? null : <span className="js-teks-pilihan">{d.opsi1[i]?.teks}</span>} <span className="js-label-pilihan">{status}</span>
+          </p>
+        );
+      })
+    : opsiUmpanBalik(d).map((o) => <PilihanTerkunci key={o.id} huruf={HURUF[d.opsi1.findIndex((x) => x.id === o.id)] ?? "A"} teks={o.teks} label={o.label} />);
+  const kolomUmpan = rincian ? (d.ringkas ? "js-kisi-status" : "js-susun-opsi") : d.ringkas ? "js-susun-opsi" : kolom1;
 
   let isi;
   switch (d.tampilan) {
@@ -282,11 +359,11 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
       isi = d.ringkas ? (
         <>
           {pita}
-          <div className="js-susun-opsi">{terkunci}</div>
+          <div className={kolomUmpan}>{terkunci}</div>
         </>
       ) : (
         <>
-          <div className={kolom1}>{terkunci}</div>
+          <div className={kolomUmpan}>{terkunci}</div>
           {pita}
         </>
       );

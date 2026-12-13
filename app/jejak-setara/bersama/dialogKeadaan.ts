@@ -5,7 +5,9 @@
 // sampai P-32, P-44).
 // JS-27a (P-20 sampai P-23, P-29): bentuk Langkah 1 Dua pilihan dan Pilih kalimat, chip dan arahan bentuk, serta Petunjuk
 // tanpa coretan. Kejadian Pilih satu tidak membawa isian `bentuk` dan `arahan`, sehingga keadaannya sama dengan v1.2.
-import type { PesanServerPemain } from "../inti/protokol";
+// JS-27b (P-24, P-25, P-29): Pilih beberapa (centang), Kelompokkan (satu pernyataan per layar di mode ringkas), jumlah
+// jawaban benar dan butir yang dikunci Petunjuk.
+import { bentukBanyak, type PesanServerPemain } from "../inti/protokol";
 import type { BentukBaru } from "../inti/tipe";
 
 /** Mode ringkas dipakai bila tinggi area dialog kurang dari 560 px CSS (P-39; Design System 3.5). */
@@ -44,6 +46,10 @@ export interface KeadaanPetunjuk {
    */
   kalimat: string | null;
   dicoret: string | null;
+  /** JS-27b (P-29): jumlah jawaban benar (Pilih beberapa). */
+  jumlah?: number;
+  /** JS-27b (P-29): id pernyataan yang dikunci Petunjuk (Kelompokkan). */
+  tetap?: string;
 }
 
 export interface KeadaanDialog {
@@ -75,6 +81,12 @@ export interface KeadaanDialog {
   bentuk?: BentukBaru;
   /** JS-27 (P-20, D-2 a): baris arahan tampil karena ini kemunculan pertama bentuk itu dalam ronde. */
   arahan?: boolean;
+  /** JS-27b (P-25): dua label kelompok (Kelompokkan). */
+  kelompok?: [string, string];
+  /** JS-27b (P-24, P-25): isian yang belum dikunci; Pilih beberapa id → 1 (dipilih), Kelompokkan id → 0 atau 1. */
+  isian1?: Record<string, number>;
+  /** JS-27b (P-25): nomor pernyataan (0–3) yang tampil di mode ringkas Kelompokkan. */
+  ke?: number;
 }
 
 export function modeRingkas(tinggiAreaPx: number): boolean {
@@ -113,7 +125,41 @@ export function bukaDialog(p: Pesan<"kejadian_terbuka">, zona: number, ringkas: 
     d.bentuk = p.bentuk;
     d.arahan = arahan;
   }
+  if (bentukBanyak(p.bentuk)) {
+    d.isian1 = {};
+    d.ke = 0;
+    if (p.kelompok1) d.kelompok = p.kelompok1;
+  }
   return d;
+}
+
+/** JS-27b (P-24 sampai P-25): syarat "Kunci jawaban" Langkah 1 per bentuk. */
+export function siapKunci1(d: KeadaanDialog): boolean {
+  const isian = d.isian1;
+  if (!isian) return d.pilihan1 !== null;
+  return d.bentuk === "kelompok" ? d.opsi1.every((o) => isian[o.id] !== undefined) : Object.keys(isian).length > 0;
+}
+
+/**
+ * JS-27b (P-25): memberi pernyataan `id` kelompok `k`. Pernyataan yang dikunci Petunjuk tidak berubah. Di mode ringkas,
+ * pernyataan berikutnya yang belum diberi kelompok langsung tampil (dengan masa tunggu tampilan baru).
+ */
+export function pilihKelompok(d: KeadaanDialog, id: string, k: number, sekarang: number): KeadaanDialog {
+  if (d.bentuk !== "kelompok" || langkahPilihan(d) !== 1 || !bolehTekan(d, sekarang) || d.petunjuk?.tetap === id || !d.opsi1.some((o) => o.id === id)) return d;
+  const isian1 = { ...d.isian1, [id]: k };
+  if (!d.ringkas) return { ...d, isian1 };
+  const n = d.opsi1.length;
+  const ke = d.ke ?? 0;
+  for (let i = 1; i < n; i++) {
+    const j = (ke + i) % n;
+    if (isian1[d.opsi1[j].id] === undefined) return { ...d, isian1, ke: j, sejak: sekarang };
+  }
+  return { ...d, isian1 };
+}
+
+/** JS-27b (P-25): penanda pernyataan di mode ringkas membuka pernyataan ke-`i`. */
+export function keButir(d: KeadaanDialog, i: number): KeadaanDialog {
+  return d.bentuk === "kelompok" && i >= 0 && i < d.opsi1.length ? { ...d, ke: i } : d;
 }
 
 /**
@@ -170,11 +216,21 @@ export function dicoret(d: KeadaanDialog, id: string): boolean {
   return d.petunjuk?.dicoret === id;
 }
 
-/** Memilih pilihan dengan id (ketuk, klik); bisa diganti sampai dikunci (P-43). Pilihan yang dicoret ditolak (JS-09). */
+/**
+ * Memilih pilihan dengan id (ketuk, klik); bisa diganti sampai dikunci (P-43). Pilihan yang dicoret ditolak (JS-09).
+ * JS-27b (P-24): di Pilih beberapa, ketukan membalik pilihan itu.
+ */
 export function pilih(d: KeadaanDialog, id: string, sekarang: number): KeadaanDialog {
   const l = langkahPilihan(d);
   if (l === null || !bolehTekan(d, sekarang) || !opsiLangkah(d, l).some((o) => o.id === id)) return d;
   if (l === 1 && dicoret(d, id)) return d;
+  if (l === 1 && d.bentuk === "beberapa") {
+    const isian1 = { ...d.isian1 };
+    if (isian1[id]) delete isian1[id];
+    else isian1[id] = 1;
+    return { ...d, isian1 };
+  }
+  if (l === 1 && d.bentuk === "kelompok") return d;
   return l === 1 ? { ...d, pilihan1: id } : { ...d, pilihan2: id };
 }
 
@@ -190,15 +246,29 @@ export interface PesanKunci {
   t: "kunci_1" | "kunci_2";
   kejadianId: string;
   opsiId: string;
+  /** JS-27b (P-40): Pilih beberapa, id terpilih menurut urutan tampil. */
+  pilihanIds?: string[];
+  /** JS-27b (P-40): Kelompokkan, kelompok setiap pernyataan menurut urutan tampil. */
+  kelompokIsi?: { id: string; k: 0 | 1 }[];
 }
 
-/** "Kunci jawaban" atau Enter: mengirim kunci bila ada pilihan; semua tombol nonaktif sampai hasil tiba (P-43). */
+/**
+ * "Kunci jawaban" atau Enter: mengirim kunci bila syaratnya terpenuhi; semua tombol nonaktif sampai hasil tiba (P-43).
+ * JS-27b (P-40): `opsiId` bentuk berbutir banyak adalah id pertama isiannya.
+ */
 export function kunci(d: KeadaanDialog, sekarang: number): { d: KeadaanDialog; pesan: PesanKunci | null } {
   const l = langkahPilihan(d);
-  const pilihan = l === 1 ? d.pilihan1 : l === 2 ? d.pilihan2 : null;
-  if (l === null || pilihan === null || !bolehTekan(d, sekarang)) return { d, pesan: null };
-  if (l === 1 && d.petunjuk?.menunggu) return { d, pesan: null }; // menunggu `petunjuk` (JS-09, P-27)
-  return { d: { ...d, mengunci: true }, pesan: { t: l === 1 ? "kunci_1" : "kunci_2", kejadianId: d.kejadianId, opsiId: pilihan } };
+  if (l === null || !bolehTekan(d, sekarang) || (l === 1 ? !siapKunci1(d) || d.petunjuk?.menunggu : d.pilihan2 === null)) return { d, pesan: null }; // JS-09 (P-27): menunggu `petunjuk`
+  const dasar = { t: l === 1 ? ("kunci_1" as const) : ("kunci_2" as const), kejadianId: d.kejadianId };
+  const isian = d.isian1 ?? {};
+  let pesan: PesanKunci;
+  if (l === 2) pesan = { ...dasar, opsiId: d.pilihan2 as string };
+  else if (d.bentuk === "beberapa") {
+    const ids = d.opsi1.filter((o) => isian[o.id]).map((o) => o.id);
+    pesan = { ...dasar, opsiId: ids[0], pilihanIds: ids };
+  } else if (d.bentuk === "kelompok") pesan = { ...dasar, opsiId: d.opsi1[0].id, kelompokIsi: d.opsi1.map((o) => ({ id: o.id, k: isian[o.id] === 1 ? 1 : 0 })) };
+  else pesan = { ...dasar, opsiId: d.pilihan1 as string };
+  return { d: { ...d, mengunci: true }, pesan };
 }
 
 /** Pindah tampilan lewat tombol kaki: Lihat pilihan, Situasi, dan Lanjut ke Langkah 2 (P-42, P-44, P-45). */
@@ -237,12 +307,17 @@ export function tekanPetunjuk(d: KeadaanDialog, sekarang: number): KeadaanDialog
  * dikunci; pilihan yang dicoret dilepas bila sedang terpilih. Untuk kejadian lain atau sesudah Langkah 1: diabaikan.
  * JS-27 (P-29): Dua pilihan menerima Petunjuk tanpa `opsiDicoret` (kalimat saja); bentuk lain wajib membawa coretan.
  */
-export function terimaPetunjuk(d: KeadaanDialog, p: { kejadianId: string; kalimat: string; opsiDicoret?: string }): KeadaanDialog {
+export function terimaPetunjuk(d: KeadaanDialog, p: { kejadianId: string; kalimat: string; opsiDicoret?: string; jumlahBenar?: number; tetap?: { id: string; nilai: number } }): KeadaanDialog {
   const pt = d.petunjuk;
   if (!pt || d.kejadianId !== p.kejadianId || d.hasil1 !== null || d.bukaLangkah2) return d;
   const dicoretBaru = p.opsiDicoret ?? null;
-  if (dicoretBaru === null ? d.bentuk !== "dua" : !d.opsi1.some((o) => o.id === dicoretBaru)) return d;
-  return { ...d, petunjuk: { ...pt, menunggu: 0, kalimat: p.kalimat, dicoret: dicoretBaru }, pilihan1: dicoretBaru !== null && d.pilihan1 === dicoretBaru ? null : d.pilihan1 };
+  const ada = (id: string | undefined) => d.opsi1.some((o) => o.id === id);
+  // JS-27 (P-29): Dua pilihan tanpa efek, Pilih beberapa dengan jumlah benar, Kelompokkan dengan pernyataan yang dikunci.
+  const sah = dicoretBaru !== null ? ada(dicoretBaru) && !bentukBanyak(d.bentuk) : d.bentuk === "beberapa" ? p.jumlahBenar !== undefined : d.bentuk === "kelompok" ? ada(p.tetap?.id) : d.bentuk === "dua";
+  if (!sah) return d;
+  const baru: KeadaanDialog = { ...d, petunjuk: { ...pt, menunggu: 0, kalimat: p.kalimat, dicoret: dicoretBaru, jumlah: p.jumlahBenar, tetap: p.tetap?.id }, pilihan1: dicoretBaru !== null && d.pilihan1 === dicoretBaru ? null : d.pilihan1 };
+  if (p.tetap) baru.isian1 = { ...d.isian1, [p.tetap.id]: p.tetap.nilai };
+  return baru;
 }
 
 /** `hasil_2`: kartu dampak (P-46). */
@@ -266,7 +341,7 @@ export function tombolKaki(d: KeadaanDialog): TombolKaki[] {
   const kunciTombol = (ada: boolean): TombolKaki => ({ aksi: "kunci", utama: true, aktif: ada });
   const pt = d.petunjuk;
   const petunjuk: TombolKaki[] = pt ? [{ aksi: "petunjuk", utama: false, aktif: pt.muatan > 0 && pt.kalimat === null && !pt.menunggu }] : [];
-  const kunci1 = kunciTombol(d.pilihan1 !== null && !pt?.menunggu);
+  const kunci1 = kunciTombol(siapKunci1(d) && !pt?.menunggu);
   switch (d.tampilan) {
     case "langkah1":
       return [tutup, ...petunjuk, kunci1];
