@@ -109,3 +109,5 @@ Di `docs/jejak-setara/tests/JS-27d/`:
 ## Keputusan: Lulus dengan catatan
 
 Semua kriteria bagian d dan T-1 yang bisa diuji agen lulus, kecuali AC-16 untuk konsol (Temuan 1), yang perlu diputuskan pemilik proyek bersama Temuan 2 dan 3. AC-19 diperiksa pemilik proyek di HP sungguhan sesudah "Jejak: uji" hijau.
+
+**Keputusan pemilik proyek (13 Des 2026):** `Diterima: JS-27d`, semua temuan yang punya pilihan memakai saran (a). Temuan 1 diterima (konsol awal +2,55 KB, kelebihan 1,35 KB dari batas JS-27d), Temuan 2 dicatat (lalu lintas `sim:beban` diperiksa lagi di uji beban berikutnya), Temuan 3 dipertahankan ("Susunan yang tepat" memakai susunan benar terdekat), dan Temuan 4 hanya catatan.
