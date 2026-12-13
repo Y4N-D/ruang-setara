@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Tahap saat ini | **Semai tambahan Selesai** (23 November 2026). Pemilik proyek mem-commit dan push `JS-05-semai-tambahan.zip`, memeriksa AC-12 di lingkungan uji, lalu membalas "Diterima: semai tambahan". Keputusan Test: Lulus ([laporan](../tests/JS-05-semai-tambahan-hasil.md)). Tidak ada pekerjaan Sesi B yang sedang berjalan. Berikutnya Peninjau memverifikasi JR-24 sampai JR-43 dan menerbitkan K-17 sampai K-40 di konsol ("Yang masih ditunggu" butir 28). [Plan semai tambahan](#plan-semai-tambahan-lanjutan-js-05) disetujui pemilik proyek pada 22 November 2026 ("Setuju: semai tambahan", semua saran a). Ke-24 naskah tambahan (K-17 sampai K-40, di [`tambahan/`](tambahan/NASKAH-TAMBAHAN.md)) disetujui pemilik proyek pada 22 November 2026; giliran terakhir dengan "Setuju: naskah tambahan Z8". [Plan naskah tambahan (K-17 sampai K-40)](#plan-naskah-tambahan-k-17-sampai-k-40) disetujui pemilik proyek pada 22 November 2026 ("Setuju: naskah tambahan", semua saran a). Sebelumnya: naskah pendukung [`refleksi.md`](refleksi.md) dan [`panduan-guru.md`](panduan-guru.md) (20 November 2026), dan **JS-05 Selesai** (10 November 2026; [`specs/JS-05-konten.md`](../specs/JS-05-konten.md), [`tests/JS-05-hasil.md`](../tests/JS-05-hasil.md)) |
-| Pekerjaan | Naskah final 16 kejadian dan rujukannya (selesai 5 November 2026), lalu JS-05: skema konten, bank awal, semai ke D1, dan `content:check:jejak` (selesai 10 November 2026), lalu naskah pendukung untuk JS-11 dan JS-16 (20 November 2026), lalu 24 naskah tambahan K-17 sampai K-40, tiga per zona (Plan dan kedelapan giliran disetujui 22 November 2026), lalu semai tambahan: Plan, spesifikasi, dan Revisi 1-nya disetujui 22 November 2026, kunci aset final dicatat 23 November 2026, lalu Build dan Test selesai dan diterima pemilik proyek 23 November 2026 |
-| Tanggal | 23 November 2026 |
-| Acuan | ZIP repositori `main` dari pemilik proyek, commit `38985d0` (23 November 2026): JS-01 sampai JS-14 dan JS-22 Selesai; JS-15 dan JS-16 belum direncanakan, dan JS-19 (termasuk impor dan ekspor bank) masuk Versi 1.1. ZIP itu sudah memuat semua ZIP Sesi B sampai `kunci-final-semai-tambahan.zip`, aset K-32 dan K-33 beserta A-17 dari Sesi C, serta A-14, A-15, A-16, dan A-18 dari Sesi A. Sesudahnya pemilik proyek mem-commit `JS-05-semai-tambahan.zip` |
-| Berkas yang boleh diubah sesi ini | Semai tambahan (sejak 22 November 2026, Plan semai tambahan disetujui): `docs/jejak-setara/naskah/`, `server/jejak-setara/seed/`, `scripts/jejak-setara/semai.mjs`, berkas berawalan `naskah-` atau `bank-` di `app/jejak-setara/__tests__/konten/`, serta `docs/jejak-setara/specs/JS-05-semai-tambahan.md` dan `docs/jejak-setara/tests/JS-05-semai-tambahan-hasil.md`. Sebelumnya, sesi naskah tambahan (21–22 November 2026): hanya `docs/jejak-setara/naskah/` (pemilik proyek). Giliran 1 menambah folder `naskah/tambahan/` (usulan 6a). Setiap giliran menambah tiga naskah di folder itu serta mengubah `tambahan/NASKAH-TAMBAHAN.md` dan `naskah/STATUS.md`. Batas JS-05 tercatat di "Catatan untuk JS-05". Perubahan berkas lain ditulis di "Permintaan untuk Sesi A" |
+| Tahap saat ini | **Plan PB-2** (13 Desember 2026): entri [Plan PB-2 (K-41 sampai K-56, variasi cara menjawab)](#plan-pb-2-k-41-sampai-k-56-variasi-cara-menjawab) ditulis dan menunggu "Setuju: PB-2". Naskah, semai, dan berkas lain belum dibuat. Sebelumnya: **Semai tambahan Selesai** (23 November 2026). Pemilik proyek mem-commit dan push `JS-05-semai-tambahan.zip`, memeriksa AC-12 di lingkungan uji, lalu membalas "Diterima: semai tambahan". Keputusan Test: Lulus ([laporan](../tests/JS-05-semai-tambahan-hasil.md)). Tidak ada pekerjaan Sesi B yang sedang berjalan. Berikutnya Peninjau memverifikasi JR-24 sampai JR-43 dan menerbitkan K-17 sampai K-40 di konsol ("Yang masih ditunggu" butir 28). [Plan semai tambahan](#plan-semai-tambahan-lanjutan-js-05) disetujui pemilik proyek pada 22 November 2026 ("Setuju: semai tambahan", semua saran a). Ke-24 naskah tambahan (K-17 sampai K-40, di [`tambahan/`](tambahan/NASKAH-TAMBAHAN.md)) disetujui pemilik proyek pada 22 November 2026; giliran terakhir dengan "Setuju: naskah tambahan Z8". [Plan naskah tambahan (K-17 sampai K-40)](#plan-naskah-tambahan-k-17-sampai-k-40) disetujui pemilik proyek pada 22 November 2026 ("Setuju: naskah tambahan", semua saran a). Sebelumnya: naskah pendukung [`refleksi.md`](refleksi.md) dan [`panduan-guru.md`](panduan-guru.md) (20 November 2026), dan **JS-05 Selesai** (10 November 2026; [`specs/JS-05-konten.md`](../specs/JS-05-konten.md), [`tests/JS-05-hasil.md`](../tests/JS-05-hasil.md)) |
+| Pekerjaan | Sejak 13 Desember 2026: Permintaan PB-2 dari Sesi A (spesifikasi JS-27), yaitu 16 naskah K-41 sampai K-56 untuk tujuh bentuk Langkah 1 baru dalam empat giliran (PB-2a sampai PB-2d), lalu semai tambahan kedua (`bank-tambahan-2.json` dan "Paket variasi 8"). Sebelumnya: naskah final 16 kejadian dan rujukannya (selesai 5 November 2026), lalu JS-05: skema konten, bank awal, semai ke D1, dan `content:check:jejak` (selesai 10 November 2026), lalu naskah pendukung untuk JS-11 dan JS-16 (20 November 2026), lalu 24 naskah tambahan K-17 sampai K-40, tiga per zona (Plan dan kedelapan giliran disetujui 22 November 2026), lalu semai tambahan: Plan, spesifikasi, dan Revisi 1-nya disetujui 22 November 2026, kunci aset final dicatat 23 November 2026, lalu Build dan Test selesai dan diterima pemilik proyek 23 November 2026 |
+| Tanggal | 13 Desember 2026 |
+| Acuan | Plan PB-2: salinan `main` dari GitHub, commit `4523af8` ("JS-27d: keputusan temuan", 13 Desember 2026), karena chat ini tidak dilampiri ZIP. JS-27a sampai JS-27d sudah di-commit dan temuannya diterima; lingkungan uji menjalankan protokol 6 dengan tambahan 2, dan produksi masih v1.2. Sebelumnya: ZIP repositori `main` dari pemilik proyek, commit `38985d0` (23 November 2026): JS-01 sampai JS-14 dan JS-22 Selesai; JS-15 dan JS-16 belum direncanakan, dan JS-19 (termasuk impor dan ekspor bank) masuk Versi 1.1. ZIP itu sudah memuat semua ZIP Sesi B sampai `kunci-final-semai-tambahan.zip`, aset K-32 dan K-33 beserta A-17 dari Sesi C, serta A-14, A-15, A-16, dan A-18 dari Sesi A. Sesudahnya pemilik proyek mem-commit `JS-05-semai-tambahan.zip` |
+| Berkas yang boleh diubah sesi ini | PB-2 (sejak 13 Desember 2026, dari pemilik proyek): `docs/jejak-setara/naskah/`, `server/jejak-setara/seed/`, `scripts/jejak-setara/semai.mjs`, berkas berawalan `naskah-` atau `bank-` di `app/jejak-setara/__tests__/konten/`, serta berkas baru `docs/jejak-setara/specs/JS-05-semai-tambahan-2.md` dan `docs/jejak-setara/tests/JS-05-semai-tambahan-2-hasil.md`. Selama Plan hanya `naskah/STATUS.md` yang diubah. Tidak boleh diubah: `PLAN.md`, `specs/JS-27-variasi-jawaban.md`, `naskah/panduan-guru.md`, kode Sesi A, dan berkas Sesi C; perubahan di sana ditulis di "Permintaan untuk Sesi A". Sebelumnya, semai tambahan (sejak 22 November 2026, Plan semai tambahan disetujui): `docs/jejak-setara/naskah/`, `server/jejak-setara/seed/`, `scripts/jejak-setara/semai.mjs`, berkas berawalan `naskah-` atau `bank-` di `app/jejak-setara/__tests__/konten/`, serta `docs/jejak-setara/specs/JS-05-semai-tambahan.md` dan `docs/jejak-setara/tests/JS-05-semai-tambahan-hasil.md`. Sebelumnya, sesi naskah tambahan (21–22 November 2026): hanya `docs/jejak-setara/naskah/` (pemilik proyek). Giliran 1 menambah folder `naskah/tambahan/` (usulan 6a). Setiap giliran menambah tiga naskah di folder itu serta mengubah `tambahan/NASKAH-TAMBAHAN.md` dan `naskah/STATUS.md`. Batas JS-05 tercatat di "Catatan untuk JS-05". Perubahan berkas lain ditulis di "Permintaan untuk Sesi A" |
 
 ## Riwayat
 
@@ -72,6 +72,261 @@
 | 23 Nov 2026 | Permintaan A-14, A-15, A-16, dan A-18 diterapkan | Sesi A menerapkan keempatnya atas permintaan pemilik proyek (commit `38985d0`; `PLAN.md`, "Permintaan Sesi B A-14 sampai A-18"). A-14: peringatan zona padat di penyusun paket konsol, lebih awal dari JS-16. A-15: "Tuli" di `NAMA_DIRI`, beserta angka 16 di `bank-aturan.test.ts`. A-16: catatan semai tambahan di Architecture 10.6 dan bagian 3, serta baris Sesi B di pembagian kerja. A-18: `JEJAK_SEMAI_TANPA_TAMBAHAN` di `server-lokal.mjs`, dengan uji penjaganya di `kerangka.test.ts`. Dengan itu keempat syarat KT-B15a terpenuhi |
 | 23 Nov 2026 | Build dan Test semai tambahan | Diuji di atas ZIP `main` commit `38985d0`, tanpa simulasi. `content:check:jejak`: 12 berkas, 386 uji lulus. `test:jejak`: 80 berkas, 1.306 uji lulus. `test:jejak:server`: 11 berkas, 65 uji lulus. `build:jejak` berhasil, dan ESLint serta `tsc --noEmit` bersih. Semai lokal sungguhan dengan wrangler 4.92.0 sesuai AC-11 dan AC-14, dan `--sql` sama persis dengan `main`. Ketiga paket tidak memicu peringatan zona padat A-14. Keputusan Lulus ([laporan](../tests/JS-05-semai-tambahan-hasil.md)); AC-12 diperiksa pemilik proyek sesudah push. ZIP `JS-05-semai-tambahan.zip` diserahkan |
 | 23 Nov 2026 | Semai tambahan Selesai | Pemilik proyek mem-commit dan push `JS-05-semai-tambahan.zip`, memeriksa AC-12, lalu membalas "Diterima: semai tambahan". Artinya "Jejak: uji" hijau, K-17 sampai K-40 ada di konsol uji dengan status Siap tinjau, JR-24 sampai JR-43 belum diverifikasi, dan Paket lanjutan 24 serta Paket lengkap 40 ada. Laporan uji dan spesifikasi mencatat AC-12 lulus |
+| 13 Des 2026 | Plan PB-2 | Atas permintaan pemilik proyek, entri "Plan PB-2 (K-41 sampai K-56, variasi cara menjawab)" ditulis dari salinan `main` commit `4523af8`: pembagian 16 naskah per zona dan bentuk, tokoh, 12 rujukan lama dan 14 rujukan baru JR-44 sampai JR-57 (berstatus belum, perlu verifikasi), format naskah per bentuk, urutan giliran PB-2a sampai PB-2d, susunan "Paket variasi 8", usulan KT-B21 sampai KT-B30, dan Permintaan A-19 yang diajukan bila Plan disetujui. Pemeriksaan: `content:check:jejak` 13 berkas, 401 uji lulus; nomor pasal rujukan baru dicari di sumber resmi dan sekunder (satu koreksi: kewajiban masyarakat di UU 43/2007 ada di Pasal 6, bukan Pasal 8). Temuan yang perlu dijawab: kejadian percobaan AC-19 JS-27 di konsol uji mungkin sudah memakai kode K-41 ke atas (usulan 8). Menunggu "Setuju: PB-2". Hanya `naskah/STATUS.md` yang diubah |
+
+## Plan PB-2 (K-41 sampai K-56, variasi cara menjawab)
+
+Entri Plan untuk Permintaan PB-2 dari Sesi A (spesifikasi JS-27, bagian "Permintaan untuk Sesi B (PB-2)"): 16 naskah kejadian baru, K-41 sampai K-56, untuk tujuh bentuk Langkah 1 baru, lalu semai tambahan kedua `server/jejak-setara/seed/bank-tambahan-2.json` dengan paket aktif "Paket variasi 8" (templat AGENTS 12.1). Plan ini hanya mengubah `naskah/STATUS.md`. Naskah, semai, spesifikasi, dan laporan baru dibuat sesudah pemilik proyek membalas "Setuju: PB-2".
+
+Semua rujukan baru berstatus **belum** dan bercatatan **perlu verifikasi**. Nomor pasalnya sudah dicari di sumber saat Plan ini disusun (bagian "Hasil percobaan dan pemeriksaan", butir 3), tetapi itu baru pra-pemeriksaan. Bunyi lengkapnya dibaca lagi di giliran masing-masing (KT-B7), dan tanda Terverifikasi hanya diberikan Peninjau di konsol sesudah mencocokkan dengan JDIH.
+
+| | |
+|---|---|
+| Status | **Direncanakan (13 Des 2026)**: menunggu "Setuju: PB-2" |
+| Memenuhi | Isi bank untuk JFR-15, JFR-16, dan JFR-45 dengan bentuk Langkah 1 baru (JS-27, JFR-16 dan JFR-31 diubah), serta paket untuk JFR-46 |
+| Bergantung pada | JS-27a sampai JS-27d di `main` (commit `4523af8`, 13 Des 2026), temuannya diterima pemilik proyek; semai bank awal dan semai tambahan pertama (Selesai 23 Nov 2026), karena naskah baru memakai ulang JR-28, JR-31, dan JR-35 dari bank tambahan pertama |
+| Berkas yang dibuat atau diubah | Sekarang: `naskah/STATUS.md`. Sesudah disetujui, per giliran: `naskah/tambahan/K-41.md` sampai `K-56.md`, berkas baru `naskah/tambahan/NASKAH-TAMBAHAN-2.md` (usulan 4), tangkapan layar pratinjau (usulan 10), dan `naskah/STATUS.md`. Sesudah PB-2d: baru `server/jejak-setara/seed/bank-tambahan-2.json`, `specs/JS-05-semai-tambahan-2.md`, `tests/JS-05-semai-tambahan-2-hasil.md`, dan uji `naskah-tambahan-2-cocok.test.ts` serta `bank-tambahan-2.test.ts`; diubah `scripts/jejak-setara/semai.mjs` dan pembantu uji `naskah-urai.ts`. `bank-awal.json`, `bank-tambahan-1.json`, keluaran SQL keduanya, naskah K-01 sampai K-40, `NASKAH.md`, dan `NASKAH-TAMBAHAN.md` tidak diubah |
+| Migrasi D1 | Tidak ada; bentuk baru tersimpan di `isi_json` (JS-27, P-41) |
+| Pesan protokol baru atau berubah | Tidak ada. Ruang yang memakai kejadian ini memerlukan HP dengan `PROTOKOL_TAMBAHAN` 2 (JS-27, P-44), yang sudah berjalan di lingkungan uji |
+| Aset yang dibutuhkan | Tidak ada aset baru. Semua tokoh memakai kunci yang sudah ada di `KUNCI_ASET_DISETUJUI`; benda lain hanya disebut di teks |
+| Hasil percobaan risiko | Bagian "Hasil percobaan dan pemeriksaan" di bawah |
+| Keputusan terbuka | KT-B21 sampai KT-B30 (usulan 1 sampai 10). Usulan 11 berupa Permintaan A-19. Pertanyaan untuk pemilik proyek di bagian "Yang perlu dijawab di gerbang ini" |
+| Dependensi baru | Tidak ada |
+| Risiko | Bagian "Risiko" di bawah |
+| Ukuran | L: 16 naskah dalam empat giliran, 14 rujukan baru, format naskah per bentuk, semai tambahan kedua dengan spesifikasi, Build, dan Test |
+
+### Hasil percobaan dan pemeriksaan
+
+Dikerjakan 13 Desember 2026 pada salinan `main` commit `4523af8` ("JS-27d: keputusan temuan") di luar repositori; repositori tidak diubah.
+
+1. **Titik awal hijau.** `install --frozen-lockfile` (Node 22.23.5, pnpm 11.25.0) lalu `content:check:jejak`: 13 berkas, 401 uji lulus. Angka ini menjadi pembanding di Test semai tambahan kedua.
+2. **Bentuk sudah diterima mesin.** Skema isi (`inti/konten/skema.ts`) dan pratinjau (`pemain/pratinjau.ts`) sudah menerima ketujuh bentuk (Catatan Build JS-27d butir 1), jadi naskah bisa dipratinjau dengan `?pratinjau=1` tanpa kode baru. Batas panjang per isian sudah ada di `PANJANG_KONTEN`. Tidak ada permintaan perubahan kode untuk Sesi A.
+3. **Pra-pemeriksaan pasal untuk Plan.** Nomor setiap rujukan baru di bagian "Rujukan baru" dicari di naskah resmi atau, bila naskah resmi belum terbaca, di sumber sekunder (kolom "Yang perlu dicek"). Satu koreksi dari ingatan awal: kewajiban masyarakat dalam UU 43/2007 ada di **Pasal 6 ayat (1)**, bukan Pasal 8; Pasal 8 berisi kewajiban pemerintah daerah. Dua nomor baru terbaca dari sumber sekunder saja, yaitu Pasal 277 UU 17/2023 (kewajiban pasien) dan Pasal 19 ayat (3) UU 24/2011 (iuran peserta bukan pekerja), jadi keduanya dibaca langsung di giliran masing-masing.
+4. **Huruf kapital.** Daftar `NAMA_DIRI` berisi 16 kata (Bapak, Bayu, Bu, Dimas, Gita, Ibu, Komang, Made, Nara, Nenek, Pak, Raka, Ratih, Sinta, Tuli, Wayan). Kata seperti "Indonesia Raya", "Puskesmas", atau "Bhabinkamtibmas" di tengah kalimat memicu peringatan `KAPITAL_TENGAH`, sedangkan uji bank mewajibkan 0 peringatan. Karena itu naskah memakai "lagu kebangsaan", "puskesmas", dan "polisi yang bertugas di desa". Singkatan huruf besar (RT, JKN, TPS, PBB) tidak memicu peringatan.
+5. **Semai.** `semai.mjs` menulis satu bank tambahan saja (`JALUR_TAMBAHAN` = `bank-tambahan-1.json`, penanda `semai_tambahan_1`), jadi semai tambahan kedua perlu perubahan di berkas itu (usulan 9). `bacaBank` di `semai.mjs` hanya memeriksa bentuk dasar; pemeriksaan isi per bentuk dijalankan `content:check:jejak`.
+6. **Kode yang mungkin sudah terpakai di konsol uji.** Pemeriksaan manual AC-19 JS-27 (spesifikasi JS-27, "Manual di lingkungan uji", langkah 1) meminta pemilik proyek membuat satu kejadian berbentuk baru di konsol untuk setiap bagian. Konsol memberi kejadian baru kode terbesar ditambah satu, jadi kejadian percobaan itu memakai **K-41, K-42, dan seterusnya**. Bila sudah ada, semai tambahan kedua tertunda (pola semua atau tidak sama sekali, KT-B16) sampai kejadian itu dihapus. Kejadian yang sudah dipakai ruang tidak bisa dihapus (konsol menjawab `MASIH_DIPAKAI`). Pemilik proyek perlu memeriksanya sebelum giliran PB-2a ditulis (usulan 8).
+7. **Kejadian uji K-901 sampai K-907** ada di `e2e/jejak-setara/data/kejadian-variasi.json` dan tidak pernah disemai. Isinya dipakai sebagai contoh bentuk, tetapi temanya tidak diulang: tema ibadah (K-901, K-906), menjaga adik (K-902), boncengan Dimas (K-903), sampah (K-904), melapor perundungan (K-905), dan Wayan bersekolah (K-907) tidak dipakai lagi.
+8. **Peta.** "Paket variasi 8" berisi satu kejadian per zona, jadi di ruang lebih dari 50 pemain memakai 2 dari 12 titik per zona. Gabungan ke-16 kejadian baru (dua per zona) memakai 4 dari 12 titik. Keduanya jauh di bawah batas aman 6 kejadian per zona (Plan naskah tambahan, hasil percobaan 1).
+9. **Kemiripan.** Setiap tema dibandingkan dengan K-01 sampai K-40 menurut topik, latar, dan arah pelajarannya. Lima tema masih bersinggungan dengan kejadian lama, dan bedanya ditulis di kolom catatan: K-42 dengan K-17, K-47 dengan K-06, K-51 dengan K-30, K-52 dengan K-25 dan K-26, serta K-55 dengan K-19.
+10. **Latar.** Setiap tema terjadi di latar yang ada di semua titik zonanya (tabel latar di `NASKAH.md`).
+
+### Pembagian zona dan bentuk
+
+Setiap zona mendapat tepat dua naskah, dan tidak ada dua bentuk sama di satu zona. "Dua pilihan" dipakai empat kali (dua Benar atau salah dan dua "Siapa yang benar?") di empat zona berbeda.
+
+| Zona | Naskah pertama | Naskah kedua |
+|---|---|---|
+| Z1 Rumah dan gang | K-41 Dua pilihan (Benar atau salah) | K-55 Susun kata |
+| Z2 Sekolah | K-42 Pilih kalimat | K-51 Urutkan |
+| Z3 Jalan dan halte | K-43 Dua pilihan ("Siapa yang benar?") | K-47 Kelompokkan |
+| Z4 Pasar | K-44 Pilih kalimat | K-52 Pasangkan |
+| Z5 Balai warga | K-45 Dua pilihan (Benar atau salah) | K-53 Urutkan |
+| Z6 Taman, sungai, dan pantai | K-48 Pilih beberapa | K-49 Kelompokkan |
+| Z7 Puskesmas dan kantor desa | K-46 Dua pilihan ("Siapa yang benar?") | K-50 Pilih beberapa |
+| Z8 Pojok gawai | K-54 Pasangkan | K-56 Susun kata |
+
+Jumlah per bentuk: Dua pilihan 4, Pilih kalimat 2, Pilih beberapa 2, Kelompokkan 2, Urutkan 2, Pasangkan 2, dan Susun kata 2.
+
+### Daftar naskah
+
+Kode mengikuti urutan giliran (usulan 3). Judul paling banyak 32 karakter (dihitung: 18–30). Tokoh dan set tokoh masih usulan; set finalnya ditulis di naskah giliran masing-masing.
+
+| Kode | Giliran | Zona | Bentuk | Judul | Inti kejadian | Langkah 1 / Jenis | Tokoh (kunci `setTokoh`) | Rujukan | Catatan |
+|---|---|---|---|---|---|---|---|---|---|
+| K-41 | PB-2a | Z1 | Dua pilihan, Benar atau salah (pernyataan **Salah**) | Pajak dan jalan gang | Tetangga kesal karena jalan gang berlubang belum diperbaiki, lalu berkata akan berhenti membayar pajak bumi dan bangunan sampai jalannya diperbaiki | Pernyataan: "Warga boleh berhenti membayar pajak bila jalan di depan rumahnya belum diperbaiki." / Pengabaian kewajiban | Tetangga (`npc_warga1_bawah_menunjuk`) | JR-44, JR-45, JR-11 | Keluhannya wajar dan tidak dipermalukan. Pilihan tepat Langkah 2: tetap membayar sambil menyampaikan keluhan lewat RT atau musyawarah desa. Hak di kartu dampak: menyampaikan pendapat dan keluhan; kewajiban: membayar pajak |
+| K-42 | PB-2a | Z2 | Pilih kalimat | Mengobrol saat lagu kebangsaan | Upacara Senin dimulai, petugas meminta peserta bersikap sempurna, tetapi dua teman di barisan belakang tetap mengobrol sambil memainkan topi saat lagu kebangsaan dinyanyikan | "Kalimat mana yang menunjukkan kewajiban yang diabaikan?" (kalimat ke-2) / Pengabaian kewajiban | Teman (`npc_siswa6_bawah_diam`); petugas upacara hanya disebut di teks | JR-46 | Beda dengan K-17: K-17 tentang keadaan bendera, K-42 tentang sikap saat lagu kebangsaan. Kalimat ketiga dibuat wajar (bukan pengecoh yang jelas salah) |
+| K-43 | PB-2a | Z3 | Dua pilihan, "Siapa yang benar?" | Bangku halte untuk siapa? | Bangku halte penuh remaja, sementara seorang nenek berdiri menunggu angkot. Sinta dan Wayan berbeda pendapat | "Siapa yang benar?" A: "Wayan: Bangku halte milik siapa saja yang datang lebih dulu." B (benar): "Sinta: Orang yang lebih membutuhkan, seperti nenek, perlu didahulukan." / Pengabaian kewajiban | Sinta, Wayan, nenek (`npc_sinta_bawah_diam`, `npc_wayan_bawah_diam`, `npc_nenek_bawah_diam`) | JR-07, JR-04 | Tanpa rujukan baru. Pendapat Wayan masuk akal bagi siswa (siapa cepat dia dapat). Beda dengan K-06: bukan menyeberang, tetapi berbagi fasilitas umum |
+| K-44 | PB-2a | Z4 | Pilih kalimat | Uang kembalian palsu | Temanmu yang menjaga lapak keluarganya menerima uang lima puluh ribuan yang ternyata palsu. Ia ingin memakainya untuk membayar di lapak lain agar tidak rugi | "Kalimat mana yang menunjukkan kewajiban yang hendak diabaikan?" (kalimat ke-3) / Pengabaian kewajiban | Teman penjaga lapak (`npc_siswa4_bawah_diam`) | JR-47, JR-05 | Beda dengan K-28 (menolak uang koin): undang-undangnya sama, larangannya lain. Temanmu tidak disalahkan karena tertipu; pilihan tepat Langkah 2: tidak membelanjakannya dan menanyakan cara melapor ke bank atau polisi bersama orang tua |
+| K-45 | PB-2a | Z5 | Dua pilihan, Benar atau salah (pernyataan **Benar**) | Siapa yang menjaga kampung? | Sandal dan helm warga beberapa kali hilang di bale. Polisi yang bertugas di desa datang membantu warga menghidupkan lagi ronda, tetapi ada warga yang menganggap keamanan hanya urusan polisi | Pernyataan: "Menjaga keamanan lingkungan juga hak dan kewajiban warga, bukan hanya tugas polisi." / Pengabaian kewajiban | Polisi (`npc_polisi_bawah_diam`), warga (`npc_warga2_bawah_diam`) | JR-48 | Polisi digambarkan membantu, dan polisi tetap kekuatan utama (Pasal 30 ayat (2)). Remaja tidak ikut ronda malam; pilihan tepat Langkah 2 membantu sesuai umur (jadwal, mengingatkan keluarga), dan pilihan berisiko mengejar pencuri sendiri |
+| K-46 | PB-2a | Z7 | Dua pilihan, "Siapa yang benar?" | Malu bertanya soal obat | Nenek baru diperiksa di puskesmas, tetapi belum paham cara meminum obatnya dan malu bertanya. Nara dan Dimas berbeda pendapat | "Siapa yang benar?" A (benar): "Nara: Nenek boleh bertanya kepada petugas sampai paham." B: "Dimas: Jangan bertanya, nanti petugasnya terganggu." / Pelanggaran hak | Nara, Dimas, nenek (`npc_nara_bawah_diam`, `npc_dimas_bawah_diam`, `npc_nenek_bawah_diam`) | JR-49, JR-13 | Petugas digambarkan membantu begitu ditanya. Naskah tidak memberi saran medis apa pun, hanya hak bertanya. Dimas digambarkan sungkan, bukan nakal |
+| K-47 | PB-2b | Z3 | Kelompokkan (label **Hak** dan **Kewajiban**, 2 dan 2) | Menyeberang lewat mana? | Gita dan temannya hendak berlari menyeberang di tengah jalan dekat halte, padahal ada trotoar dan zebra cross beberapa langkah dari situ | "Mana yang hak pejalan kaki, mana yang kewajibannya?" / Pengabaian kewajiban | Gita, anak SD (`npc_gita_bawah_diam`, `npc_anak2_bawah_diam`) | JR-50, JR-19 | Beda dengan K-06: K-06 menanyakan kewajiban pengendara mendahulukan penyeberang, K-47 menanyakan kewajiban pejalan kaki sendiri. Contoh pernyataan: "Mendapat trotoar dan tempat menyeberang" (Hak), "Menyeberang di tempat penyeberangan" (Kewajiban) |
+| K-48 | PB-2b | Z6 | Pilih beberapa (**2 benar**) | Komunitas skateboard diusir | Komunitas skateboard remaja berlatih di sudut taman yang sepi. Seorang bapak meminta mereka pergi dan melarang remaja berkumpul di taman, karena pernah melihat orang jatuh di jalur lari | "Mana saja hak komunitas itu di taman?" Benar: berkumpul bersama di ruang publik; menyampaikan pendapat kepada pengelola taman. Keliru: meluncur di jalur lari kapan saja; melarang warga lain memakai sudut itu / Pelanggaran hak | Remaja (`npc_siswa1_bawah_diam`), bapak (`npc_warga2_bawah_diam`) | JR-11, JR-15, JR-04 | Tanpa rujukan baru. Kekhawatiran bapak itu masuk akal; pilihan tepat Langkah 2: menjelaskan dengan sopan dan menawarkan aturan bersama lewat pengelola taman. Beda dengan K-12: K-12 tentang remaja yang menguasai lapangan, K-48 tentang remaja yang hendak diusir |
+| K-49 | PB-2b | Z6 | Kelompokkan (label **Hak** dan **Kewajiban**, 1 dan 3) | Perpustakaan keliling | Mobil perpustakaan keliling datang ke taman setiap Minggu. Buku yang dipinjam Komang basah terkena hujan, dan temannya menyarankan diam saja saat mengembalikan | "Mana yang hak peminjam, mana yang kewajibannya?" / Pengabaian kewajiban | Komang, petugas perpustakaan (`npc_komang_bawah_diam`, `npc_warga1_bawah_diam`) | JR-51 | Komang digambarkan jujur dan bermartabat, dan yang menyarankan diam adalah teman tanpa nama di teks. Sebaran 1 dan 3 dipilih agar jawaban tidak bisa ditebak dari pola "selalu dua-dua" |
+| K-50 | PB-2b | Z7 | Pilih beberapa (**3 benar**) | Iuran JKN saat sehat | Di halaman puskesmas, tetangga berkata iuran jaminan kesehatan sebaiknya dibayar hanya saat sakit, karena rugi membayar saat sehat | "Mana saja yang benar tentang iuran JKN?" Benar: wajib dibayar setiap bulan walau sedang sehat; iuran yang sehat ikut membantu peserta yang sakit; ada peserta yang iurannya dibayar pemerintah. Keliru: cukup dibayar saat sakit / Pengabaian kewajiban | Ibu (ibu Nara), tetangga (`npc_ibu_bawah_diam`, `npc_warga3_bawah_diam`) | JR-52, JR-53 | Kepekaan: keluarga yang tidak mampu tidak disalahkan; pilihan ketiga menyebut bantuan iuran (UU 24/2011, Pasal 1 angka 7 hanya sebagai latar). Tanpa angka iuran dan tanpa nama kelas layanan |
+| K-51 | PB-2c | Z2 | Urutkan | Simulasi gempa di sekolah | Sekolah mengadakan simulasi gempa, tetapi beberapa teman menganggapnya bercanda karena "cuma latihan" | "Urutkan langkah saat gempa di kelas." Lindungi kepala di bawah meja → tunggu sampai guncangan berhenti → keluar kelas dengan tertib tanpa berlari → berkumpul di titik kumpul / Pengabaian kewajiban | Bu Ratih, Sinta (`npc_ratih_bawah_diam`, `npc_sinta_bawah_diam`) | JR-35 | Tanpa rujukan baru. Beda dengan K-30: K-30 tentang mengikuti tanda bahaya banjir yang sungguhan, K-51 tentang urutan menyelamatkan diri dan latihan yang dianggap remeh. Urutan langkah dicocokkan dengan panduan resmi BNPB atau Kemendikdasmen di giliran PB-2c |
+| K-52 | PB-2c | Z4 | Pasangkan | Lapak sayur yang jujur | Wayan membantu lapak sayur orang tuanya. Pedagang di sebelah mengajarinya cara berdagang yang jujur, lalu Wayan tergoda menaruh tomat yang mulai busuk di bawah tomat yang segar | "Pasangkan hak pembeli dengan kewajiban penjual yang memenuhinya." Kiri: tahu keadaan barang yang dibeli; diperlakukan sama seperti orang lain; mendapat sayur seharga yang dibayar. Kanan: memberi keterangan yang jujur; tidak membeda-bedakan pembeli; menukar barang yang tidak sesuai janji; (tidak berpasangan) menjual dengan harga paling murah / Pengabaian kewajiban | Wayan, pedagang (`npc_wayan_bawah_diam`, `npc_pedagang_bawah_diam`) | JR-54, JR-31 | Pedagang digambarkan jujur dan membantu, agar Z4 tidak selalu menampilkan pedagang yang bersalah. Beda dengan K-25 dan K-26: keduanya tentang konsumen yang dirugikan, K-52 tentang hak dan kewajiban yang saling berpasangan. Kata yang sama (5 huruf atau lebih) antara butir kiri dan pasangannya dihindari (`KATA_SAMA`) |
+| K-53 | PB-2c | Z5 | Urutkan | Pertama kali ke TPS | Bale menjadi TPS. Bayu, yang baru pindah dan pertama kali memilih, bertanya urutan memilih dan apakah boleh memotret surat suaranya untuk kenang-kenangan | "Urutkan langkah memilih di TPS." Serahkan undangan dan KTP-el → terima surat suara saat dipanggil → coblos di bilik suara → masukkan surat suara ke kotak, celup jari ke tinta / Pengabaian kewajiban | Bayu, petugas TPS (`npc_bayu_bawah_diam`, `npc_warga1_bawah_diam`) | JR-55 | Netral: tanpa nama calon, partai, warna, atau jenis pemilihan tertentu. Bayu hanya bertanya, jadi tetap netral dan tidak bersalah. Larangan memotret surat suara ada di peraturan KPU, bukan undang-undang, jadi hanya disebut sebagai latar di catatan dan dicek di giliran PB-2c |
+| K-54 | PB-2c | Z8 | Pasangkan | Video tugas di warung | Kamu dan teman merekam video tugas kelompok di warung berwifi. Teman ingin mengunggahnya dengan wajah pengunjung lain dan memakai gambar dari internet tanpa menyebut pembuatnya | "Pasangkan kebiasaan daring dengan hak orang lain yang dijaganya." Kiri: meminta izin sebelum mengunggah wajah orang; mencantumkan nama pembuat gambar; memeriksa kabar sebelum membagikannya. Kanan: perlindungan diri pribadi; hak moral pencipta; memperoleh informasi yang benar; (tidak berpasangan) hak atas pendidikan / Pengabaian kewajiban | Nara, teman (`npc_nara_bawah_diam`, `npc_siswa3_bawah_diam`) | JR-05, JR-28, JR-14 | Tanpa rujukan baru. Tanpa nama aplikasi. Beda dengan K-15 dan K-22: keduanya tentang satu pelanggaran, K-54 tentang kebiasaan yang menjaga tiga hak berbeda |
+| K-55 | PB-2d | Z1 | Susun kata | Antre di keran umum | Musim kemarau, air keran umum di ujung gang mengalir kecil. Seorang tetangga mengisi banyak jeriken untuk mencuci motor, sementara ibu yang menggendong bayi menunggu giliran mengambil air minum | Awalan: "Setiap warga berhak". Kepingan: atas · air · bersih · untuk · kebutuhan · sehari-hari (satu susunan benar) / Pelanggaran hak | Tetangga, ibu menggendong bayi (`npc_warga2_bawah_diam`, `npc_ibubayi_bawah_diam`) | JR-56, JR-04 | Tetangga tidak dipermalukan; pilihan tepat Langkah 2: mengusulkan dengan sopan giliran untuk kebutuhan minum lebih dulu. Beda dengan K-19 (gang tertutup pasir): K-55 tentang berbagi air untuk kebutuhan pokok |
+| K-56 | PB-2d | Z8 | Susun kata | Ajakan judi daring | Di warung berwifi, teman memperlihatkan "game" yang menjanjikan uang bila mengisi saldo, lalu mengajakmu membagikan tautannya agar ia mendapat bonus | Awalan: "Setiap orang dilarang". Kepingan: menyebarkan · tautan · yang · berisi · perjudian (satu susunan benar) / Pengabaian kewajiban | Teman (`npc_siswa2_bawah_diam`) | JR-57, JR-01 | **Keselamatan anak.** Tanpa nama situs, aplikasi, cara bermain, atau angka; teman tidak dipermalukan; pilihan tepat Langkah 2: tidak membagikan dan bercerita kepada orang tua atau guru |
+
+Pilihan Langkah 1 di tabel ini adalah arah isi, bukan teks final. Teks final, umpan balik, Langkah 2, dan kartu dampak ditulis di giliran masing-masing dengan batas panjang P-2 sampai P-9.
+
+### Aturan per bentuk yang dipenuhi
+
+| Aturan PB-2 | Cara dipenuhi |
+|---|---|
+| Dua pilihan Benar atau salah: dua naskah, satu pernyataan Benar dan satu Salah, tanpa sangkalan ganda | K-45 Benar dan K-41 Salah; kedua pernyataan berupa satu kalimat tanpa "tidak … tidak" |
+| Dua pilihan "Siapa yang benar?": teks "{Nama}: …" paling banyak 90 karakter, kedua tokoh di set tokoh, pendapat keliru masuk akal | K-43 (Sinta dan Wayan) dan K-46 (Nara dan Dimas). Pilihan benar di 1b (K-43) dan 1a (K-46), karena bentuk ini tidak diacak |
+| Pilih kalimat: situasi tepat 3 kalimat, setiap kalimat paling banyak 160 karakter, kalimat lain bagian cerita yang wajar | K-42 (benar kalimat ke-2) dan K-44 (benar kalimat ke-3); tidak ada pengecoh yang jelas salah |
+| Pilih beberapa: "Mana saja …?", satu soal 2 benar dan satu 3 benar, petunjuk tidak menyebut jumlah | K-48 (2 benar) dan K-50 (3 benar). Umpan balik setiap pilihan ditulis agar masuk akal saat dipilih maupun dilewati |
+| Kelompokkan: empat pernyataan paling banyak 70 karakter, sedikitnya satu naskah berlabel Hak dan Kewajiban | K-47 dan K-49 keduanya berlabel Hak dan Kewajiban (usulan 1 menyebut alternatifnya) |
+| Urutkan: hanya tindakan yang urutannya benar-benar satu | K-51 (urutan menyelamatkan diri saat gempa) dan K-53 (urutan memilih di TPS); keduanya dicocokkan dengan panduan resmi di giliran PB-2c |
+| Pasangkan: tiga butir kiri, empat butir kanan, satu tidak berpasangan, tanpa kata sama 5 huruf atau lebih | K-52 dan K-54; setiap naskah diperiksa `periksaKejadian` agar tanpa peringatan `KATA_SAMA` |
+| Susun kata: kalimat dari kartu dampak, semua susunan lain yang tetap benar ditulis | K-55 dan K-56; kepingan dipilih agar hanya ada satu susunan benar, dan bila ternyata ada susunan lain yang tetap benar, susunan itu ikut ditulis (paling banyak 3) |
+
+Pegangan gaya dan panjang pilihan (KT-B6) tetap berlaku untuk bentuk yang punya pilihan sejajar: selisih panjang paling banyak 20 karakter di Dua pilihan "Siapa yang benar?" dan Pilih beberapa, dan 35 karakter di Langkah 2. Posisi pilihan tepat Langkah 2 dibagi rata: 2a dan 2b masing-masing 5 kali, 2c 6 kali.
+
+### Peninjauan khusus dan kepekaan
+
+| Kode | Alasan | Yang dijaga |
+|---|---|---|
+| K-56 | Keselamatan anak (peninjauan khusus) | Tanpa nama situs, aplikasi, cara bermain, atau jumlah uang; tidak ada pilihan yang memuji keuntungan; teman tidak dipermalukan |
+| K-53 | Pemilihan umum | Netral; tanpa calon, partai, warna, atau tahun pemilihan; Bayu tidak bersalah |
+| K-41 | Pajak | Tidak menyalahkan warga yang mengeluh; keluhannya diarahkan ke jalur yang benar |
+| K-50 | Jaminan kesehatan | Tidak menyalahkan keluarga tidak mampu; tanpa angka iuran |
+| K-46 | Kesehatan | Tanpa saran medis atau nama obat; petugas membantu |
+| K-45 | Polisi | Polisi digambarkan membantu; remaja tidak diminta ikut ronda malam |
+| K-49 | Komang | Komang jujur dan bermartabat, bukan pelaku |
+
+Agama, suku, dan disabilitas: tidak ada tema baru.
+
+### Rujukan yang dipakai ulang
+
+Rujukan ini sudah ada di pustaka konsol. Cukup pastikan isinya cocok dengan kejadian baru.
+
+| JR | Teks rujukan | Dipakai di | Kecocokan |
+|---|---|---|---|
+| JR-01 | Pasal 28B ayat (2) UUD NRI 1945 | K-56 | Perlindungan anak dari bahaya judi daring |
+| JR-04 | Pasal 28J ayat (1) UUD NRI 1945 | K-43, K-48, K-55 | Kewajiban menghormati hak orang lain |
+| JR-05 | Pasal 28G ayat (1) UUD NRI 1945 | K-44, K-54 | Perlindungan harta benda (K-44) dan diri pribadi (K-54) |
+| JR-07 | Pasal 28H ayat (2) UUD NRI 1945 | K-43 | Kemudahan dan perlakuan khusus bagi yang membutuhkan |
+| JR-11 | Pasal 28E ayat (3) UUD NRI 1945 | K-41, K-48 | Menyampaikan pendapat (K-41) serta berkumpul dan berpendapat (K-48) |
+| JR-13 | Pasal 28H ayat (1) UUD NRI 1945 | K-46 | Hak atas pelayanan kesehatan |
+| JR-14 | Pasal 28F UUD NRI 1945 | K-54 | Hak memperoleh informasi |
+| JR-15 | Pasal 28J ayat (2) UUD NRI 1945 | K-48 | Pembatasan hak demi hak orang lain dan ketertiban umum |
+| JR-19 | UU No. 22 Tahun 2009 tentang LLAJ, Pasal 131 ayat (2) | K-47 | Pejalan kaki didahulukan di tempat penyeberangan |
+| JR-28 | UU No. 28 Tahun 2014, Pasal 5 ayat (1) huruf a | K-54 | Hak moral pencipta mencantumkan namanya |
+| JR-31 | UU No. 8 Tahun 1999, Pasal 4 huruf b dan Pasal 7 huruf g | K-52 | Barang sesuai nilai tukar, dan penggantian bila tidak sesuai |
+| JR-35 | UU No. 24 Tahun 2007, Pasal 26 ayat (1) huruf a dan Pasal 27 huruf b | K-51 | Rasa aman, dan kewajiban ikut kegiatan penanggulangan bencana |
+
+### Rujukan baru (perlu verifikasi)
+
+Nomor JR-44 sampai JR-57 diberikan menurut kejadian pertama yang memakainya, seperti KT-B3. Teks rujukan masih usulan dan mengikuti gaya KT-B4; teks finalnya ditulis di naskah giliran masing-masing. Kolom "Yang dibutuhkan kejadian" adalah isi yang harus ada di pasal itu, bukan kutipan bunyi pasal. Status semua rujukan **belum**, dengan catatan **perlu verifikasi**.
+
+| JR | Teks rujukan (usulan) | Dipakai di | Tautan | Yang dibutuhkan kejadian | Yang perlu dicek |
+|---|---|---|---|---|---|
+| JR-44 | Pasal 23A UUD NRI 1945 | K-41 | https://peraturan.go.id (UUD Perubahan Ketiga, 2001) | Pajak dan pungutan lain yang bersifat memaksa untuk keperluan negara diatur dengan undang-undang | Pasal 23A ditambahkan Perubahan Ketiga; cocokkan bunyinya di naskah perubahan itu |
+| JR-45 | UU No. 1 Tahun 2022, Pasal 1 angka 21 | K-41 | https://peraturan.go.id/files/uu1-2022bt.pdf · https://jdih.kemenkeu.go.id/dok/uu-1-tahun-2022/view | Pajak daerah adalah kontribusi wajib yang bersifat memaksa, tanpa imbalan secara langsung, dan dipakai untuk keperluan daerah | Pra-Plan: bunyi angka 21 terbaca di salinan peraturan.go.id dan JDIH Kemenkeu. Pajak bumi dan bangunan perdesaan dan perkotaan termasuk pajak daerah (dicek di giliran PB-2a) |
+| JR-46 | UU No. 24 Tahun 2009, Pasal 62 dan Pasal 65 | K-42 | https://peraturan.bpk.go.id/Details/38661/uu-no-24-tahun-2009 | Setiap orang yang hadir saat lagu kebangsaan diperdengarkan atau dinyanyikan wajib berdiri tegak dengan sikap hormat (Pasal 62), serta hak dan kewajiban memelihara dan menggunakan lagu kebangsaan (Pasal 65) | Pra-Plan: bunyi Pasal 62 terbaca di sumber sekunder (Hukumonline). Pasal 65 juga dipakai JR-24; pilihan memakai ulang JR-24 ada di usulan 5. Pasal 66 sampai 71 dicabut UU 1/2023, jadi naskah tidak menyebut sanksi |
+| JR-47 | UU No. 7 Tahun 2011, Pasal 26 ayat (3) | K-44 | https://peraturan.bpk.go.id/Details/39182/uu-no-7-tahun-2011 · https://jdih.kemenkeu.go.id/fulltext/2011/7TAHUN2011UU.htm | Larangan mengedarkan atau membelanjakan rupiah yang diketahui palsu | Pra-Plan: bunyi ayat (3) terbaca di salinan naskah UU. Pastikan tidak diubah UU 4/2023 (P2SK); pidana Pasal 36 hanya latar |
+| JR-48 | Pasal 30 ayat (1) dan ayat (2) UUD NRI 1945 | K-45 | https://peraturan.go.id/files/UUD+1945+Perubahan+Kedua.pdf | Hak dan kewajiban setiap warga negara ikut serta dalam usaha pertahanan dan keamanan negara; polisi dan TNI kekuatan utama, rakyat kekuatan pendukung | Bunyi Pasal 30 hasil Perubahan Kedua (2000) |
+| JR-49 | UU No. 17 Tahun 2023, Pasal 276 huruf a dan huruf b serta Pasal 277 | K-46 | https://peraturan.bpk.go.id/Details/258028/uu-no-17-tahun-2023 | Hak pasien mendapat informasi tentang kesehatannya dan penjelasan yang memadai tentang layanan yang diterima (Pasal 276), serta kewajiban pasien mematuhi nasihat dan petunjuk tenaga kesehatan (Pasal 277) | Pra-Plan: Pasal 276 terbaca di sumber sekunder; nomor Pasal 277 untuk kewajiban pasien belum terbaca langsung |
+| JR-50 | UU No. 22 Tahun 2009 tentang LLAJ, Pasal 131 ayat (1) dan Pasal 132 ayat (1) | K-47 | https://peraturan.bpk.go.id/Details/38654/uu-no-22-tahun-2009 · https://jdih.kemenkeu.go.id/fullText/2009/22TAHUN2009UU.htm | Hak pejalan kaki atas trotoar dan tempat penyeberangan (Pasal 131 ayat (1)), serta kewajiban memakai bagian jalan untuk pejalan kaki dan menyeberang di tempat yang ditentukan (Pasal 132 ayat (1)) | Pra-Plan: bunyi terbaca di sumber sekunder (Ombudsman, Hukumonline). RUU Perubahan Ketiga UU LLAJ sedang dibahas (daftar RUU di `NASKAH-TAMBAHAN.md`) |
+| JR-51 | UU No. 43 Tahun 2007, Pasal 5 ayat (1) huruf a dan Pasal 6 ayat (1) huruf a | K-49 | https://peraturan.go.id/files/uu43-2007.pdf · https://peraturan.bpk.go.id/Details/39968/uu-no-43-tahun-2007 | Hak yang sama memperoleh layanan dan memanfaatkan fasilitas perpustakaan, serta kewajiban menjaga dan memelihara kelestarian koleksi perpustakaan | Pra-Plan: terbaca di salinan peraturan.go.id; koreksi Pasal 8 menjadi Pasal 6 (hasil percobaan 3). Huruf kewajiban lain di Pasal 6 ayat (1) dibaca di giliran PB-2b |
+| JR-52 | Pasal 28H ayat (3) UUD NRI 1945 | K-50 | https://peraturan.go.id/files/UUD+1945+Perubahan+Kedua.pdf | Hak atas jaminan sosial | Bunyi hasil Perubahan Kedua |
+| JR-53 | UU No. 24 Tahun 2011, Pasal 14 dan Pasal 19 ayat (3) | K-50 | https://jdih.kemenkeu.go.id/fullText/2011/24TAHUN2011UU.htm | Setiap orang wajib menjadi peserta jaminan sosial (Pasal 14), dan peserta bukan pekerja wajib membayar iurannya (Pasal 19 ayat (3)) | Pra-Plan: Pasal 14 terbaca di sumber sekunder; bunyi Pasal 19 ayat (3) dari kutipan jurnal. Pastikan kedua pasal tidak diubah UU Cipta Kerja atau UU 4/2023. Prinsip gotong royong (Penjelasan Pasal 4) hanya latar |
+| JR-54 | UU No. 8 Tahun 1999, Pasal 4 huruf c dan huruf g serta Pasal 7 huruf b dan huruf c | K-52 | https://peraturan.go.id/files/uu8-1999.pdf · https://jdih.kemenkeu.go.id/fulltext/1999/8TAHUN~1999UU.htm | Hak konsumen atas informasi yang benar, jelas, dan jujur serta dilayani tanpa diskriminasi; kewajiban pelaku usaha memberi informasi yang benar dan melayani tanpa diskriminasi | Pra-Plan: bunyi keempat huruf terbaca di salinan JDIH Kemenkeu. RUU perubahan UU ini masuk Prolegnas Prioritas 2026; anotasi putusan MK 2026 hanya menyangkut Pasal 31 |
+| JR-55 | Pasal 22E ayat (1) UUD NRI 1945 | K-53 | https://peraturan.go.id (UUD Perubahan Ketiga, 2001) | Pemilihan umum dilaksanakan secara langsung, umum, bebas, rahasia, jujur, dan adil | Bunyi hasil Perubahan Ketiga. Aturan pemungutan suara di TPS ada di peraturan KPU; dibaca sebagai latar di giliran PB-2c, dan nomornya tidak dipakai sebagai rujukan |
+| JR-56 | UU No. 17 Tahun 2019, Pasal 6 | K-55 | https://peraturan.go.id/files/uu17-2019bt.pdf · https://peraturan.bpk.go.id/Details/122742/uu-no-17-tahun-2019 | Negara menjamin hak rakyat atas air untuk kebutuhan pokok minimal sehari-hari bagi kehidupan yang sehat dan bersih | Pra-Plan: terbaca di salinan naskah UU. UU ini diubah UU 6/2023 (Cipta Kerja), jadi pastikan Pasal 6 tidak berubah. Pasal 8 ayat (3) (kebutuhan pokok didahulukan saat air kurang) bisa ditambahkan bila cocok |
+| JR-57 | UU No. 11 Tahun 2008 sebagaimana telah diubah terakhir dengan UU No. 1 Tahun 2024, Pasal 27 ayat (2) | K-56 | https://peraturan.bpk.go.id/Details/274494/uu-no-1-tahun-2024 · https://jdih.komdigi.go.id/index.php/produk_hukum/view/id/884/t/undangundang+nomor+1+tahun+2024 | Larangan mendistribusikan, mentransmisikan, atau membuat dapat diaksesnya informasi elektronik yang bermuatan perjudian | Pra-Plan: bunyi terbaca di sumber sekunder (Hukumonline, JDIH Komdigi). Pidana Pasal 45 ayat (3) hanya latar, dan naskah tidak menyebut sanksi |
+
+Jumlah rujukan: 14 baru dan 12 lama. Setiap kejadian memakai 1–3 rujukan (batas 1–4). Kejadian yang menanyakan kewajiban memakai sedikitnya satu rujukan berisi kewajiban atau larangan.
+
+### Format naskah bentuk baru
+
+Format KT-B1 dan pegangan gaya tetap berlaku. Yang berubah hanya bagian "Langkah 1 — Kenali" dan tabel "Pemeriksaan panjang", ditambah satu baris "Bentuk Langkah 1" di tabel Ringkasan. Bentuk ini dibaca uji pencocok baru (usulan 4).
+
+| Bentuk | Isi bagian "Langkah 1 — Kenali" |
+|---|---|
+| Dua pilihan | "Pertanyaan: …", lalu tabel `Pilihan · Benar · Umpan balik` berisi 2 baris (A lalu B, tidak diacak) |
+| Pilih kalimat | "Pertanyaan: …", lalu tabel `Kalimat situasi · Benar · Umpan balik` berisi 3 baris; gabungan ketiga kalimat sama persis dengan bagian Situasi |
+| Pilih beberapa | "Pertanyaan: …", lalu tabel `Pilihan · Benar · Umpan balik` berisi 4 baris dengan 2 atau 3 "Ya" |
+| Kelompokkan | "Pertanyaan: …", baris "Kelompok: Hak · Kewajiban", lalu tabel `Pernyataan · Kelompok · Umpan balik` berisi 4 baris |
+| Urutkan | "Pertanyaan: …", lalu tabel `Urutan · Langkah · Umpan balik` berisi 4 baris menurut urutan benar |
+| Pasangkan | "Pertanyaan: …", tabel `Butir kiri · Pasangan · Umpan balik` berisi 3 baris, lalu tabel `Nomor · Butir kanan` berisi 4 baris; butir yang tidak berpasangan ditandai di kolom Pasangan butir kiri |
+| Susun kata | "Pertanyaan: …", baris "Awalan: …", tabel `Kepingan · Teks` berisi 4–6 baris (A–F), daftar "Susunan benar" (1–3, ditulis dengan huruf kepingan), serta baris "Umpan balik bila benar" dan "Umpan balik bila keliru" |
+
+### Urutan giliran
+
+Mengikuti saran pemilik proyek dan tahap PB-2 di spesifikasi JS-27. Keempat ZIP Build JS-27 sudah di-commit, jadi keempat giliran boleh berjalan berurutan tanpa menunggu Sesi A.
+
+| Giliran | Naskah | Bentuk | Peninjauan khusus | Frasa persetujuan |
+|---|---|---|---|---|
+| PB-2a | K-41 sampai K-46 (6) | Dua pilihan (4) dan Pilih kalimat (2) | — | "Setuju: PB-2a" |
+| PB-2b | K-47 sampai K-50 (4) | Kelompokkan (2) dan Pilih beberapa (2) | — | "Setuju: PB-2b" |
+| PB-2c | K-51 sampai K-54 (4) | Urutkan (2) dan Pasangkan (2) | — | "Setuju: PB-2c" |
+| PB-2d | K-55 dan K-56 (2) | Susun kata (2) | K-56 | "Setuju: PB-2d" |
+| Spesifikasi | `specs/JS-05-semai-tambahan-2.md` | — | — | "Spesifikasi disetujui: semai tambahan kedua" |
+| Build dan Test | `bank-tambahan-2.json`, paket, `semai.mjs`, laporan | — | — | "Diterima: semai tambahan kedua" |
+
+Setiap giliran menyerahkan naskah di balasan untuk dinilai, tangkapan layar pratinjau setiap naskah (usulan 10), dan ZIP kecil berisi naskah giliran itu, `NASKAH-TAMBAHAN-2.md`, dan `STATUS.md`. Setiap naskah juga diperiksa dengan `periksaKejadian` (aturan validasi konsol) dan ditargetkan tanpa galat dan tanpa peringatan.
+
+### Paket variasi 8
+
+Satu kejadian per zona, dan ketujuh bentuk terwakili. "Dua pilihan" muncul dua kali, satu Benar atau salah dan satu "Siapa yang benar?". Kejadian yang perlu peninjauan khusus (K-56) dan tema pemilihan umum (K-53) tidak dimasukkan, agar paket untuk percobaan pertama di kelas bebas dari tema yang paling peka.
+
+| Zona | Kode | Bentuk |
+|---|---|---|
+| Z1 | K-55 Antre di keran umum | Susun kata |
+| Z2 | K-51 Simulasi gempa di sekolah | Urutkan |
+| Z3 | K-47 Menyeberang lewat mana? | Kelompokkan |
+| Z4 | K-44 Uang kembalian palsu | Pilih kalimat |
+| Z5 | K-45 Siapa yang menjaga kampung? | Dua pilihan (Benar atau salah) |
+| Z6 | K-48 Komunitas skateboard diusir | Pilih beberapa |
+| Z7 | K-46 Malu bertanya soal obat | Dua pilihan ("Siapa yang benar?") |
+| Z8 | K-54 Video tugas di warung | Pasangkan |
+
+Paket disemai aktif dengan urutan menurut kode (K-44, K-45, K-46, K-47, K-48, K-51, K-54, K-55). Seperti paket lain, paket ini baru bisa dipakai ruang biasa sesudah kedelapan kejadiannya terbit dan rujukannya terverifikasi; sebelum itu hanya ruang uji. Delapan kejadian juga pas untuk ronde 5 menit.
+
+### Usulan
+
+1. **Pembagian zona dan bentuk (KT-B21).**
+   - (a, saran) Tabel "Pembagian zona dan bentuk" di atas. Dua pilihan di Z1, Z3, Z5, dan Z7, sehingga Benar atau salah dan "Siapa yang benar?" masing-masing tersebar di dua zona; kedua Kelompokkan berlabel Hak dan Kewajiban.
+   - (b) Sama, tetapi K-49 memakai label lain, misalnya "Peminjam" dan "Pengelola" (kewajiban siapa), agar siswa melihat bahwa Kelompokkan tidak selalu Hak dan Kewajiban. Risikonya, pernyataan seperti "merawat buku" bisa dianggap cocok untuk kedua kelompok, jadi pilihan kata harus sangat hati-hati.
+   - (c) Pemilik proyek menukar bentuk per zona, asal setiap zona tetap dua naskah dengan bentuk berbeda.
+2. **Tema (KT-B22).**
+   - (a, saran) 16 tema di "Daftar naskah".
+   - (b) Tema yang paling peka diganti cadangan: K-56 diganti C-4 "Ulasan jujur di media sosial" (hak menyampaikan pendapat dan keluhan konsumen, JR-11 dan Pasal 4 huruf d UU 8/1999), dan K-53 diganti C-5 "Tahap musyawarah warga" (JR-11 dan JR-04). Kekurangannya: urutan tahap musyawarah di buku pelajaran tidak selalu sama, jadi syarat "urutan benar-benar satu" lebih lemah.
+   - (c) Pemilik proyek memilih per kode. Cadangan lain yang belum dipra-periksa: C-6 "Piket kelas" (Z2, pengganti K-42; JR-27 dan JR-04) dan C-7 "Upah kuli angkut Bayu" (Z4, pengganti K-52; Pasal 28D ayat (2) UUD, rujukan baru).
+3. **Nomor kode dan urutan giliran (KT-B23).**
+   - (a, saran) Kode menurut urutan giliran: PB-2a K-41 sampai K-46, PB-2b K-47 sampai K-50, PB-2c K-51 sampai K-54, dan PB-2d K-55 dan K-56, berurutan menurut zona di dalam giliran. Nomor yang ditulis di naskah langsung menjadi kode tetap.
+   - (b) Kode menurut zona (K-41 dan K-42 di Z1, dan seterusnya). Daftar di konsol lebih rapi per zona, tetapi nomor setiap giliran jadi tidak berurutan.
+4. **Format dan tempat naskah (KT-B24).**
+   - (a, saran) Naskah di `naskah/tambahan/` dengan format di bagian "Format naskah bentuk baru", ditambah berkas daftar baru `naskah/tambahan/NASKAH-TAMBAHAN-2.md` (daftar 16 kejadian, pembagian bentuk, set tokoh, pustaka JR-44 sampai JR-57, serta sumber dan catatannya). `NASKAH-TAMBAHAN.md` dan uji `naskah-tambahan-cocok` yang membaca K-17 sampai K-40 tidak diubah. Pembaca naskah di `naskah-urai.ts` diperluas untuk ketujuh bentuk, dan uji baru `naskah-tambahan-2-cocok` memastikan bank sama huruf demi huruf dengan naskah.
+   - (b) Subfolder baru `naskah/tambahan-2/`. Lebih terpisah, tetapi tautan dan pola folder bertambah.
+   - (c) Isi Langkah 1 ditulis sebagai blok JSON di naskah. Mudah diurai, tetapi sulit dinilai pemilik proyek.
+5. **Rujukan baru (KT-B25).**
+   - (a, saran) 14 rujukan baru (JR-44 sampai JR-57), dengan teks JR-46 "UU No. 24 Tahun 2009, Pasal 62 dan Pasal 65".
+   - (b) Sama, tetapi JR-46 hanya "UU No. 24 Tahun 2009, Pasal 62", dan K-42 memakai ulang JR-24 untuk Pasal 65. Satu rujukan baru lebih pendek, tetapi JR-24 juga memuat Pasal 24 huruf c (bendera rusak) yang tidak berhubungan dengan K-42.
+   - (c) Mengurangi rujukan baru dengan mengganti tema yang memerlukan undang-undang baru dengan tema yang cukup memakai UUD. Pekerjaan Peninjau berkurang, tetapi isi kejadian kurang konkret.
+6. **Tokoh "Siapa yang benar?" (KT-B26).**
+   - (a, saran) K-43: Wayan keliru dan Sinta benar; K-46: Dimas keliru dan Nara benar. Sinta tetap tokoh yang aktif berpendapat, dan Dimas tetap tokoh yang mau berpikir ulang.
+   - (b) Peran ditukar di salah satu naskah, misalnya Nara keliru di K-46, agar tokoh utama tidak selalu benar.
+   - (c) Memakai Gita dan Komang. Tidak disarankan: Gita masih kelas 3 SD, dan Komang dijaga agar tidak menjadi pelaku.
+7. **Paket variasi 8 (KT-B27).**
+   - (a, saran) Delapan kejadian di bagian "Paket variasi 8", aktif.
+   - (b) Komposisi lain: K-41, K-42, K-43, K-49, K-50, K-53, K-54, dan K-55 (juga satu per zona dan ketujuh bentuk), sehingga kedua paket variasi bisa dibuat kelak tanpa kejadian kembar.
+   - (c) Seperti (a), ditambah "Paket variasi 16" berisi ke-16 kejadian (dua per zona). Tidak diminta PB-2, jadi hanya bila pemilik proyek menginginkannya.
+8. **Kode yang mungkin sudah terpakai di konsol uji (KT-B28).**
+   - (a, saran) Pemilik proyek memeriksa sekarang, sebelum PB-2a ditulis, apakah di daftar kejadian konsol uji sudah ada kode K-41 ke atas (misalnya dari AC-19 JS-27), dan apakah di pustaka rujukan sudah ada JR-44 ke atas. Bila tidak ada, nomor di Plan ini dipakai. Bila ada dan bisa dihapus, kejadian atau rujukan percobaan itu dihapus sebelum semai tambahan kedua, dan sampai semai berjalan tidak ada kejadian atau rujukan baru yang dibuat di konsol uji. Bila ada yang tidak bisa dihapus (sudah dipakai ruang), Sesi B menggeser nomor di Plan ini sebelum menulis naskah.
+   - (b) Langsung memakai nomor yang jauh dari pemakaian konsol, misalnya K-61 sampai K-76 dan JR-61 sampai JR-74. Tidak perlu memeriksa konsol, tetapi nomor menyimpang dari PB-2 (K-41 sampai K-56), dan kejadian buatan konsol berikutnya akan mendapat kode K-77.
+   - (c) Tanpa pemeriksaan: bentrokan baru ketahuan saat semai tertunda, sesudah ke-16 naskah selesai.
+9. **Cara semai tambahan kedua (KT-B29).** Rinciannya ditetapkan di spesifikasi.
+   - (a, saran) `semai.mjs` mengenal daftar bank tambahan berurutan: `bank-tambahan-1.json` dengan penanda `semai_tambahan_1`, lalu `bank-tambahan-2.json` dengan penanda `semai_tambahan_2`. Semai kedua hanya berjalan bila penanda bank awal dan penanda tambahan pertama sudah ada, karena naskah baru memakai rujukan dari keduanya. Pola semua atau tidak sama sekali (KT-B16) berlaku untuk K-41 sampai K-56, JR-44 sampai JR-57, dan nama "Paket variasi 8". Id memakai `DASAR_ID` yang sama. SQL bank awal dan bank tambahan pertama harus tetap sama byte demi byte, dan `JEJAK_SEMAI_TANPA_TAMBAHAN=1` melewati kedua bank tambahan. Pesan status di ringkasan "Jejak: uji" menyebut bank tambahan yang mana.
+   - (b) Skrip semai terpisah untuk bank tambahan kedua. Lebih terisolasi, tetapi alur kerja milik Sesi A harus memanggil skrip baru (perlu Permintaan dan perubahan `.github/workflows/`).
+10. **Tangkapan layar pratinjau (KT-B30).**
+    - (a, saran) Sesi B menjalankan halaman pratinjau (`?pratinjau=1`) di salinan kerja dengan isi setiap naskah, lalu mengambil tangkapan layar di HP 610 × 343 (tampilan pilihan, dan untuk Pilih kalimat serta Pasangkan juga bagian yang tergulir) dan laptop 1280 × 720 (dialog Langkah 1). Gambar ditampilkan di balasan dan disimpan di `naskah/tambahan/pratinjau/` sebagai bukti penilaian, sekitar 2–3 gambar per naskah.
+    - (b) Gambar hanya ditampilkan di balasan, tanpa disimpan di repositori.
+11. **Permintaan untuk Sesi A.**
+    - (a, saran) Permintaan A-19 diajukan bila Plan ini disetujui: catatan semai tambahan kedua di Architecture 10.6 dan bagian 3, catatan di `rilis/v1.3.md` bahwa produksi menerima semai tambahan kedua dan "Paket variasi 8" saat rilis v1.3, serta status PB-2 di `PLAN.md`.
+    - (b) A-19 diajukan sesudah Build dan Test semai tambahan kedua, bersama hasilnya.
+
+### Risiko
+
+1. **Kode sudah terpakai di konsol uji.** Lihat hasil percobaan 6 dan usulan 8. Karena pola semua atau tidak sama sekali, satu kejadian percobaan berkode K-41 menunda seluruh semai tambahan kedua.
+2. **Rujukan baru belum diverifikasi.** Lima nomor baru baru terbaca di sumber sekunder (JR-46, JR-49, JR-50, JR-53, dan JR-57), dan empat pasal UUD (JR-44, JR-48, JR-52, dan JR-55) belum dibaca ulang di naskah perubahannya. Bila sebuah pasal ternyata tidak cocok, rujukan atau temanya diganti di giliran itu.
+3. **Kepekaan.** K-56 perlu peninjauan khusus, dan enam kejadian lain punya catatan kepekaan (bagian "Peninjauan khusus dan kepekaan").
+4. **Gulir di HP kecil.** Dengan isi terpanjang, Pilih kalimat bergulir 26 px dan Pasangkan 54 px di HP 610 × 343 (temuan JS-27a dan JS-27c, diterima). Naskah ditulis lebih pendek dari batas, dan tangkapan layar setiap giliran memperlihatkan hasilnya.
+5. **Kemiripan dengan kejadian lama.** Lima tema bersinggungan dengan kejadian lama (hasil percobaan 9), dengan beda arah pelajaran yang ditulis di catatan.
+6. **Perubahan undang-undang.** RUU perubahan UU LLAJ (JR-50) dan UU Perlindungan Konsumen (JR-54) sedang dibahas; UU 17/2019 dan UU 24/2011 pernah diubah undang-undang lain. Bila salah satu RUU disahkan sebelum semai, rujukannya ditinjau ulang.
+7. **Bergantung pada semai sebelumnya.** Semai tambahan kedua memerlukan bank awal dan bank tambahan pertama di basis data yang sama. Lingkungan uji sudah memilikinya. Basis data produksi mendapat semai tambahan kedua saat rilis v1.3, lewat langkah semai yang sama.
+8. **Pekerjaan Peninjau.** 14 rujukan dan 16 kejadian, perkiraannya 35–45 menit per basis data (dari perkiraan 45–60 menit untuk 20 rujukan dan 24 kejadian).
+
+### Yang perlu dijawab di gerbang ini
+
+1. Pilihan untuk usulan 1 sampai 11 (misalnya "Setuju: PB-2" untuk semua saran a, atau sebutkan nomor yang berbeda).
+2. Hasil pemeriksaan konsol uji untuk usulan 8: apakah sudah ada kejadian berkode K-41 ke atas atau rujukan JR-44 ke atas, dan bila ada, kode mana dan apakah sudah dipakai ruang.
 
 ## Plan semai tambahan (lanjutan JS-05)
 
@@ -832,6 +1087,7 @@ Pegangan agar tokoh Sehari Setara muncul dengan watak yang sama (AGENTS bagian 8
 | A-16 | `docs/jejak-setara/Architecture.md` bagian 10.6, dan `PLAN.md` bagian "Pembagian kerja tiga sesi" | (1) Catat semai tambahan: `server/jejak-setara/seed/bank-tambahan-1.json` disemai sekali per basis data dengan penanda `semai_tambahan_1`, hanya sesudah bank awal disemai, dan tidak menulis apa pun bila kode K-17 sampai K-40, nomor JR-24 sampai JR-43, atau nama paket tambahannya sudah ada. Id memakai `DASAR_ID` yang sama, dengan nama `kejadian/K-xx`, `kejadian_versi/K-xx/1`, dan `paket/<nama>`. (2) Di pembagian kerja, Sesi B juga mengerjakan naskah tambahan K-17 sampai K-40 dan semai tambahan, sebagai lanjutan JS-05 | KT-B10 Plan naskah tambahan mensyaratkan catatan Architecture 10.6 dari Sesi A, dan `PLAN.md` serta Architecture hanya diubah Sesi A (Plan semai tambahan, usulan 6a) | Diterapkan (Sesi A, 23 Nov 2026): Architecture 10.6 dan bagian 3, serta baris Sesi B di pembagian kerja `PLAN.md` |
 | A-17 | `app/jejak-setara/inti/konten/kunci-aset.ts` dan `app/jejak-setara/assets/manifest.ts` | Sesudah prasasti (K-32), kukang dalam kandang, dan penjualnya (K-33) Disetujui di `CREDITS.md`, tambahkan kuncinya ke `KUNCI_ASET_DISETUJUI` dan manifest, sesuai catatan di `kunci-aset.ts` | Tanpa kunci itu, K-32 dan K-33 mendapat galat `SET_TOKOH_TIDAK_ADA` di konsol dan di uji semai tambahan (Plan semai tambahan, hasil percobaan 1) | Diterapkan (Sesi C atas permintaan pemilik proyek, 22 Nov 2026; terlihat di ZIP `main` 23 Nov 2026): `obj_prasasti`, `obj_kandang_kukang`, dan `npc_penjual_bawah_diam` ada di `KUNCI_ASET_DISETUJUI` dan manifest |
 | A-18 | `scripts/jejak-setara/server-lokal.mjs` | Tambahkan `JEJAK_SEMAI_TANPA_TAMBAHAN: "1"` ke objek `env` (baris `const env = { ...process.env, WRANGLER_SEND_METRICS: "false", CLOUDFLARE_CF_FETCH_ENABLED: "false", CI: "1" };`). Baris lain tidak berubah, jadi uji server-lokal di `kerangka.test.ts` tetap lulus. Commit ini boleh masuk sebelum ZIP Build semai tambahan, karena `semai.mjs` yang sekarang tidak membaca variabel itu | Server uji lokal menyemai D1-nya dengan `semai.mjs --jalankan`. Sesudah semai tambahan masuk, D1 itu ikut berisi kejadian tambahan, dan 3 uji server yang ditulis untuk bank awal gagal. Dengan variabel ini server uji lokal tetap memakai bank awal saja (spesifikasi semai tambahan Revisi 1, P-17a; KT-B20 saran a). Simulasi Sesi B: dengan variabel itu di lingkungan, `test:jejak:server` lulus 61 dari 61 | Diterapkan (Sesi A, 23 Nov 2026), dengan uji penjaga di `kerangka.test.ts` |
+| A-19 | `docs/jejak-setara/Architecture.md` bagian 3 dan 10.6, `docs/jejak-setara/rilis/v1.3.md`, dan `docs/jejak-setara/PLAN.md` | (1) Architecture 10.6 dan bagian 3: catat semai tambahan kedua, yaitu `server/jejak-setara/seed/bank-tambahan-2.json` (K-41 sampai K-56, JR-44 sampai JR-57, dan "Paket variasi 8") disemai sekali per basis data dengan penanda `semai_tambahan_2`, hanya sesudah penanda `semai_bank_awal` dan `semai_tambahan_1` ada, dengan pola semua atau tidak sama sekali seperti semai tambahan pertama. (2) `rilis/v1.3.md`: basis data produksi menerima semai tambahan kedua dan "Paket variasi 8" saat rilis v1.3, dan Peninjau perlu memverifikasi JR-44 sampai JR-57 serta menerbitkan K-41 sampai K-56 di produksi sebelum paket itu dipakai ruang biasa. (3) `PLAN.md`: status PB-2 di tabel keputusan Plan JS-27. Isi final butir 1 dan 2 menyusul dari spesifikasi semai tambahan kedua | Architecture, catatan rilis, dan `PLAN.md` hanya diubah Sesi A; pola yang sama dengan A-16 (Plan PB-2, usulan 11a) | Usulan: diajukan bila Plan PB-2 disetujui |
 
 ## Untuk Sesi C (diteruskan pemilik proyek)
 
@@ -901,11 +1157,15 @@ Pegangan agar tokoh Sehari Setara muncul dengan watak yang sama (AGENTS bagian 8
 | 26 | Permintaan A-18 (variabel server uji lokal) | Sesi A, diteruskan pemilik proyek | Selesai: diterapkan Sesi A 23 Nov 2026 |
 | 27 | Commit dan push `JS-05-semai-tambahan.zip`, lalu memeriksa AC-12 | Pemilik proyek | Selesai: "Diterima: semai tambahan" (23 Nov 2026) |
 | 28 | Memverifikasi JR-24 sampai JR-43 dan menerbitkan K-17 sampai K-40 | Peninjau, di konsol uji (kelak juga produksi) | Sesudah semai tambahan berjalan, perkiraannya 45–60 menit per basis data (bagian "Sesudah semai: pekerjaan di konsol"). Agen dan skrip tidak pernah menandai rujukan terverifikasi |
+| 29 | Membalas Plan PB-2 (usulan 1 sampai 11) | Pemilik proyek | Frasa "Setuju: PB-2" untuk semua saran a, atau sebutkan nomor usulan yang berbeda |
+| 30 | Memeriksa konsol uji: apakah sudah ada kejadian berkode K-41 ke atas atau rujukan JR-44 ke atas, misalnya dari pemeriksaan AC-19 JS-27, dan apakah sudah dipakai ruang | Pemilik proyek | Sebelum PB-2a ditulis (Plan PB-2, usulan 8). Sampai semai tambahan kedua berjalan, sebaiknya tidak membuat kejadian atau rujukan baru di konsol uji |
+| 31 | Permintaan A-19 (catatan Architecture, rilis v1.3, dan `PLAN.md`) | Sesi A, diteruskan pemilik proyek | Diajukan bila Plan PB-2 disetujui |
 
 Pesan untuk Sesi C (bagian "Untuk Sesi C") sudah terlaksana: JS-06 Selesai 8 Nov 2026, dan uji `bank-peta` kini berjalan dan lulus (pemeriksaan penutup 10 Nov 2026).
 
 ## Cara membalas
 
+- **Plan PB-2:** balas "Setuju: PB-2" untuk semua saran (a), atau sebutkan nomor usulan dengan pilihan lain, misalnya "Setuju: PB-2, usulan 7b". Sertakan juga hasil pemeriksaan konsol uji untuk usulan 8. Sesudah itu setiap giliran dinilai dengan "Setuju: PB-2a" sampai "Setuju: PB-2d", spesifikasi dengan "Spesifikasi disetujui: semai tambahan kedua", dan hasil Build dengan "Diterima: semai tambahan kedua". Permintaan revisi cukup ditulis bebas.
 - **Semai tambahan:** selesai (23 November 2026), jadi tidak ada yang perlu dibalas. Bila Peninjau menemukan masalah isi saat menilai K-17 sampai K-40 di konsol, kirim catatannya ke Sesi B. Perbaikan isi kejadian yang sudah disemai dilakukan di konsol, karena semai tidak pernah menimpa baris yang sudah ada.
 - JS-05 sudah Selesai, dan naskah pendukung (20 Nov 2026) tidak membuka gerbang Sesi B. Sesudah commit, pastikan "Jejak: uji" tetap hijau. Bila merah, kirim tangkapan layarnya ke Sesi B.
 - Pasangan kalimat refleksi dipilih di Gerbang 2 JS-11 (Sesi A). Revisi `refleksi.md` atau `panduan-guru.md` sebelum itu cukup ditulis bebas ke Sesi B.
