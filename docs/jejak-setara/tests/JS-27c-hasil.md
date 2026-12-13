@@ -107,3 +107,5 @@ Di `docs/jejak-setara/tests/JS-27c/`:
 ## Keputusan: Lulus dengan catatan
 
 Semua kriteria bagian c yang bisa diuji agen lulus, kecuali AC-16 (Temuan 2) dan AC-5 untuk Pasangkan di HP kecil (Temuan 1), yang perlu diputuskan pemilik proyek. AC-19 diperiksa pemilik proyek di HP sungguhan sesudah "Jejak: uji" hijau.
+
+**Keputusan pemilik proyek (13 Des 2026):** `Diterima: JS-27a, JS-27b, JS-27c`, semua temuan yang punya pilihan memakai saran (a). Temuan 1 dan 2 diterima apa adanya (batas ukuran JS-27d tetap), Temuan 3 dipertahankan, dan Temuan 4 dicatat.

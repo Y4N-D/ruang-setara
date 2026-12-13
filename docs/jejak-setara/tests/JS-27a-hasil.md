@@ -107,3 +107,5 @@ Di `docs/jejak-setara/tests/JS-27a/` (26 berkas):
 ## Keputusan: Lulus dengan catatan
 
 Semua kriteria bagian a yang bisa diuji agen lulus, kecuali AC-5 (Temuan 1) dan AC-16 (Temuan 2) yang perlu diputuskan pemilik proyek. AC-19 diperiksa pemilik proyek di HP sungguhan sesudah "Jejak: uji" hijau.
+
+**Keputusan pemilik proyek (13 Des 2026):** `Diterima: JS-27a, JS-27b, JS-27c`, semua temuan yang punya pilihan memakai saran (a). Temuan 1 dan 2 diterima apa adanya. Temuan 3: teks pengganti untuk bentuk yang tidak diacak ditambahkan lewat Specify tambahan (tindak lanjut di `PLAN.md`).
