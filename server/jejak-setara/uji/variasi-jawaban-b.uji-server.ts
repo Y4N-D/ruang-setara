@@ -83,8 +83,8 @@ async function nonaktifkan(id: string): Promise<void> {
   expect(j.status, JSON.stringify(j.isi)).toBe(200);
 }
 
-const opsiB = BEBERAPA.langkah1.opsi;
-const opsiK = KELOMPOK.langkah1.opsi;
+const opsiB = BEBERAPA.langkah1.opsi!;
+const opsiK = KELOMPOK.langkah1.opsi!;
 /** Kelompok tiap pernyataan K-904: benar semua, atau dengan pernyataan `salah` dibalik. */
 const kelompokIsi = (...salah: number[]) => new Map(opsiK.map((o, i) => [o.teks, (salah.includes(i) ? 1 - (o.kelompok ?? 0) : o.kelompok) as 0 | 1]));
 

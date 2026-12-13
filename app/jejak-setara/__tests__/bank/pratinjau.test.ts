@@ -10,7 +10,7 @@ describe("pratinjau", () => {
   it("menerima isi dan aba-aba mulai ulang; menolak pesan lain atau isi yang tidak bisa digambar", () => {
     expect(bacaPesanPratinjau({ jenis: "jejak-pratinjau", isi: ISI, rujukan: ["Pasal 1"], bentuk: "lembar" })).toEqual({ jenis: "isi", isi: ISI, rujukan: ["Pasal 1"], bentuk: "lembar" });
     expect(bacaPesanPratinjau({ jenis: "jejak-pratinjau-ulang" })).toEqual({ jenis: "ulang" });
-    for (const salah of [null, "teks", { jenis: "lain", isi: ISI }, { jenis: "jejak-pratinjau" }, { jenis: "jejak-pratinjau", isi: { ...ISI, langkah1: { ...ISI.langkah1, opsi: ISI.langkah1.opsi.slice(0, 3) } } }]) {
+    for (const salah of [null, "teks", { jenis: "lain", isi: ISI }, { jenis: "jejak-pratinjau" }, { jenis: "jejak-pratinjau", isi: { ...ISI, langkah1: { ...ISI.langkah1, opsi: ISI.langkah1.opsi!.slice(0, 3) } } }]) {
       expect(bacaPesanPratinjau(salah)).toBeNull();
     }
     expect(bacaPesanPratinjau({ jenis: "jejak-pratinjau", isi: ISI })?.jenis === "isi" && bacaPesanPratinjau({ jenis: "jejak-pratinjau", isi: ISI })).toMatchObject({ bentuk: "panel", rujukan: [] });
@@ -20,8 +20,8 @@ describe("pratinjau", () => {
     const buka = pesanTerbuka(ISI);
     expect(buka.opsi1.map((o) => o.id)).toEqual(["1a", "1b", "1c", "1d"]);
     expect(buka.langkah).toBe(1);
-    const kunci = ISI.langkah1.opsi.find((o) => o.benar)!;
-    const salah = ISI.langkah1.opsi.find((o) => !o.benar)!;
+    const kunci = ISI.langkah1.opsi!.find((o) => o.benar)!;
+    const salah = ISI.langkah1.opsi!.find((o) => !o.benar)!;
     expect(hasilLangkah1(ISI, kunci.id)).toMatchObject({ benar: true, opsiBenar: kunci.id, poin: 40, umpanBalik: kunci.umpanBalik, umpanBalikBenar: undefined });
     expect(hasilLangkah1(ISI, salah.id)).toMatchObject({ benar: false, poin: 0, umpanBalik: salah.umpanBalik, umpanBalikBenar: kunci.umpanBalik });
   });

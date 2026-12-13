@@ -3,6 +3,7 @@ import { barisLangkah1 } from "../../../../app/jejak-setara/inti/aturan";
 import type { RingkasanHasilRuang } from "../../../../app/jejak-setara/inti/hasil";
 import { BATAS_PESAN, bentukBanyak, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
 import type { Butir1, KejadianRuang } from "../../../../app/jejak-setara/inti/tipe";
+import { butirLangkah1 } from "../../../../app/jejak-setara/inti/tipe";
 import { poinLangkah1Jawaban, type JawabanRuang } from "./kejadian-ruang";
 
 export type ButirRekap = Extract<PesanServerPemain, { t: "selesai" }>["rekap"][number];
@@ -19,7 +20,7 @@ export function susunRekap(kejadian: readonly KejadianRuang[], jawaban: Readonly
     const j = jawaban.get(kj.kode);
     if (!j || j.langkah1Opsi === null || j.langkah1Benar === null || j.langkah1Pada === null) continue;
     const l1 = kj.isi.langkah1;
-    const opsi1: readonly Butir1[] = l1.opsi;
+    const opsi1: readonly Butir1[] = butirLangkah1(l1);
     // JS-27b (P-36): bentuk berbutir banyak memakai baris per butir; `pilihan1` dan `opsiBenar1` = teks butir pertama.
     const baris1 = bentukBanyak(l1.bentuk) ? barisLangkah1(l1, j.langkah1Opsi, j.urutan1.map((i) => opsi1[i].id)) : null;
     const pilihan1 = baris1 ? opsi1[j.urutan1[0]] : opsi1.find((o) => o.id === j.langkah1Opsi);

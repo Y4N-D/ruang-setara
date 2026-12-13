@@ -18,6 +18,7 @@ import {
   tambahMuatanKompas,
 } from "../../../../app/jejak-setara/inti/aturan";
 import type { Butir1, IsiKejadian, KeadaanSkill, KotakJenis, Posisi, SkillId, TitikPeta } from "../../../../app/jejak-setara/inti/tipe";
+import { butirLangkah1 } from "../../../../app/jejak-setara/inti/tipe";
 
 /** Satu kotak bantuan peta (kampung.json). */
 export interface KotakPeta {
@@ -264,7 +265,8 @@ export function pilihCoretan(benihRuang: number, pemainId: string, kode: string,
   const l1 = isi.langkah1;
   if (l1.bentuk === "urut") return `${l1.opsi[0].id}:1`;
   if (l1.bentuk === "pasang") return l1.kanan.find((b) => !l1.opsi.some((o) => o.pasangan === b.id))?.id ?? "";
-  const opsi: readonly Butir1[] = isi.langkah1.opsi;
+  if (l1.bentuk === "susun") return `${l1.susunan[0]?.[0] ?? l1.kepingan[0].id}:1`; // JS-27d (P-43): kepingan pertama susunan benar pertama
+  const opsi: readonly Butir1[] = butirLangkah1(isi.langkah1);
   const calon = bentuk === "kelompok" ? opsi : opsi.filter((o) => !o.benar);
   const acak = acakBerbenih(benih(benihRuang, pemainId, kode, "petunjuk"));
   const o = calon[Math.min(calon.length - 1, Math.floor(acak() * calon.length))];

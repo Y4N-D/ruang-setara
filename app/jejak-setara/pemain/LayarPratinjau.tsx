@@ -1,5 +1,6 @@
 // Layar pratinjau untuk bingkai penyunting konsol (spesifikasi JS-12, P-12): dialog kejadian dan kartu dampak yang
 // sungguhan dari isi yang dikirim konsol lewat `postMessage` asal yang sama. Tidak menyambung ke ruang.
+// JS-27 T-1: pita menyebut urutan yang sama di ronde untuk Dua pilihan dan Pilih kalimat.
 // JS-09 (P-44): tombol Petunjuk dengan muatan tiruan 2; "Ulang" dan isi baru mengembalikan muatan dan dialog ke awal.
 import { useEffect, useState } from "react";
 import DialogKejadian, { type AksiDialog } from "../bersama/DialogKejadian";
@@ -19,6 +20,7 @@ import {
   terimaPetunjuk,
   type KeadaanDialog,
 } from "../bersama/dialogKeadaan";
+import { urutanTetap } from "../inti/protokol";
 import { TEKS } from "../teks";
 import { bacaPesanPratinjau, hasilLangkah1, hasilLangkah2, MUATAN_PETUNJUK_PRATINJAU, pesanTerbuka, petunjukPratinjau, type IsiPratinjau } from "./pratinjau";
 
@@ -60,7 +62,8 @@ export default function LayarPratinjau() {
   };
   return (
     <div className="js-pratinjau">
-      <p className="js-pratinjau-pita">{TEKS.pratinjau.pita}</p>
+      {/* JS-27 T-1 (T-1.1): Dua pilihan dan Pilih kalimat tampil dengan urutan yang sama seperti di ronde. */}
+      <p className="js-pratinjau-pita">{urutanTetap(k?.p.isi.langkah1.bentuk) ? TEKS.pratinjau.pitaTetap : TEKS.pratinjau.pita}</p>
       {k ? (
         <div className="js-dialog-wadah" data-bentuk={k.p.bentuk} data-ringkas={k.d.ringkas ? "ya" : "tidak"} style={{ top: 24 }}>
           <DialogKejadian d={k.d} bentuk={k.p.bentuk} ruangUji={false} saatAksi={aksi} />

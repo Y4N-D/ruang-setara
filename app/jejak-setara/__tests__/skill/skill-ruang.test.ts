@@ -256,7 +256,7 @@ describe("sasaran Kompas (P-5, P-24)", () => {
 
 describe("pilihan yang dicoret Petunjuk (P-6; AC-2)", () => {
   const isi: Pick<IsiKejadian, "langkah1"> = MASUK[0].isi;
-  const keliru = isi.langkah1.opsi.filter((o) => !o.benar).map((o) => o.id);
+  const keliru = isi.langkah1.opsi!.filter((o) => !o.benar).map((o) => o.id);
 
   it("selalu satu pilihan keliru, sama untuk benih, pemain, dan kejadian yang sama", () => {
     expect(keliru).toHaveLength(3);

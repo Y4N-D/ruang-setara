@@ -121,7 +121,7 @@ function lewati(k: KeadaanRuang, sid: string, pid: string, jenis: KotakJenis, t:
 }
 
 function idBenar(k: KeadaanRuang, kode: string, terbuka: Pesan<"kejadian_terbuka">): string {
-  const teks = k.kejadian.find((x) => x.kode === kode)?.isi.langkah1.opsi.find((o) => o.benar)?.teks;
+  const teks = k.kejadian.find((x) => x.kode === kode)?.isi.langkah1.opsi!.find((o) => o.benar)?.teks;
   return terbuka.opsi1.find((o) => o.teks === teks)?.id ?? "";
 }
 function idTingkat(k: KeadaanRuang, kode: string, h1: Pesan<"hasil_1">, tingkat: "tepat" | "kurang" | "berisiko"): string {

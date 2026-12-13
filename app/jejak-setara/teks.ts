@@ -125,7 +125,7 @@ export const TEKS = {
     poin: "+{poin}",
     // JS-27 (P-20): chip dan arahan bentuk Langkah 1 baru (JS-27a sampai JS-27c).
     langkahBentuk: "Langkah {n} dari 2 · {bentuk}",
-    bentuk: { dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan", urut: "Urutkan", pasang: "Pasangkan" },
+    bentuk: { dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan", urut: "Urutkan", pasang: "Pasangkan", susun: "Susun kata" },
     arahan: {
       dua: "Pilih satu dari dua pilihan, lalu kunci jawaban.",
       kalimat: "Ketuk kalimat dari situasi yang menjawab pertanyaan, lalu kunci jawaban.",
@@ -133,6 +133,7 @@ export const TEKS = {
       kelompok: "Pilih kelompok untuk setiap pernyataan, lalu kunci jawaban.",
       urut: "Ketuk langkah sesuai urutan. Ketuk lagi untuk melepas nomornya.",
       pasang: "Ketuk butir kiri, lalu pasangannya di kanan. Satu butir kanan tidak berpasangan.",
+      susun: "Ketuk kepingan sesuai urutan kalimat. Ketuk lagi untuk mengembalikannya.",
     },
     // JS-27b (P-25, P-29 sampai P-31): Kelompokkan, butir dari Petunjuk, skor sebagian, dan status butir.
     sebagianBenar: "Sebagian benar",
@@ -147,6 +148,9 @@ export const TEKS = {
     keKanan: "→ {nomor}",
     keKiri: "{huruf} ←",
     urutanTepat: "Urutan yang tepat",
+    // JS-27d (P-31, P-36): Susun kata.
+    susunanmu: "Susunanmu: {kalimat}",
+    susunanTepat: "Susunan yang tepat: {kalimat}",
     status: {
       benarDipilih: "Benar, kamu pilih",
       benarTerlewat: "Benar, terlewat",
@@ -337,6 +341,7 @@ export const TEKS = {
   ketik: { label: "Situasi. Ketuk untuk menampilkan semuanya." },
   pratinjau: {
     pita: "Pratinjau. Di ronde, urutan pilihan diacak untuk setiap pemain.",
+    pitaTetap: "Pratinjau. Di ronde, urutan pilihan sama dengan di sini.", // JS-27 T-1: Dua pilihan dan Pilih kalimat
     menunggu: "Menunggu isi kejadian…",
   },
 } as const;
@@ -363,6 +368,7 @@ export function teksStatusButir(bentuk: string | undefined, benar: boolean, dipi
  */
 export function teksBaris1(bentuk: string | undefined, x: { teks: string; benar: boolean; kamu: string | null; tepat: string | null }): string {
   if (bentuk === "urut") return `${x.tepat ?? ""}. ${x.teks}: ${teksStatusUrut(x.kamu ?? "", x.tepat ?? "")}`;
+  if (bentuk === "susun") return isiTeks(x.kamu !== null ? TEKS.dialog.susunanmu : TEKS.dialog.susunanTepat, { kalimat: x.teks }); // JS-27d
   if (bentuk === "pasang") return `${x.teks} → ${x.tepat ?? ""}${x.benar ? "" : `. ${isiTeks(TEKS.rekap.kamu, { teks: x.kamu ?? "–" })}`}`;
   return `${x.teks}: ${bentuk === "kelompok" ? teksStatusButir("kelompok", x.benar, false, x.tepat ?? "") : teksStatusButir(bentuk, x.benar, x.kamu !== null)}`;
 }

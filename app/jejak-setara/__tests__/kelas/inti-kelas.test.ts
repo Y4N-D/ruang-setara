@@ -63,8 +63,8 @@ function jawabSelesai(k: KeadaanRuang, pemainId: string, i: number, opsi1: numbe
     id1: ["a1", "a2", "a3", "a4"],
     id2: ["b1", "b2", "b3"],
     status: "selesai",
-    langkah1Opsi: kj.isi.langkah1.opsi[opsi1].id,
-    langkah1Benar: kj.isi.langkah1.opsi[opsi1].benar === true,
+    langkah1Opsi: kj.isi.langkah1.opsi![opsi1].id,
+    langkah1Benar: kj.isi.langkah1.opsi![opsi1].benar === true,
     langkah2Opsi: kj.isi.langkah2.opsi[opsi2].id,
     tingkat: kj.isi.langkah2.opsi[opsi2].tingkat,
     poin: 0,
@@ -181,7 +181,7 @@ describe("pembahasan (P-22)", () => {
     expect(k.status).toBe("pembahasan");
     expect(jenis(o)).toEqual(["status_ruang", "data_pembahasan"]);
     const d = pesan(o, "data_pembahasan");
-    expect(d?.opsi1.map((x) => x.id)).toEqual(k.kejadian[0].isi.langkah1.opsi.map((x) => x.id));
+    expect(d?.opsi1.map((x) => x.id)).toEqual(k.kejadian[0].isi.langkah1.opsi!.map((x) => x.id));
     expect(d?.opsi1.map((x) => x.jumlah)).toEqual([1, 0, 1, 0]);
     expect(d?.opsi2.map((x) => x.jumlah)).toEqual([1, 1, 0]);
     expect(jenis(sah(terimaKelas(k, { v: V, t: "pembahasan", kejadianId: "K-99" }, mulai + 3000)))).toEqual([]);

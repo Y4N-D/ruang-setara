@@ -9,7 +9,7 @@ export const RIWAYAT_BATAS_MAKS = 50;
 /** Batas atas milidetik yang diterima saringan tanggal: tanggal terbesar `Date` JavaScript. */
 export const WAKTU_MAKS = 8_640_000_000_000_000;
 /** Huruf pilihan yang dilihat pemain menurut posisi tampil (P-24, P-29). */
-export const HURUF_PILIHAN = ["A", "B", "C", "D"] as const;
+export const HURUF_PILIHAN = ["A", "B", "C", "D", "E", "F"] as const; // JS-27d: Susun kata sampai 6 kepingan
 
 const tingkat = z.enum(["tepat", "kurang", "berisiko"]);
 const bulat = () => z.number().int().min(0);

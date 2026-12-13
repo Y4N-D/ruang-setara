@@ -77,7 +77,7 @@ function jawab(k: KeadaanRuang, sid: string, pemainId: string, i: number, t: num
   const kj = k.kejadian[i];
   taruhDekat(k, pemainId, kj.titik[0]);
   const terbuka = satu(kirim(k, sid, { v: V, t: "periksa", kejadianId: kj.kode }, t), sid, "kejadian_terbuka")!;
-  const teks1 = kj.isi.langkah1.opsi.find((o) => o.benar === benar)!.teks;
+  const teks1 = kj.isi.langkah1.opsi!.find((o) => o.benar === benar)!.teks;
   const h1 = satu(kirim(k, sid, { v: V, t: "kunci_1", kejadianId: kj.kode, opsiId: terbuka.opsi1.find((o) => o.teks === teks1)!.id }, t + 10), sid, "hasil_1")!;
   if (tingkat !== null) {
     const teks2 = kj.isi.langkah2.opsi.find((o) => o.tingkat === tingkat)!.teks;
@@ -103,8 +103,8 @@ describe("rekap pribadi di selesai (P-1 sampai P-3)", () => {
     const [b1, b5] = selesai.rekap;
     expect(b1).toMatchObject({ judul: kj1.isi.judul, benar1: true, pilihan2: null, tingkat2: null, poin: 40, rujukan: kj1.rujukan });
     expect(b1.pilihan1).toBe(b1.opsiBenar1);
-    const salah = kj5.isi.langkah1.opsi.find((x) => !x.benar)!;
-    expect(b5).toMatchObject({ pilihan1: salah.teks, benar1: false, opsiBenar1: kj5.isi.langkah1.opsi.find((x) => x.benar)!.teks, tingkat2: "kurang", poin: 25 });
+    const salah = kj5.isi.langkah1.opsi!.find((x) => !x.benar)!;
+    expect(b5).toMatchObject({ pilihan1: salah.teks, benar1: false, opsiBenar1: kj5.isi.langkah1.opsi!.find((x) => x.benar)!.teks, tingkat2: "kurang", poin: 25 });
     expect(b5.pilihan2).toBe(kj5.isi.langkah2.opsi.find((x) => x.tingkat === "kurang")!.teks);
     expect(b5.opsiTepat2).toEqual(kj5.isi.langkah2.opsi.filter((x) => x.tingkat === "tepat").map((x) => x.teks));
   });
@@ -131,7 +131,7 @@ describe("rekap pribadi di selesai (P-1 sampai P-3)", () => {
     const jawaban = new Map(
       Array.from({ length: 70 }, (_, i) => [
         `K-${i}`,
-        { pemainId: "p", kode: `K-${i}`, urutan1: [0, 1, 2, 3], urutan2: [0, 1, 2], id1: [], id2: [], status: "selesai" as const, langkah1Opsi: kj.isi.langkah1.opsi[0].id, langkah1Benar: kj.isi.langkah1.opsi[0].benar === true, langkah2Opsi: null, tingkat: null, poin: 0, dibukaPada: 1, langkah1Pada: 2, langkah2Pada: null },
+        { pemainId: "p", kode: `K-${i}`, urutan1: [0, 1, 2, 3], urutan2: [0, 1, 2], id1: [], id2: [], status: "selesai" as const, langkah1Opsi: kj.isi.langkah1.opsi![0].id, langkah1Benar: kj.isi.langkah1.opsi![0].benar === true, langkah2Opsi: null, tingkat: null, poin: 0, dibukaPada: 1, langkah1Pada: 2, langkah2Pada: null },
       ]),
     );
     const kejadian = Array.from({ length: 70 }, (_, i) => ({ ...kj, kode: `K-${i}` }));

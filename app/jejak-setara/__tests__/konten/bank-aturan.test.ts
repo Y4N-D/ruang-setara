@@ -70,7 +70,7 @@ const CONTOH_KEJADIAN: [KodeTemuan, string, unknown][] = [
   ["TEKS_POLOS", "petunjuk berisi ganti baris", ubah((k) => (k.langkah1.petunjuk = "Baris satu\nbaris dua."))],
   ["FORMAT", "kode K13", ubah((k) => (k.kode = "K13"))],
   ["FORMAT", "kunci NPC_Bayu", ubah((k) => (k.setTokoh = ["NPC_Bayu"]))],
-  ["FORMAT", "id pilihan x1", ubah((k) => (k.langkah1.opsi[0].id = "x1"))],
+  ["FORMAT", "id pilihan x1", ubah((k) => (k.langkah1.opsi![0].id = "x1"))],
   ["FORMAT", "id rujukan R-08", ubah((k) => (k.kartu.rujukan = ["R-08"]))],
   ["BENTUK_JUMLAH", "tiga pilihan Langkah 1", mentah((k) => (k.langkah1 as { opsi: unknown[] }).opsi.pop())], // JS-27 (P-11): sebelumnya JUMLAH
   ["KALIMAT_TIDAK_COCOK", "Pilih kalimat dengan pilihan yang bukan kalimat situasi", mentah((k) => ((k.langkah1 as { bentuk?: string; opsi: unknown[] }).bentuk = "kalimat"))], // JS-27
@@ -92,6 +92,26 @@ const CONTOH_KEJADIAN: [KodeTemuan, string, unknown][] = [
   // JS-27c (P-11): Pasangkan dengan dua butir kiri berpasangan sama; butir kiri dan pasangannya memakai kata yang sama.
   ["PASANGAN_SALAH", "Pasangkan dengan dua butir kiri ke butir kanan yang sama", mentah((k) => keSusunPasang(k, ["1e", "1e", "1g"], "Hak memperoleh pendidikan"))],
   ["KATA_SAMA", "Pasangkan dengan kata pendidikan di butir kiri dan pasangannya", mentah((k) => keSusunPasang(k, ["1e", "1f", "1g"], "Hak atas pendidikan"))],
+  // JS-27d (P-11): Susun kata dengan susunan kedua yang tidak memakai semua kepingan.
+  [
+    "SUSUNAN_SALAH",
+    "Susun kata dengan susunan kedua tanpa kepingan terakhir",
+    mentah((k) => {
+      const l1 = k.langkah1 as Record<string, unknown>;
+      delete l1.opsi;
+      Object.assign(l1, {
+        bentuk: "susun",
+        awalan: "Setiap murid berhak",
+        kepingan: ["atas", "pendidikan", "yang", "layak"].map((teks, i) => ({ id: `1${"abcd"[i]}`, teks })),
+        susunan: [
+          ["1a", "1b", "1c", "1d"],
+          ["1a", "1b", "1c"],
+        ],
+        umpanBalikBenar: "Tepat.",
+        umpanBalikKeliru: "Belum tepat.",
+      });
+    }),
+  ],
   ["JUMLAH", "set tokoh kosong", ubah((k) => (k.setTokoh = []))],
   ["JUMLAH", "lima kunci set tokoh", ubah((k) => (k.setTokoh = ["obj_bola", "obj_dompet", "obj_gerobak", "obj_motor", "obj_halte"]))],
   ["JUMLAH", "rujukan kosong", ubah((k) => (k.kartu.rujukan = []))],
@@ -99,15 +119,15 @@ const CONTOH_KEJADIAN: [KodeTemuan, string, unknown][] = [
   ["NILAI", "tingkat baik", mentah((k) => ((k.langkah2 as { opsi: { tingkat: string }[] }).opsi[0].tingkat = "baik"))],
   ["SITUASI_KALIMAT", "empat kalimat", ubah((k) => (k.situasi = "Satu. Dua. Tiga. Empat."))],
   ["SITUASI_KALIMAT", "tanpa tanda akhir", ubah((k) => (k.situasi = "Tanpa tanda akhir"))],
-  ["OPSI_BENAR", "empat pilihan benar", ubah((k) => k.langkah1.opsi.forEach((o) => (o.benar = true)))],
-  ["OPSI_BENAR", "tidak ada pilihan benar", ubah((k) => k.langkah1.opsi.forEach((o) => (o.benar = false)))],
+  ["OPSI_BENAR", "empat pilihan benar", ubah((k) => k.langkah1.opsi!.forEach((o) => (o.benar = true)))],
+  ["OPSI_BENAR", "tidak ada pilihan benar", ubah((k) => k.langkah1.opsi!.forEach((o) => (o.benar = false)))],
   ["OPSI_TEPAT", "tidak ada pilihan tepat", ubah((k) => k.langkah2.opsi.forEach((o) => (o.tingkat = "kurang")))],
-  ["OPSI_ID", "id pilihan kembar", ubah((k) => (k.langkah1.opsi[1].id = k.langkah1.opsi[0].id))],
+  ["OPSI_ID", "id pilihan kembar", ubah((k) => (k.langkah1.opsi![1].id = k.langkah1.opsi![0].id))],
   ["OPSI_KEMBAR", "teks pilihan kembar beda huruf besar", ubah((k) => (k.langkah2.opsi[1].teks = k.langkah2.opsi[0].teks.toUpperCase()))],
   [
     "PETUNJUK_MENYALIN",
     "petunjuk memuat 25 karakter pilihan benar",
-    ubah((k) => (k.langkah1.petunjuk = `Ingat: ${(k.langkah1.opsi.find((o) => o.benar)?.teks ?? "").slice(0, 25)}.`)),
+    ubah((k) => (k.langkah1.petunjuk = `Ingat: ${(k.langkah1.opsi!.find((o) => o.benar)?.teks ?? "").slice(0, 25)}.`)),
   ],
   ["RUJUKAN_TIDAK_ADA", "rujukan JR-99", ubah((k) => (k.kartu.rujukan = ["JR-99"]))],
   ["RUJUKAN_KEMBAR", "JR-01 dua kali", ubah((k) => (k.kartu.rujukan = ["JR-01", "JR-01"]))],
@@ -146,7 +166,7 @@ describe("contoh cacat satu kejadian (AC-3)", () => {
   it("aturan tetap berjalan walaupun skema gagal (P-12)", () => {
     const isi = ubah((k) => {
       k.judul = "x".repeat(40);
-      k.langkah1.opsi.forEach((o) => (o.benar = true));
+      k.langkah1.opsi!.forEach((o) => (o.benar = true));
     });
     expect(kode(periksaKejadian(isi, konteks))).toEqual(["TEKS_PANJANG", "OPSI_BENAR"]);
   });
@@ -160,7 +180,7 @@ describe("contoh cacat satu kejadian (AC-3)", () => {
       pesan: "Teks 33 karakter, batasnya 32.",
     });
     expect(periksaKejadian(ubah((k) => (k.kode = "K13")), konteks)[0].letak).toBe("kejadian/kode");
-    expect(periksaKejadian(ubah((k) => (k.langkah1.opsi[1].id = k.langkah1.opsi[0].id)), konteks)[0].letak).toBe("K-03/");
+    expect(periksaKejadian(ubah((k) => (k.langkah1.opsi![1].id = k.langkah1.opsi![0].id)), konteks)[0].letak).toBe("K-03/");
   });
 
   it("tanpa daftar aset, kunci set tokoh tidak dicocokkan", () => {
@@ -217,9 +237,9 @@ describe("periksaPaketPeta (P-16)", () => {
 });
 
 describe("kode temuan", () => {
-  it("33 kode unik; tiga peringatan (tabel kode temuan; JS-27a menambah BENTUK_JUMLAH dan KALIMAT_TIDAK_COCOK, JS-27b OPSI_BENAR_BEBERAPA dan KELOMPOK_LABEL, JS-27c PASANGAN_SALAH dan KATA_SAMA)", () => {
-    expect(KODE_TEMUAN).toHaveLength(33);
-    expect(new Set(KODE_TEMUAN).size).toBe(33);
+  it("34 kode unik; tiga peringatan (tabel kode temuan; JS-27a menambah BENTUK_JUMLAH dan KALIMAT_TIDAK_COCOK, JS-27b OPSI_BENAR_BEBERAPA dan KELOMPOK_LABEL, JS-27c PASANGAN_SALAH dan KATA_SAMA, JS-27d SUSUNAN_SALAH)", () => {
+    expect(KODE_TEMUAN).toHaveLength(34);
+    expect(new Set(KODE_TEMUAN).size).toBe(34);
     expect([...KODE_PERINGATAN].sort()).toEqual(["KAPITAL_TENGAH", "KATA_SAMA", "RUJUKAN_TIDAK_DIPAKAI"]);
   });
 
@@ -251,7 +271,7 @@ describe("fungsi teks (P-4, P-13)", () => {
     expect(potonganSamaTerpanjang("Perhatikan ibu itu", "IBU ITU sakit")).toBe("ibu itu");
     expect(potonganSamaTerpanjang("abc", "xyz")).toBe("");
     for (const k of bank.kejadian) {
-      const benar = k.langkah1.opsi.find((o) => o.benar)?.teks ?? "";
+      const benar = k.langkah1.opsi!.find((o) => o.benar)?.teks ?? "";
       expect(potonganSamaTerpanjang(k.langkah1.petunjuk, benar).length, k.kode).toBeLessThanOrEqual(20);
     }
   });

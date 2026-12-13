@@ -82,7 +82,7 @@ function buka(k: KeadaanRuang, sid: string, kode: string, t: number) {
 
 function idBenar(k: KeadaanRuang, kode: string, terbuka: Pesan<"kejadian_terbuka">): string {
   const isi = k.kejadian.find((x) => x.kode === kode)?.isi;
-  const teks = isi?.langkah1.opsi.find((o) => o.benar)?.teks;
+  const teks = isi?.langkah1.opsi!.find((o) => o.benar)?.teks;
   return terbuka.opsi1.find((o) => o.teks === teks)?.id ?? "";
 }
 
@@ -216,7 +216,7 @@ describe("kunci, skor, KT-13, dan pribadi (P-31, P-32, P-55, P-56)", () => {
     expect(satu(lagi.o, "s1", "hasil_1")).toEqual(h1);
     const akhir = semuaSah(terimaKelas(k, { v: V, t: "akhiri" }, mulaiPada + 500));
     expect(akhir.dialog).toEqual([{ sambunganId: "s1", kode: null }]);
-    const benar = kj.isi.langkah1.opsi.find((o) => o.benar)!;
+    const benar = kj.isi.langkah1.opsi!.find((o) => o.benar)!;
     expect(satu(akhir, "s1", "selesai")).toEqual({
       v: V,
       t: "selesai",

@@ -88,7 +88,7 @@ describe("kejadian sama dengan naskah (P-20, P-21; AC-4, AC-5)", () => {
 
   it("sebaran pilihan benar dan tepat sesuai tabel urutan (AC-5)", () => {
     const sebaran = (daftar: string[]) => Object.fromEntries([...new Set(daftar)].sort().map((x) => [x, daftar.filter((y) => y === x).length]));
-    expect(sebaran(bank.kejadian.map((k) => k.langkah1.opsi.find((o) => o.benar)?.id ?? "-"))).toEqual({ "1a": 4, "1b": 5, "1c": 2, "1d": 5 });
+    expect(sebaran(bank.kejadian.map((k) => k.langkah1.opsi!.find((o) => o.benar)?.id ?? "-"))).toEqual({ "1a": 4, "1b": 5, "1c": 2, "1d": 5 });
     expect(sebaran(bank.kejadian.map((k) => k.langkah2.opsi.find((o) => o.tingkat === "tepat")?.id ?? "-"))).toEqual({ "2a": 6, "2b": 4, "2c": 6 });
   });
 });

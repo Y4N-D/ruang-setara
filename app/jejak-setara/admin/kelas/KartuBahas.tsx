@@ -14,7 +14,9 @@ const HURUF = ["A", "B", "C", "D"];
 const KartuBahas = forwardRef<HTMLDivElement, { data: Bahas; zona: number }>(function KartuBahas({ data, zona }, ref) {
   // JS-27b (P-37): Pilih beberapa, Kelompokkan, Urutkan, dan Pasangkan memakai persen dari pemain yang mengunci
   // Langkah 1, bukan jumlah batang.
-  const perButir = data.bentuk1 !== undefined && data.bentuk1 !== "dua" && data.bentuk1 !== "kalimat" && data.menjawab1 !== undefined;
+  const perButir = data.bentuk1 !== undefined && data.bentuk1 !== "dua" && data.bentuk1 !== "kalimat" && data.bentuk1 !== "susun" && data.menjawab1 !== undefined;
+  // JS-27d (P-37): Susun kata menampilkan susunan benar pertama sebagai satu kalimat, tanpa batang.
+  const susun = data.bentuk1 === "susun";
   const satu = perButir ? { persen: data.opsi1.map((o) => (data.menjawab1 ? Math.round((o.jumlah * 100) / data.menjawab1) : 0)) } : persenPilihan(data.opsi1.map((o) => o.jumlah));
   const dua = persenPilihan(data.opsi2.map((o) => o.jumlah));
   return (
@@ -38,7 +40,10 @@ const KartuBahas = forwardRef<HTMLDivElement, { data: Bahas; zona: number }>(fun
       <section className="js-kelas-bingkai js-kelas-kartu">
         <p className="js-kelas-label">{isiTeks(t.langkah1, { pertanyaan: data.pertanyaan1 })}</p>
         {perButir ? <p className="js-kelas-catatan">{data.bentuk1 === "beberapa" ? t.persenPemilih : t.persenBenarButir}</p> : null}
-        {data.opsi1.map((o, i) => (
+        {susun ? (
+          <p className="js-kelas-susunan">{[data.awalan1 ?? "", ...data.opsi1.map((o) => o.teks)].filter((x) => x !== "").join(" ")}</p>
+        ) : null}
+        {(susun ? [] : data.opsi1).map((o, i) => (
           <div key={o.id} className="js-kelas-grafik">
             <span className="js-kelas-angka">{HURUF[i]}</span>
             <span className="js-kelas-opsi">

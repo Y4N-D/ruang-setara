@@ -4,7 +4,9 @@
 // bentuk, tombol "Isi Benar dan Salah", dan kalimat Pilih kalimat yang diambil dari situasi (hanya baca).
 // JS-27b (P-62): kunci Pilih beberapa berupa kotak centang; Kelompokkan dengan dua label dan kelompok setiap pernyataan.
 // JS-27c (P-62): Urutkan dengan tombol Naik dan Turun; Pasangkan dengan daftar pilihan "Pasangan" dan empat butir kanan.
-import { useId, useState, type ReactNode } from "react";
+// JS-27d (P-62): Susun kata dengan awalan, 4–6 kepingan, 1–3 susunan benar yang dibuat dengan mengetuk kepingan, dan dua
+// umpan balik.
+import { Component, lazy, Suspense, useId, useState, type ReactNode } from "react";
 import { kolomDariLetak, type PilihanBank, type TemuanApi } from "../../inti/bank";
 import { PANJANG_KONTEN } from "../../inti/konten/skema";
 import type { Butir1, IsiKejadian } from "../../inti/tipe";
@@ -14,9 +16,31 @@ import Dialog from "../Dialog";
 import { gambarTokoh, namaTokoh } from "./aset-tokoh";
 import { BENTUK_PENYUNTING, bentukIsi, geserLangkah, isianHilang, kananTanpaPasangan, selaraskanKalimat, ubahBentukIsi, ubahKanan, type BentukPenyunting } from "./bentuk";
 
+// JS-27d (P-62, AC-16): isian Susun kata dimuat hanya saat kejadian Susun kata disunting, di potongan kode sendiri.
+const PenyuntingSusun = lazy(() => import("./PenyuntingSusun"));
+
+/** JS-27d: potongan isian Susun kata yang gagal dimuat (misalnya berkas lama hilang sesudah deploy). */
+class BatasPotongan extends Component<{ children: ReactNode }, { gagal: boolean }> {
+  state = { gagal: false };
+  static getDerivedStateFromError() {
+    return { gagal: true };
+  }
+  render() {
+    if (!this.state.gagal) return this.props.children;
+    return (
+      <div className="js-konsol-pesan" role="alert">
+        <p>{TEKS_KONSOL.versiKonsol.baru}</p>
+        <button type="button" className="js-konsol-tombol" onClick={() => window.location.reload()}>
+          {TEKS_KONSOL.versiKonsol.muatUlang}
+        </button>
+      </div>
+    );
+  }
+}
+
 const t = TEKS_KONSOL.sunting;
 const tb = TEKS_KONSOL.bank;
-const HURUF = ["A", "B", "C", "D"] as const;
+export const HURUF = ["A", "B", "C", "D", "E", "F"] as const;
 
 /** Batas karakter kolom menurut kunci kolomnya (Architecture 5.4). JS-27 (P-64): teks Pilih kalimat sampai 160. */
 export function batasKolom(kolom: string, bentuk: BentukPenyunting = "satu"): number | null {
@@ -30,6 +54,9 @@ export function batasKolom(kolom: string, bentuk: BentukPenyunting = "satu"): nu
     return batas[bentuk] ?? PANJANG_KONTEN.opsi1;
   }
   if (kolom.startsWith("langkah1.kanan.")) return PANJANG_KONTEN.butirKanan; // JS-27c (P-8)
+  if (kolom.startsWith("langkah1.kepingan.")) return PANJANG_KONTEN.kepingan; // JS-27d (P-9)
+  if (kolom === "langkah1.awalan") return PANJANG_KONTEN.awalan;
+  if (kolom === "langkah1.umpanBalikBenar" || kolom === "langkah1.umpanBalikKeliru") return PANJANG_KONTEN.umpanBalik;
   if (kolom.startsWith("langkah1.kelompok.")) return PANJANG_KONTEN.labelKelompok; // JS-27b (P-6)
   if (akhir === "umpanBalik") return PANJANG_KONTEN.umpanBalik;
   if (kolom === "langkah1.petunjuk") return PANJANG_KONTEN.petunjuk;
@@ -62,7 +89,7 @@ export function petakanTemuan(temuan: readonly TemuanApi[]): PetaTemuan {
   return peta;
 }
 
-function DaftarTemuan({ id, daftar, bentuk = "satu" }: { id: string; daftar: readonly TemuanApi[] | undefined; bentuk?: BentukPenyunting }) {
+export function DaftarTemuan({ id, daftar, bentuk = "satu" }: { id: string; daftar: readonly TemuanApi[] | undefined; bentuk?: BentukPenyunting }) {
   if (!daftar || daftar.length === 0) return null;
   return (
     <ul id={id} className="js-sunting-temuan">
@@ -127,7 +154,7 @@ function Bagian({ judul, children, temuan }: { judul: string; children: ReactNod
   );
 }
 
-interface PropsForm {
+export interface PropsForm {
   isi: IsiKejadian;
   ubah: (f: (isi: IsiKejadian) => IsiKejadian) => void;
   pilihan: PilihanBank;
@@ -152,7 +179,8 @@ export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) 
     if (isianHilang(isi, baru)) setPindahKe({ bentuk: baru, pembuka });
     else ubah((x) => ubahBentukIsi(x, baru));
   };
-  const opsiL1 = isi.langkah1.opsi as readonly Butir1[];
+  const opsiL1: readonly Butir1[] = isi.langkah1.opsi ?? [];
+  const susun = isi.langkah1.bentuk === "susun" ? isi.langkah1 : null;
   const label = isi.langkah1.bentuk === "kelompok" ? isi.langkah1.kelompok : null;
   const kanan = isi.langkah1.bentuk === "pasang" ? isi.langkah1.kanan : null;
   const tanpaPasangan = kananTanpaPasangan(isi);
@@ -197,7 +225,7 @@ export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) 
         <KolomTeks kolom="situasi" label={t.situasi} nilai={isi.situasi} baris={3} ubah={(v) => ubah((x) => selaraskanKalimat({ ...x, situasi: v }))} {...umum} />
       </Bagian>
 
-      <Bagian judul={t.bagianLangkah1} temuan={[...(peta.get("langkah1.opsi") ?? []), ...(peta.get("langkah1.kanan") ?? [])]}>
+      <Bagian judul={t.bagianLangkah1} temuan={[...(peta.get("langkah1.opsi") ?? []), ...(peta.get("langkah1.kanan") ?? []), ...(peta.get("langkah1.kepingan") ?? [])]}>
         <div className="js-sunting-kolom">
           <span id="js-sunting-bentuk">{t.bentuk}</span>
           <div className="js-konsol-tombol-baris js-sunting-bentuk" role="group" aria-labelledby="js-sunting-bentuk" aria-describedby="js-sunting-bentuk-ket">
@@ -304,6 +332,13 @@ export function FormKejadian({ isi, ubah, pilihan, peta, nonaktif }: PropsForm) 
               </div>
             ))
           : null}
+        {susun ? (
+          <BatasPotongan>
+            <Suspense fallback={null}>
+              <PenyuntingSusun l1={susun} ubah={ubah} {...umum} />
+            </Suspense>
+          </BatasPotongan>
+        ) : null}
         <KolomTeks kolom="langkah1.petunjuk" label={t.petunjuk} nilai={isi.langkah1.petunjuk} ubah={(v) => ubah((x) => ({ ...x, langkah1: { ...x.langkah1, petunjuk: v } }))} {...umum} />
       </Bagian>
 

@@ -180,6 +180,58 @@ function PapanPasang({ d, saatAksi, saatTombol }: { d: KeadaanDialog; saatAksi: 
   );
 }
 
+/**
+ * JS-27d (P-28, P-29): Susun kata. Baris kalimat berisi awalan (tidak bisa diketuk) dan kepingan yang sudah ditempatkan
+ * menurut urutan pemain; di bawahnya kepingan yang belum ditempatkan menurut urutan tampil, sebagai tombol yang membungkus.
+ * Pembaca layar membaca kalimat setiap kali berubah (`aria-live`). Kepingan dari Petunjuk terkunci di awal kalimat.
+ */
+/** JS-27d: memindah fokus ke butir `id` sesudah gambar berikutnya (kepingan Susun kata digambar ulang di tempat lain). */
+function fokusButir(akar: HTMLElement | null, id: string | undefined): void {
+  if (!akar || !id) return;
+  setTimeout(() => akar.querySelector<HTMLElement>(`[data-butir="${id}"]`)?.focus(), 0);
+}
+
+function PapanSusun({ d, saatAksi, saatTombol }: { d: KeadaanDialog; saatAksi: (a: AksiDialog) => void; saatTombol: (id: string, coret: boolean) => (e: KeyboardEvent<HTMLButtonElement>) => void }) {
+  const isian = d.isian1 ?? {};
+  const tetap = d.petunjuk?.tetap;
+  const terpasang = d.opsi1.filter((o) => isian[o.id] !== undefined).sort((a, b) => (isian[a.id] ?? 0) - (isian[b.id] ?? 0));
+  const tombol = (o: { id: string; teks: string }, diKalimat: boolean) => {
+    const dikunci = diKalimat && o.id === tetap;
+    return (
+      <button
+        key={o.id}
+        type="button"
+        className="js-pilihan-dialog js-kepingan"
+        data-pilihan="ya"
+        data-butir={o.id}
+        data-petunjuk={dikunci ? "ya" : undefined}
+        aria-disabled={d.mengunci || dikunci ? true : undefined}
+        onClick={(e) => {
+          if (d.mengunci || dikunci) return;
+          saatAksi({ jenis: "pilih", id: o.id });
+          fokusButir(e.currentTarget.closest(".js-papan-susun"), o.id);
+        }}
+        onKeyDown={(e) => {
+          saatTombol(o.id, dikunci)(e);
+          if (e.key === "Enter" && !dikunci) fokusButir(e.currentTarget.closest(".js-papan-susun"), o.id);
+        }}
+      >
+        {o.teks}
+        {dikunci ? <span className="js-tanda-petunjuk">{TEKS.dialog.dariPetunjuk}</span> : null}
+      </button>
+    );
+  };
+  return (
+    <div className="js-papan-susun">
+      <div className="js-kalimat-susun" aria-live="polite">
+        {d.awalan ? <span className="js-awalan-susun">{d.awalan}</span> : null}
+        {terpasang.map((o) => tombol(o, true))}
+      </div>
+      <div className="js-sisa-susun">{d.opsi1.filter((o) => isian[o.id] === undefined).map((o) => tombol(o, false))}</div>
+    </div>
+  );
+}
+
 export interface PropsDialogKejadian {
   d: KeadaanDialog;
   /** Lembar menutupi area dialog (perangkat sentuh dengan tinggi ≤ 500 px), atau panel 70% (P-39). */
@@ -261,7 +313,9 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
   }, [d.kejadianId, d.tampilan, tanpaHasil1]);
 
   const daftarFokus = () => [...(kotak.current?.querySelectorAll<HTMLElement>("button") ?? [])];
-  const fokusPilihan = (i: number) => kotak.current?.querySelectorAll<HTMLElement>('[data-pilihan="ya"]')[i]?.focus();
+  // JS-27d: kepingan Susun kata pindah antara kalimat dan bawah (tombol baru), jadi fokus dicari lewat id sesudah digambar.
+  const fokusPilihan = (i: number) =>
+    d.bentuk === "susun" && langkah === 1 ? fokusButir(kotak.current, d.opsi1[i]?.id) : kotak.current?.querySelectorAll<HTMLElement>('[data-pilihan="ya"]')[i]?.focus();
 
   // Papan ketik (P-49): angka memilih, panah memindah fokus di antara pilihan, Esc menutup, fokus dikurung.
   const tekan = (e: KeyboardEvent<HTMLElement>) => {
@@ -358,13 +412,15 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
   const ke = d.ke ?? 0;
   const pilihan = (l: 1 | 2) => (
     <div
-      className={l === 1 ? (d.bentuk === "kelompok" ? "js-susun-opsi" : d.bentuk === "urut" ? "js-susun-opsi js-susun-urut" : d.bentuk === "pasang" ? undefined : kolom1) : "js-susun-opsi"}
+      className={l === 1 ? (d.bentuk === "kelompok" ? "js-susun-opsi" : d.bentuk === "urut" ? "js-susun-opsi js-susun-urut" : d.bentuk === "pasang" || d.bentuk === "susun" ? undefined : kolom1) : "js-susun-opsi"}
       role="group"
       aria-label={l === 1 ? d.pertanyaan1 : d.hasil1?.pertanyaan2}
       aria-describedby={l === 1 && teksArahan ? ID_ARAHAN : undefined}
     >
       {l === 1 && d.bentuk === "pasang" ? (
         <PapanPasang d={d} saatAksi={saatAksi} saatTombol={enterPilihan} />
+      ) : l === 1 && d.bentuk === "susun" ? (
+        <PapanSusun d={d} saatAksi={saatAksi} saatTombol={enterPilihan} />
       ) : l === 1 && d.bentuk === "kelompok" ? (
         d.ringkas ? (
           <>
@@ -438,8 +494,23 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
   const rincian = h1?.rincian1;
   const kanan1 = d.kanan1 ?? [];
   const nomorKanan = (id: string) => (id === "" ? "" : String(kanan1.findIndex((o) => o.id === id) + 1));
+  // JS-27d (P-31): kalimat Susun kata dari id kepingan per posisi, dengan awalan.
+  const kalimatSusun = (ids: string[]) => [d.awalan ?? "", ...ids.map((id) => d.opsi1.find((o) => o.id === id)?.teks ?? "")].filter((x) => x !== "").join(" ");
   const terkunci = rincian
-    ? d.bentuk === "urut"
+    ? d.bentuk === "susun"
+      ? [
+          <p key="kamu" className="js-status-butir" data-benar={h1?.benar ? "ya" : "tidak"}>
+            {isiTeks(TEKS.dialog.susunanmu, { kalimat: kalimatSusun(rincian.map((r) => r.kamu).filter((x) => x !== "")) })}
+          </p>,
+          ...(h1?.benar
+            ? []
+            : [
+                <p key="tepat" className="js-status-butir" data-benar="ya">
+                  {isiTeks(TEKS.dialog.susunanTepat, { kalimat: kalimatSusun(rincian.map((r) => r.tepat)) })}
+                </p>,
+              ]),
+        ]
+      : d.bentuk === "urut"
       ? [
           // JS-27c (P-31): urutan benar 1–4, setiap langkah dengan "Sama denganmu" atau "Kamu: ke-{n}" (satu kolom).
           <p key="judul" className="js-kelompok-ke">
@@ -480,7 +551,7 @@ export default function DialogKejadian({ d, bentuk, ruangUji, saatAksi, ketik, s
         );
       })
     : opsiUmpanBalik(d).map((o) => <PilihanTerkunci key={o.id} huruf={HURUF[d.opsi1.findIndex((x) => x.id === o.id)] ?? "A"} teks={o.teks} label={o.label} />);
-  const kolomUmpan = rincian ? (d.ringkas && d.bentuk !== "urut" ? "js-kisi-status" : "js-susun-opsi") : d.ringkas ? "js-susun-opsi" : kolom1;
+  const kolomUmpan = rincian ? (d.ringkas && d.bentuk !== "urut" && d.bentuk !== "susun" ? "js-kisi-status" : "js-susun-opsi") : d.ringkas ? "js-susun-opsi" : kolom1;
 
   let isi;
   switch (d.tampilan) {

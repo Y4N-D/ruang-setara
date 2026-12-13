@@ -101,7 +101,7 @@ const kelasDataPembahasan = /* @__PURE__ */ pesan("data_pembahasan", () => ({
   judul: teks(PANJANG_TEKS.judul),
   situasi: teks(PANJANG_TEKS.situasi),
   pertanyaan1: teks(PANJANG_TEKS.pertanyaan),
-  // JS-27 (P-37): 2 sampai 4 pilihan menurut urutan asli; `bentuk1`, `menjawab1`, dan `tepatSemua1` hanya untuk bentuk baru.
+  // JS-27 (P-37): 2 sampai 6 pilihan menurut urutan asli (Susun kata: menurut susunan benar pertama); `bentuk1`, `menjawab1`, dan `tepatSemua1` hanya untuk bentuk baru.
   bentuk1: bentukBaru().optional(),
   opsi1: z
     .array(
@@ -109,7 +109,8 @@ const kelasDataPembahasan = /* @__PURE__ */ pesan("data_pembahasan", () => ({
       z.object({ id: id(), teks: teksOpsi1(), benar: z.boolean(), jumlah: angkaBulat(0, BATAS_PESAN.pemainMaks), tepat: teksOpsi1().optional() }).strict(),
     )
     .min(2)
-    .max(4),
+    .max(6), // JS-27d: kepingan Susun kata menurut susunan benar pertama
+  awalan1: teks(PANJANG_TEKS.awalan).optional(), // JS-27d: awalan Susun kata, bila ada
   // JS-27c (P-37): butir kanan Pasangkan menurut urutan asli.
   kanan1: z
     .array(z.object({ id: id(), teks: teks(PANJANG_TEKS.butirKanan) }).strict())

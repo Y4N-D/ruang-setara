@@ -180,7 +180,7 @@ test("konsol: pilihan bentuk, Isi Benar dan Salah, konfirmasi pindah bentuk, kal
 
   // Kejadian baru: Pilih satu bawaan, lalu Dua pilihan tanpa konfirmasi karena pilihan C dan D kosong.
   await g.goto("/admin/#/kejadian/baru");
-  await expect(bentuk.getByRole("button")).toHaveText(["Pilih satu", "Dua pilihan", "Pilih kalimat", "Pilih beberapa", "Kelompokkan", "Urutkan", "Pasangkan"]); // JS-27b dan JS-27c masing-masing menambah dua
+  await expect(bentuk.getByRole("button")).toHaveText(["Pilih satu", "Dua pilihan", "Pilih kalimat", "Pilih beberapa", "Kelompokkan", "Urutkan", "Pasangkan", "Susun kata"]); // JS-27b dan JS-27c masing-masing menambah dua, JS-27d satu
   await expect(bentuk.getByRole("button", { name: "Pilih satu" })).toHaveAttribute("aria-pressed", "true");
   await expect(g.getByText("Empat pilihan, satu benar. Urutan pilihan diacak untuk setiap pemain.")).toBeVisible();
   await l1.getByLabel("Pilihan C", { exact: true }).fill("Pilihan yang akan hilang");

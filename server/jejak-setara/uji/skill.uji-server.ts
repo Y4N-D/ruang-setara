@@ -158,7 +158,7 @@ describe("kotak, Lari cepat, Kompas, Petunjuk, dan +1 Kompas di ruang uji (AC-4,
     const pet = await a.k.tunggu((m) => m.t === "petunjuk");
     expect(pet.kalimat).toBe(isiBank.langkah1.petunjuk);
     const teksDicoret = (buka.opsi1 as { id: string; teks: string }[]).find((o) => o.id === pet.opsiDicoret)?.teks;
-    expect(isiBank.langkah1.opsi.find((o) => o.teks === teksDicoret)?.benar).toBe(false);
+    expect(isiBank.langkah1.opsi!.find((o) => o.teks === teksDicoret)?.benar).toBe(false);
     const prPet = await a.k.tunggu((m) => m.t === "pribadi" && muatan(m).petunjuk === 0);
     // Ditutup dan dibuka lagi: petunjuk yang sama tanpa muatan berkurang.
     a.k.kirim({ v: V, t: "tutup_dialog", kejadianId: kj.kejadianId });
@@ -170,7 +170,7 @@ describe("kotak, Lari cepat, Kompas, Petunjuk, dan +1 Kompas di ruang uji (AC-4,
     expect(muatan(pribadiTerakhir(a)).petunjuk).toBe(muatan(prPet).petunjuk);
     // Langkah 1 dan 2 tepat: +1 Kompas.
     const kompasSebelum = muatan(pribadiTerakhir(a)).kompas;
-    a.k.kirim({ v: V, t: "kunci_1", kejadianId: kj.kejadianId, opsiId: idOpsi(buka.opsi1, isiBank.langkah1.opsi.find((o) => o.benar)!.teks) });
+    a.k.kirim({ v: V, t: "kunci_1", kejadianId: kj.kejadianId, opsiId: idOpsi(buka.opsi1, isiBank.langkah1.opsi!.find((o) => o.benar)!.teks) });
     const h1 = await a.k.tunggu((m) => m.t === "hasil_1");
     expect(h1.benar).toBe(true);
     a.k.masuk.length = 0;
@@ -279,7 +279,7 @@ describe("ruang tanpa skill dan ruang tanpa Petunjuk (AC-19)", () => {
     const [kj] = await titikKejadian(kode);
     const isiBank = BANK.find((x) => x.kode === kj.kejadianId)!;
     const buka = await periksa(kode, a, kj.kejadianId, kj.titik[0]);
-    a.k.kirim({ v: V, t: "kunci_1", kejadianId: kj.kejadianId, opsiId: idOpsi(buka.opsi1, isiBank.langkah1.opsi.find((o) => o.benar)!.teks) });
+    a.k.kirim({ v: V, t: "kunci_1", kejadianId: kj.kejadianId, opsiId: idOpsi(buka.opsi1, isiBank.langkah1.opsi!.find((o) => o.benar)!.teks) });
     const h1 = await a.k.tunggu((m) => m.t === "hasil_1");
     a.k.masuk.length = 0;
     a.k.kirim({ v: V, t: "kunci_2", kejadianId: kj.kejadianId, opsiId: idOpsi(h1.opsi2, isiBank.langkah2.opsi.find((o) => o.tingkat === "tepat")!.teks) });

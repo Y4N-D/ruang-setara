@@ -1,10 +1,11 @@
 // Rincian jawaban dan ekspor CSV hasil ruang (spesifikasi JS-11, P-24 dan P-26 sampai P-30; Architecture 10.8).
 // Murni: menerima baris D1 yang sudah dibaca, mengembalikan objek atau teks berkas.
-import { barisLangkah1, poinLangkah1, uraiJawaban1 } from "../../../../app/jejak-setara/inti/aturan";
+import { barisLangkah1, kalimatSusun, poinLangkah1, susunanTerdekat, uraiJawaban1 } from "../../../../app/jejak-setara/inti/aturan";
 import { HURUF_PILIHAN, nomorKode, type JawabanRincian } from "../../../../app/jejak-setara/inti/hasil";
 import { bentukLangkah1 } from "../../../../app/jejak-setara/inti/konten/skema";
 import { bentukBanyak } from "../../../../app/jejak-setara/inti/protokol";
 import type { BentukLangkah1, Butir1, IsiKejadian, Tingkat } from "../../../../app/jejak-setara/inti/tipe";
+import { butirLangkah1 } from "../../../../app/jejak-setara/inti/tipe";
 import { TEKS_KONSOL } from "../../../../app/jejak-setara/teks-konsol";
 import type { BarisJawabanHasil, BarisVersiHasil } from "../db/ruang";
 
@@ -26,7 +27,8 @@ export interface JawabanRuangRinci extends JawabanRincian {
 function bacaIsi(v: BarisVersiHasil): IsiKejadian | null {
   try {
     const isi = JSON.parse(v.isi_json) as IsiKejadian;
-    return Array.isArray(isi?.langkah1?.opsi) && Array.isArray(isi?.langkah2?.opsi) && typeof isi.judul === "string" ? isi : null;
+    // JS-27d: Susun kata memakai `kepingan` sebagai ganti `opsi`.
+    return (Array.isArray(isi?.langkah1?.opsi) || (isi?.langkah1?.bentuk === "susun" && Array.isArray(isi.langkah1.kepingan))) && Array.isArray(isi?.langkah2?.opsi) && typeof isi.judul === "string" ? isi : null;
   } catch {
     return null;
   }
@@ -54,6 +56,12 @@ const huruf = (urutan: readonly string[], id: string) => HURUF_PILIHAN[urutan.in
  */
 function ringkasBanyak(isi: IsiKejadian, jawaban: string, urutan: readonly string[], urutanKanan: readonly string[]): { huruf1: string; pilihan1: string; tepat1: string } {
   const l1 = isi.langkah1;
+  if (l1.bentuk === "susun") {
+    // JS-27d (P-52): huruf kepingan menurut urutan jawaban pemain dan kalimat yang disusun pemain (dengan awalan);
+    // jawaban tepat = kalimat susunan benar terdekat.
+    const ids = jawaban === "" ? [] : jawaban.split(",");
+    return { huruf1: ids.map((id) => huruf(urutan, id)).join(", "), pilihan1: kalimatSusun(l1, ids), tepat1: kalimatSusun(l1, l1.susunan[susunanTerdekat(l1, ids)] ?? []) };
+  }
   if (l1.bentuk === "urut") {
     // JS-27c (P-52): huruf langkah menurut urutan jawaban pemain; jawaban tepat = huruf menurut urutan benar.
     const jawab = jawaban.split(",").map((id) => l1.opsi.find((o) => o.id === id)).filter((o) => o !== undefined);
@@ -71,7 +79,7 @@ function ringkasBanyak(isi: IsiKejadian, jawaban: string, urutan: readonly strin
       tepat1: kiri.map((o) => `${huruf(urutan, o.id)}-${nomor(o.pasangan)}`).join(", "),
     };
   }
-  const opsi: readonly Butir1[] = l1.opsi;
+  const opsi: readonly Butir1[] = butirLangkah1(l1);
   const tampil = urutan.map((id) => opsi.find((o) => o.id === id)).filter((o): o is Butir1 => o !== undefined);
   const isian = new Map(uraiJawaban1(jawaban).map(([id, k]) => [id, k]));
   const h = (o: Butir1) => huruf(urutan, o.id);
@@ -100,7 +108,7 @@ export function rincianJawaban(jawaban: readonly BarisJawabanHasil[], versi: rea
       isiVersi.set(v.id, {
         v,
         isi,
-        tepat1: (isi.langkah1.opsi as readonly Butir1[]).find((o) => o.benar)?.teks ?? "",
+        tepat1: (isi.langkah1.opsi ?? []).find((o: Butir1) => o.benar)?.teks ?? "",
         tepat2: isi.langkah2.opsi.filter((o) => o.tingkat === "tepat").map((o) => o.teks),
       });
   }
@@ -115,7 +123,7 @@ export function rincianJawaban(jawaban: readonly BarisJawabanHasil[], versi: rea
       urutan = bacaUrutan(j.urutan_opsi_json);
       urutanTerurai.set(j.urutan_opsi_json, urutan);
     }
-    const pilihan1 = (isi.langkah1.opsi as readonly Butir1[]).find((o) => o.id === j.langkah1_opsi);
+    const pilihan1 = (isi.langkah1.opsi ?? []).find((o: Butir1) => o.id === j.langkah1_opsi);
     // JS-27 (P-13, P-52): poin Langkah 1 dari jawaban ringkas dan isi versi yang dipakai ruang.
     const bentukL1 = bentukLangkah1(isi);
     const banyak = bentukBanyak(bentukL1) ? ringkasBanyak(isi, j.langkah1_opsi, urutan.langkah1, urutan.langkah1Kanan) : null;

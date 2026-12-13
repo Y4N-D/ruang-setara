@@ -631,9 +631,9 @@ describe("statistik, rincian, CSV, pratinjau, dan penyunting (P-35, P-50 sampai 
     const satuIsi = bank.kejadian.find((x) => x.kode === "K-03")!;
     const u = ubahBentukIsi(satuIsi, "urut");
     expect(u.langkah1).toMatchObject({ bentuk: "urut" });
-    expect(u.langkah1.opsi.every((o) => !("benar" in o) && !("pasangan" in o))).toBe(true);
+    expect(u.langkah1.opsi!.every((o) => !("benar" in o) && !("pasangan" in o))).toBe(true);
     const p = ubahBentukIsi(satuIsi, "pasang");
-    expect(p.langkah1.opsi.map((o) => o.pasangan)).toEqual(["1e", "1f", "1g"]);
+    expect(p.langkah1.opsi!.map((o) => o.pasangan)).toEqual(["1e", "1f", "1g"]);
     expect(p.langkah1.bentuk === "pasang" && p.langkah1.kanan.map((b) => [b.id, b.teks])).toEqual([
       ["1e", ""],
       ["1f", ""],
@@ -649,9 +649,9 @@ describe("statistik, rincian, CSV, pratinjau, dan penyunting (P-35, P-50 sampai 
     expect(ubahBentukIsi(PASANG, "pasang").langkah1).toEqual(PASANG.langkah1);
     expect(ubahBentukIsi(URUT, "urut").langkah1).toEqual(URUT.langkah1);
     const g = geserLangkah(URUT, 1, -1);
-    expect(g.langkah1.opsi.map((o) => o.id)).toEqual(["1a", "1b", "1c", "1d"]);
-    expect(g.langkah1.opsi.map((o) => o.teks)).toEqual([1, 0, 2, 3].map((i) => L1U.opsi[i].teks));
-    expect(g.langkah1.opsi[0].umpanBalik).toBe(L1U.opsi[1].umpanBalik);
+    expect(g.langkah1.opsi!.map((o) => o.id)).toEqual(["1a", "1b", "1c", "1d"]);
+    expect(g.langkah1.opsi!.map((o) => o.teks)).toEqual([1, 0, 2, 3].map((i) => L1U.opsi[i].teks));
+    expect(g.langkah1.opsi![0].umpanBalik).toBe(L1U.opsi[1].umpanBalik);
     expect(geserLangkah(URUT, 0, -1)).toBe(URUT);
     expect(geserLangkah(URUT, 3, 1)).toBe(URUT);
     expect(batasKolom("langkah1.opsi.0.teks", "urut")).toBe(55);

@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useId, useState, type FormEvent } from "react";
 import type { Saya } from "../../inti/akun";
 import { tanggalKeMs } from "../../inti/hasil";
+import { urutanTetap } from "../../inti/protokol";
 import { LABEL_KELAS_MAKS } from "../../inti/ruang";
 import {
   HARI_RINGKASAN,
@@ -23,7 +24,7 @@ import ikonCentang from "../../assets/ikon/ikon_centang.png";
 import { keHash } from "../rute";
 
 const t = TEKS_KONSOL.statistik;
-const HURUF = ["A", "B", "C", "D"] as const;
+const HURUF = ["A", "B", "C", "D", "E", "F"] as const; // JS-27d: Susun kata sampai 6 kepingan
 const SATU = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const DUA = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const BULAT = new Intl.NumberFormat("id-ID");
@@ -345,7 +346,7 @@ export function RincianStatistik({ k }: { k: StatistikKejadian }) {
         <h3>{isiTeks(t.langkah1, { pertanyaan: k.pertanyaan1 })}</h3>
         {/* JS-27b (P-50): Pilih beberapa menghitung pemilih setiap pilihan; Kelompokkan, Urutkan, dan Pasangkan menghitung
             pemain yang benar setiap butir. */}
-        {k.bentuk1 === "beberapa" || k.bentuk1 === "kelompok" || k.bentuk1 === "urut" || k.bentuk1 === "pasang" ? (
+        {k.bentuk1 === "beberapa" || k.bentuk1 === "kelompok" || k.bentuk1 === "urut" || k.bentuk1 === "pasang" || k.bentuk1 === "susun" ? (
           <p className="js-konsol-petunjuk">{k.bentuk1 === "beberapa" ? t.persenPemilih : t.persenBenarButir}</p>
         ) : null}
         <ul>
@@ -375,6 +376,8 @@ export function RincianStatistik({ k }: { k: StatistikKejadian }) {
             );
           })}
         </ul>
+        {/* JS-27d (P-50): kalimat Susun kata yang paling sering keliru. */}
+        {k.susunanKeliru ? <p className="js-statistik-susunan">{isiTeks(t.susunanKeliru, { kalimat: k.susunanKeliru })}</p> : null}
       </div>
       <div className="js-statistik-grafik">
         <h3>{isiTeks(t.langkah2, { pertanyaan: k.pertanyaan2 })}</h3>
@@ -413,7 +416,8 @@ export function RincianStatistik({ k }: { k: StatistikKejadian }) {
         )}
         {k.bentuk1 && k.poin1Rata !== undefined && k.poin1Rata !== null ? ` · ${isiTeks(t.faktaPoin1, { n: SATU.format(k.poin1Rata) })}` : null}
       </p>
-      <p className="js-statistik-huruf">{t.huruf}</p>
+      {/* JS-27 T-1 (T-1.2): Dua pilihan dan Pilih kalimat tidak diacak. */}
+      <p className="js-statistik-huruf">{urutanTetap(k.bentuk1) ? t.hurufTetap : t.huruf}</p>
       <a className="js-statistik-bank" href={keHash("kejadian", k.kode)}>
         {t.keBank}
       </a>

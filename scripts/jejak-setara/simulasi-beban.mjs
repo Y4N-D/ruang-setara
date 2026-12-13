@@ -568,7 +568,7 @@ function buatBot(kode, nomor) {
         b.pesanPetunjuk++;
         if (b.dialog && b.dialog.kode === m.kejadianId) {
           b.dialog.coret = m.opsiDicoret;
-          b.dialog.tetap = m.tetap; // JS-27b (P-29): Kelompokkan; JS-27c: Urutkan
+          b.dialog.tetap = m.tetap; // JS-27b (P-29): Kelompokkan; JS-27c: Urutkan; JS-27d: Susun kata
         }
       } else if (m.t === "kejadian_terbuka") {
         b.terbuka++;
@@ -594,7 +594,8 @@ function buatBot(kode, nomor) {
           }
           // JS-27c (P-40, P-71): Urutkan, urutan acak dengan langkah dari Petunjuk di nomor 1; Pasangkan, butir kanan acak
           // berbeda untuk setiap butir kiri, tanpa butir kanan yang dicoret Petunjuk.
-          if (dialog.bentuk === "urut") {
+          // JS-27d (P-28, P-40): Susun kata seperti Urutkan, dengan semua kepingan dan kepingan dari Petunjuk di awal.
+          if (dialog.bentuk === "urut" || dialog.bentuk === "susun") {
             const ids = acakDaftar(m.opsi1.map((o) => o.id));
             const tetap = dialog.tetap?.id;
             const urutan = tetap ? [tetap, ...ids.filter((x) => x !== tetap)] : ids;

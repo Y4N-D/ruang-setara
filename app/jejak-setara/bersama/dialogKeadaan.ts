@@ -95,6 +95,8 @@ export interface KeadaanDialog {
   pasangan1?: Record<string, string>;
   /** JS-27c (P-27): butir kiri yang sedang dipilih (bingkai sun), atau null. */
   kiriDipilih?: string | null;
+  /** JS-27d (P-28): awalan kalimat Susun kata (tidak bisa diketuk), bila ada. */
+  awalan?: string;
 }
 
 export function modeRingkas(tinggiAreaPx: number): boolean {
@@ -138,6 +140,7 @@ export function bukaDialog(p: Pesan<"kejadian_terbuka">, zona: number, ringkas: 
     d.ke = 0;
     if (p.kelompok1) d.kelompok = p.kelompok1;
   }
+  if (p.awalan1) d.awalan = p.awalan1; // JS-27d
   if (p.kanan1) {
     d.kanan1 = p.kanan1.map((o) => ({ id: o.id, teks: o.teks }));
     d.pasangan1 = {};
@@ -151,12 +154,18 @@ export function siapKunci1(d: KeadaanDialog): boolean {
   const isian = d.isian1;
   if (!isian) return d.pilihan1 !== null;
   if (d.bentuk === "pasang") return d.opsi1.every((o) => d.pasangan1?.[o.id] !== undefined);
-  return d.bentuk === "kelompok" || d.bentuk === "urut" ? d.opsi1.every((o) => isian[o.id] !== undefined) : Object.keys(isian).length > 0;
+  return bentukPenuh(d.bentuk) ? d.opsi1.every((o) => isian[o.id] !== undefined) : Object.keys(isian).length > 0;
+}
+
+/** JS-27d: bentuk yang semua butirnya harus diisi sebelum dikunci (Kelompokkan, Urutkan, Susun kata). */
+function bentukPenuh(b: BentukBaru | undefined): boolean {
+  return b === "kelompok" || b === "urut" || b === "susun";
 }
 
 /**
  * JS-27c (P-26): ketukan pada langkah Urutkan. Langkah tanpa nomor mendapat nomor berikutnya; langkah bernomor dilepas,
  * dan nomor yang lebih besar turun satu. Langkah yang dikunci Petunjuk tidak berubah.
+ * JS-27d (P-28): Susun kata sama: kepingan di bawah masuk ke ujung kalimat, kepingan di kalimat kembali ke bawah.
  */
 function ketukUrut(d: KeadaanDialog, id: string): KeadaanDialog {
   if (d.petunjuk?.tetap === id) return d;
@@ -275,7 +284,7 @@ export function pilih(d: KeadaanDialog, id: string, sekarang: number): KeadaanDi
   const l = langkahPilihan(d);
   if (l === 1 && d.bentuk === "pasang") return bolehTekan(d, sekarang) ? ketukPasang(d, id) : d;
   if (l === null || !bolehTekan(d, sekarang) || !opsiLangkah(d, l).some((o) => o.id === id)) return d;
-  if (l === 1 && d.bentuk === "urut") return ketukUrut(d, id);
+  if (l === 1 && (d.bentuk === "urut" || d.bentuk === "susun")) return ketukUrut(d, id);
   if (l === 1 && dicoret(d, id)) return d;
   if (l === 1 && d.bentuk === "beberapa") {
     const isian1 = { ...d.isian1 };
@@ -322,8 +331,8 @@ export function kunci(d: KeadaanDialog, sekarang: number): { d: KeadaanDialog; p
     const ids = d.opsi1.filter((o) => isian[o.id]).map((o) => o.id);
     pesan = { ...dasar, opsiId: ids[0], pilihanIds: ids };
   } else if (d.bentuk === "kelompok") pesan = { ...dasar, opsiId: d.opsi1[0].id, kelompokIsi: d.opsi1.map((o) => ({ id: o.id, k: isian[o.id] === 1 ? 1 : 0 })) };
-  else if (d.bentuk === "urut") {
-    // JS-27c (P-40): id langkah menurut nomor pemain.
+  else if (d.bentuk === "urut" || d.bentuk === "susun") {
+    // JS-27c (P-40): id langkah menurut nomor pemain. JS-27d: id kepingan menurut urutan kalimat pemain.
     const ids = [...d.opsi1].sort((a, b) => (isian[a.id] ?? 9) - (isian[b.id] ?? 9)).map((o) => o.id);
     pesan = { ...dasar, opsiId: ids[0], pilihanIds: ids };
   } else if (d.bentuk === "pasang") pesan = { ...dasar, opsiId: d.opsi1[0].id, pasanganIsi: d.opsi1.map((o) => ({ kiri: o.id, kanan: d.pasangan1?.[o.id] ?? "" })) };
@@ -381,13 +390,14 @@ export function terimaPetunjuk(d: KeadaanDialog, p: { kejadianId: string; kalima
         ? ada(dicoretBaru) && !bentukBanyak(d.bentuk)
         : d.bentuk === "beberapa"
           ? p.jumlahBenar !== undefined
-          : d.bentuk === "kelompok" || d.bentuk === "urut"
+          : bentukPenuh(d.bentuk)
             ? ada(p.tetap?.id)
             : d.bentuk === "dua";
   if (!sah) return d;
   const baru: KeadaanDialog = { ...d, petunjuk: { ...pt, menunggu: 0, kalimat: p.kalimat, dicoret: dicoretBaru, jumlah: p.jumlahBenar, tetap: p.tetap?.id }, pilihan1: dicoretBaru !== null && d.pilihan1 === dicoretBaru ? null : d.pilihan1 };
   // JS-27c (P-29): Urutkan melepas semua nomor lebih dulu; Pasangkan melepas pasangan yang memakai butir yang dicoret.
-  if (p.tetap) baru.isian1 = d.bentuk === "urut" ? { [p.tetap.id]: 1 } : { ...d.isian1, [p.tetap.id]: p.tetap.nilai };
+  // JS-27d (P-29): Susun kata mengembalikan semua kepingan, lalu kepingan dari Petunjuk berada di awal.
+  if (p.tetap) baru.isian1 = d.bentuk === "urut" || d.bentuk === "susun" ? { [p.tetap.id]: 1 } : { ...d.isian1, [p.tetap.id]: p.tetap.nilai };
   if (d.bentuk === "pasang") baru.pasangan1 = Object.fromEntries(Object.entries(d.pasangan1 ?? {}).filter(([, k]) => k !== dicoretBaru));
   return baru;
 }

@@ -186,7 +186,7 @@ test("konsol: Naik dan Turun di Urutkan, Pasangan dan butir kanan di Pasangkan, 
 
   // Kejadian baru: tujuh tombol bentuk; Urutkan tanpa kunci dengan Naik dan Turun; Pasangkan dengan butir kanan.
   await g.goto("/admin/#/kejadian/baru");
-  await expect(bentuk.getByRole("button")).toHaveText(["Pilih satu", "Dua pilihan", "Pilih kalimat", "Pilih beberapa", "Kelompokkan", "Urutkan", "Pasangkan"]);
+  await expect(bentuk.getByRole("button")).toHaveText(["Pilih satu", "Dua pilihan", "Pilih kalimat", "Pilih beberapa", "Kelompokkan", "Urutkan", "Pasangkan", "Susun kata"]); // JS-27d menambah satu
   await bentuk.getByRole("button", { name: "Urutkan" }).click();
   await expect(konfirmasi).toHaveCount(0);
   await expect(g.getByText("Empat langkah, ditulis menurut urutan yang benar. Pakai hanya untuk tindakan yang urutannya benar-benar satu.")).toBeVisible();

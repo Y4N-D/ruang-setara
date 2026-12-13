@@ -19,8 +19,8 @@ const galatPertama = (hasil: { success: boolean; error?: { issues: { path: (stri
 describe("pesan protokol dari setiap kejadian", () => {
   for (const k of bank.kejadian) {
     it(`${k.kode}: kejadian_terbuka, petunjuk, hasil_1, hasil_2, dan data_pembahasan sah`, () => {
-      const benar = k.langkah1.opsi.find((o) => o.benar);
-      const salah = k.langkah1.opsi.find((o) => !o.benar);
+      const benar = k.langkah1.opsi!.find((o) => o.benar);
+      const salah = k.langkah1.opsi!.find((o) => !o.benar);
       const tepat = k.langkah2.opsi.filter((o) => o.tingkat === "tepat");
       expect(benar && salah && tepat.length > 0).toBe(true);
       const pemain = [
@@ -32,7 +32,7 @@ describe("pesan protokol dari setiap kejadian", () => {
           situasi: k.situasi,
           setTokoh: k.setTokoh,
           pertanyaan1: k.langkah1.pertanyaan,
-          opsi1: k.langkah1.opsi.map((o, i) => ({ id: `o-${i}x`, teks: o.teks })),
+          opsi1: k.langkah1.opsi!.map((o, i) => ({ id: `o-${i}x`, teks: o.teks })),
           langkah: 1,
         },
         { v: PROTOKOL_VERSI, t: "petunjuk", kejadianId: k.kode, kalimat: k.langkah1.petunjuk, opsiDicoret: "o-1x" },
@@ -57,7 +57,7 @@ describe("pesan protokol dari setiap kejadian", () => {
         judul: k.judul,
         situasi: k.situasi,
         pertanyaan1: k.langkah1.pertanyaan,
-        opsi1: k.langkah1.opsi.map((o) => ({ id: o.id, teks: o.teks, benar: o.benar, jumlah: 50 })),
+        opsi1: k.langkah1.opsi!.map((o) => ({ id: o.id, teks: o.teks, benar: o.benar, jumlah: 50 })),
         pertanyaan2: k.langkah2.pertanyaan,
         opsi2: k.langkah2.opsi.map((o) => ({ id: o.id, teks: o.teks, tingkat: o.tingkat, terjadi: o.terjadi, jumlah: 50 })),
         kartu: kartu(k),
@@ -70,9 +70,9 @@ describe("pesan protokol dari setiap kejadian", () => {
     const rekap = bank.kejadian.map((k) => ({
       kejadianId: k.kode,
       judul: k.judul,
-      pilihan1: k.langkah1.opsi.find((o) => !o.benar)?.teks,
+      pilihan1: k.langkah1.opsi!.find((o) => !o.benar)?.teks,
       benar1: false,
-      opsiBenar1: k.langkah1.opsi.find((o) => o.benar)?.teks,
+      opsiBenar1: k.langkah1.opsi!.find((o) => o.benar)?.teks,
       pilihan2: k.langkah2.opsi[0].teks,
       tingkat2: k.langkah2.opsi[0].tingkat,
       opsiTepat2: k.langkah2.opsi.filter((o) => o.tingkat === "tepat").map((o) => o.teks),

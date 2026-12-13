@@ -2,7 +2,7 @@
 
 Panduan untuk agen AI pemrograman (dan manusia) yang mengerjakan **Jejak Setara** di repositori `ruang-setara`. Baca seluruh file ini, lalu PRD, Design System, dan Architecture Jejak Setara, sebelum mengubah apa pun.
 
-Versi 0.13 (12 Desember 2026): JS-27 di bagian 5 sebagai rilis v1.3 (usulan 14a Plan JS-27), dan tambahan protokol 2 di bagian 7 butir 14 (Build JS-27a). Build JS-27b dan JS-27c (13 Desember 2026) tidak mengubah aturan kerja; status bagiannya ada di `PLAN.md`.
+Versi 0.13 (12 Desember 2026): JS-27 di bagian 5 sebagai rilis v1.3 (usulan 14a Plan JS-27), dan tambahan protokol 2 di bagian 7 butir 14 (Build JS-27a). Build JS-27b, JS-27c, dan JS-27d (13 Desember 2026) tidak mengubah aturan kerja; status bagiannya ada di `PLAN.md`.
 Versi 0.12 (28 November 2026): aturan tambahan protokol di bagian 7 butir 14 (JS-25).
 Versi 0.11 (28 November 2026): rencana v1.2 di bagian 5: JS-24 kontrol sentuh dan layar penuh serta JS-25 waktu main 5 menit; bantuan gerak menjadi JS-26 di versi 1.3 (Gerbang 1 rencana v1.2, KT-19).
 Versi 0.10 (25 November 2026): rencana v1.1 di bagian 5: JS-21, JS-23, dan JS-18 sebelum uji coba kelas, serta JS-24 dan versi 1.2 (Gerbang 1 rencana v1.1, KT-15).

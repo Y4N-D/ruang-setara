@@ -104,7 +104,7 @@ describe("berkas bank tambahan (P-1, P-6, P-7; AC-1)", () => {
       expect(Object.keys(k.langkah1)).toEqual(["pertanyaan", "opsi", "petunjuk"]);
       expect(Object.keys(k.langkah2)).toEqual(["pertanyaan", "opsi"]);
       expect(Object.keys(k.kartu)).toEqual(["hak", "kewajiban", "rujukan"]);
-      for (const o of k.langkah1.opsi) expect(Object.keys(o)).toEqual(["id", "teks", "benar", "umpanBalik"]);
+      for (const o of k.langkah1.opsi!) expect(Object.keys(o)).toEqual(["id", "teks", "benar", "umpanBalik"]);
       for (const o of k.langkah2.opsi) expect(Object.keys(o)).toEqual(["id", "teks", "tingkat", "terjadi"]);
     }
     for (const p of tambahan.paket) expect(Object.keys(p)).toEqual(["nama", "deskripsi", "kejadian"]);

@@ -60,7 +60,7 @@ describe("isi dan validasi Pilih beberapa dan Kelompokkan (P-5, P-6, P-10, P-11;
     expect(kode(salin(BEBERAPA, (k) => (k.langkah1.opsi[0].kelompok = 0)))).toContain("KOLOM_ASING");
     expect(kode(salin(BEBERAPA, (k) => delete k.langkah1.opsi[0].benar))).toContain("BENTUK");
     // Kalimat petunjuk yang menyalin pilihan benar tetap ditolak.
-    expect(kode(salin(BEBERAPA, (k) => (k.langkah1.petunjuk = BEBERAPA.langkah1.opsi[1].teks)))).toContain("PETUNJUK_MENYALIN");
+    expect(kode(salin(BEBERAPA, (k) => (k.langkah1.petunjuk = BEBERAPA.langkah1.opsi![1].teks)))).toContain("PETUNJUK_MENYALIN");
   });
 
   it("Kelompokkan: label berbeda dan kelompok tidak kosong (KELOMPOK_LABEL), pernyataan 70, label 16, tanpa isian benar", () => {
@@ -74,7 +74,7 @@ describe("isi dan validasi Pilih beberapa dan Kelompokkan (P-5, P-6, P-10, P-11;
     expect(kode(salin(KELOMPOK, (k) => delete k.langkah1.opsi[0].kelompok))).toContain("BENTUK");
     expect(kode(salin(KELOMPOK, (k) => (k.langkah1.opsi[0].kelompok = 2)))).not.toEqual([]);
     expect(kode(salin(KELOMPOK, (k) => k.langkah1.opsi.pop()))).toContain("BENTUK_JUMLAH");
-    expect(kode(salin(KELOMPOK, (k) => (k.langkah1.opsi[1].teks = KELOMPOK.langkah1.opsi[0].teks)))).toContain("OPSI_KEMBAR");
+    expect(kode(salin(KELOMPOK, (k) => (k.langkah1.opsi[1].teks = KELOMPOK.langkah1.opsi![0].teks)))).toContain("OPSI_KEMBAR");
   });
 
   it("ruang dengan Pilih beberapa atau Kelompokkan memerlukan tambahan 2 (P-44)", () => {
@@ -130,15 +130,15 @@ describe("skor sebagian (P-13, Lampiran B; AC-3)", () => {
       { id: "1c", kamu: "1", tepat: "0" },
       { id: "1b", kamu: "0", tepat: "1" },
     ]);
-    expect(r.umpanBalik).toBe(b.opsi[2]!.umpanBalik);
-    expect(rincianLangkah1(b, "1a,1b", urutan).umpanBalik).toBe(b.opsi[0].umpanBalik);
+    expect(r.umpanBalik).toBe(b.opsi![2]!.umpanBalik);
+    expect(rincianLangkah1(b, "1a,1b", urutan).umpanBalik).toBe(b.opsi![0].umpanBalik);
     const k = l1(KELOMPOK);
-    expect(rincianLangkah1(k, "1a:0,1b:1,1c:1,1d:1", ["1b", "1c", "1a", "1d"]).umpanBalik).toBe(k.opsi[2]!.umpanBalik);
-    expect(rincianLangkah1(k, "1a:0,1b:1,1c:0,1d:1", ["1b", "1c", "1a", "1d"]).umpanBalik).toBe(k.opsi[1].umpanBalik);
-    expect(barisLangkah1(k, "1a:0,1b:0,1c:0,1d:1", ["1a", "1b", "1c", "1d"])[1]).toEqual({ teks: k.opsi[1].teks, benar: false, kamu: "Hak", tepat: "Kewajiban" });
+    expect(rincianLangkah1(k, "1a:0,1b:1,1c:1,1d:1", ["1b", "1c", "1a", "1d"]).umpanBalik).toBe(k.opsi![2]!.umpanBalik);
+    expect(rincianLangkah1(k, "1a:0,1b:1,1c:0,1d:1", ["1b", "1c", "1a", "1d"]).umpanBalik).toBe(k.opsi![1].umpanBalik);
+    expect(barisLangkah1(k, "1a:0,1b:0,1c:0,1d:1", ["1a", "1b", "1c", "1d"])[1]).toEqual({ teks: k.opsi![1].teks, benar: false, kamu: "Hak", tepat: "Kewajiban" });
     expect(barisLangkah1(b, "1a", ["1a", "1b"])).toEqual([
-      { teks: b.opsi[0].teks, benar: true, kamu: b.opsi[0].teks, tepat: null },
-      { teks: b.opsi[1].teks, benar: true, kamu: null, tepat: null },
+      { teks: b.opsi![0].teks, benar: true, kamu: b.opsi![0].teks, tepat: null },
+      { teks: b.opsi![1].teks, benar: true, kamu: null, tepat: null },
     ]);
   });
   it("status butir dengan kata (P-31)", () => {
@@ -331,7 +331,7 @@ function buka(k: KeadaanRuang, sid: string, pid: string, kodeKejadian: string, t
 }
 const kirim = (k: KeadaanRuang, sid: string, pesan: Parameters<typeof terimaPemain>[2], t: number) => semuaSah(terimaPemain(k, sid, pesan, t, acak));
 /** id milik pemain untuk id asli. */
-const idPemain = (t: Pesan<"kejadian_terbuka">, isi: IsiKejadian, asli: string) => t.opsi1[t.opsi1.findIndex((o) => o.teks === isi.langkah1.opsi.find((x) => x.id === asli)!.teks)].id;
+const idPemain = (t: Pesan<"kejadian_terbuka">, isi: IsiKejadian, asli: string) => t.opsi1[t.opsi1.findIndex((o) => o.teks === isi.langkah1.opsi!.find((x) => x.id === asli)!.teks)].id;
 
 describe("server: urutan, kunci, Petunjuk, hasil (P-39 sampai P-43; AC-6, AC-9)", () => {
   const kjB = { kode: "K-903", versiId: "v", isi: BEBERAPA, rujukan: ["R"], titik: [] };
@@ -344,7 +344,7 @@ describe("server: urutan, kunci, Petunjuk, hasil (P-39 sampai P-43; AC-6, AC-9)"
 
   it("isian kunci harus cocok dengan bentuk, memakai id milik pemain, tanpa id ganda, dan opsiId = id pertama", () => {
     const j = jawabanBaru(7, "p1", "K-903", 100, BEBERAPA);
-    const id = (asli: string) => j.id1[j.urutan1.indexOf(BEBERAPA.langkah1.opsi.findIndex((o) => o.id === asli))];
+    const id = (asli: string) => j.id1[j.urutan1.indexOf(BEBERAPA.langkah1.opsi!.findIndex((o) => o.id === asli))];
     expect(jawabanKunci1(kjB, j, { opsiId: id("1b"), pilihanIds: [id("1b"), id("1a")] })).toBe("1a,1b");
     expect(jawabanKunci1(kjB, j, { opsiId: id("1a"), pilihanIds: [id("1b"), id("1a")] })).toBeNull();
     expect(jawabanKunci1(kjB, j, { opsiId: id("1a"), pilihanIds: [id("1a"), id("1a")] })).toBeNull();
@@ -382,7 +382,7 @@ describe("server: urutan, kunci, Petunjuk, hasil (P-39 sampai P-43; AC-6, AC-9)"
   it("Petunjuk: Pilih beberapa mengirim jumlahBenar tanpa efek; Kelompokkan mengunci satu pernyataan acak berbenih (P-29, P-41)", () => {
     expect(pilihCoretan(7, "p1", "K-903", BEBERAPA)).toBe("");
     const tetap = ["p1", "p2", "p3", "p4", "p5"].map((p) => pilihCoretan(7, p, "K-904", KELOMPOK));
-    for (const t of tetap) expect(KELOMPOK.langkah1.opsi.map((o) => `${o.id}:${o.kelompok}`)).toContain(t);
+    for (const t of tetap) expect(KELOMPOK.langkah1.opsi!.map((o) => `${o.id}:${o.kelompok}`)).toContain(t);
     expect(pilihCoretan(7, "p1", "K-904", KELOMPOK)).toBe(tetap[0]);
     const j = jawabanBaru(7, "p1", "K-904", 100, KELOMPOK);
     const p = pesanPetunjuk(kjK, j, "1c:0")!;
@@ -406,7 +406,7 @@ describe("server: urutan, kunci, Petunjuk, hasil (P-39 sampai P-43; AC-6, AC-9)"
     expect(satu(buka(k, "s1", a, "K-904", m + 400), "s1", "petunjuk")).toEqual(pet);
     // Pemain mengirim kelompok yang salah untuk butir dari Petunjuk; server memakai nilai Petunjuk.
     const kelompokIsi = t.opsi1.map((o) => {
-      const asli = KELOMPOK.langkah1.opsi.find((x) => x.teks === o.teks)!;
+      const asli = KELOMPOK.langkah1.opsi!.find((x) => x.teks === o.teks)!;
       return { id: o.id, k: (o.id === pet.tetap!.id ? 1 - pet.tetap!.nilai : asli.kelompok) as 0 | 1 };
     });
     const h1 = satu(kirim(k, "s1", { v: V, t: "kunci_1", kejadianId: "K-904", opsiId: t.opsi1[0].id, kelompokIsi }, m + 500), "s1", "hasil_1")!;
@@ -426,14 +426,14 @@ describe("server: urutan, kunci, Petunjuk, hasil (P-39 sampai P-43; AC-6, AC-9)"
       kirim(k, sid, { v: V, t: "kunci_1", kejadianId: "K-903", opsiId: ids[0], pilihanIds: ids }, m + 200 + i);
       kirim(k, sid, { v: V, t: "tutup_dialog", kejadianId: "K-903" }, m + 250 + i);
       const tk = satu(buka(k, sid, id, "K-904", m + 300 + i), sid, "kejadian_terbuka")!;
-      const kelompokIsi = tk.opsi1.map((o) => ({ id: o.id, k: (i === 2 ? 0 : KELOMPOK.langkah1.opsi.find((x) => x.teks === o.teks)!.kelompok) as 0 | 1 }));
+      const kelompokIsi = tk.opsi1.map((o) => ({ id: o.id, k: (i === 2 ? 0 : KELOMPOK.langkah1.opsi!.find((x) => x.teks === o.teks)!.kelompok) as 0 | 1 }));
       kirim(k, sid, { v: V, t: "kunci_1", kejadianId: "K-904", opsiId: tk.opsi1[0].id, kelompokIsi }, m + 400 + i);
     });
     const rekap = susunRekap(k.kejadian, k.jawaban.get(pemain[1].id));
     const r = rekap.find((b) => b.kejadianId === "K-903")!;
     expect(r).toMatchObject({ bentuk1: "beberapa", poin1: 20, benar1: false });
     expect(r.baris1).toHaveLength(4);
-    expect(r.baris1?.filter((b) => b.kamu !== null).map((b) => b.teks)).toEqual([BEBERAPA.langkah1.opsi[0].teks]);
+    expect(r.baris1?.filter((b) => b.kamu !== null).map((b) => b.teks)).toEqual([BEBERAPA.langkah1.opsi![0].teks]);
     const rk = susunRekap(k.kejadian, k.jawaban.get(pemain[2].id)).find((b) => b.kejadianId === "K-904")!;
     expect(rk).toMatchObject({ bentuk1: "kelompok", poin1: 20 });
     expect(rk.baris1?.filter((b) => !b.benar).every((b) => b.kamu === "Hak" && b.tepat === "Kewajiban")).toBe(true);
@@ -496,8 +496,8 @@ describe("statistik, rincian, CSV, pratinjau, dan penyunting (P-35, P-50 sampai 
     });
     const rinci = rincianJawaban([baris("v-b", "1a,1c", ["1c", "1d", "1a", "1b"], 0), baris("v-k", "1a:0,1b:0,1c:0,1d:1", ["1b", "1a", "1d", "1c"], 30)], versi.map((v) => ({ ...v, jenis: "terbit" })));
     const rb = rinci.find((r) => r.kode === "K-903")!;
-    expect(rb).toMatchObject({ huruf1: "A, C", pilihan1: `${BEBERAPA.langkah1.opsi[2]!.teks} · ${BEBERAPA.langkah1.opsi[0].teks}`, bentukL1: "beberapa", poinL1: 0 });
-    expect(rb.baris1?.map((b) => b.teks)).toEqual(["1c", "1d", "1a", "1b"].map((id) => BEBERAPA.langkah1.opsi.find((o) => o.id === id)!.teks));
+    expect(rb).toMatchObject({ huruf1: "A, C", pilihan1: `${BEBERAPA.langkah1.opsi![2]!.teks} · ${BEBERAPA.langkah1.opsi![0].teks}`, bentukL1: "beberapa", poinL1: 0 });
+    expect(rb.baris1?.map((b) => b.teks)).toEqual(["1c", "1d", "1a", "1b"].map((id) => BEBERAPA.langkah1.opsi!.find((o) => o.id === id)!.teks));
     const rk = rinci.find((r) => r.kode === "K-904")!;
     expect(rk).toMatchObject({ huruf1: "A=Hak, B=Hak, C=Kewajiban, D=Hak", jawabanTepat1: "A=Kewajiban, B=Hak, C=Kewajiban, D=Hak", poinL1: 30, bentukL1: "kelompok" });
     const csv = csvJawaban({ labelKelas: "IX A", dibuatPada: Date.UTC(2026, 11, 13), durasiMenit: 15 }, [{ id: "p1", nama: "Pemain", nomorAbsen: null, dikeluarkan: false, peringkat: 1, skor: 30, selesai: 0, langkah1Dijawab: 2, langkah1Benar: 0, tepat: 0, kurang: 0, berisiko: 0, waktuSkorMs: 1, gabungPada: 0 }], rinci);
@@ -514,21 +514,21 @@ describe("statistik, rincian, CSV, pratinjau, dan penyunting (P-35, P-50 sampai 
     const h = hasilLangkah1(BEBERAPA, { opsiId: "1a", pilihanIds: ["1a"] });
     expect(h).toMatchObject({ benar: false, poin: 20, opsiBenar: "1a" });
     expect(h.rincian1).toHaveLength(4);
-    expect(hasilLangkah1(KELOMPOK, { opsiId: "1a", kelompokIsi: KELOMPOK.langkah1.opsi.map((o) => ({ id: o.id, k: o.kelompok as 0 | 1 })) })).toMatchObject({ benar: true, poin: 40 });
+    expect(hasilLangkah1(KELOMPOK, { opsiId: "1a", kelompokIsi: KELOMPOK.langkah1.opsi!.map((o) => ({ id: o.id, k: o.kelompok as 0 | 1 })) })).toMatchObject({ benar: true, poin: 40 });
   });
 
   it("penyunting: pindah ke Kelompokkan mengisi label bawaan dan kelompok 0; kembali ke Pilih satu memakai benar; label yang diubah perlu konfirmasi", () => {
     const satuIsi = bank.kejadian.find((x) => x.kode === "K-03")!;
     const kel = ubahBentukIsi(satuIsi, "kelompok");
     expect(kel.langkah1).toMatchObject({ bentuk: "kelompok", kelompok: ["Hak", "Kewajiban"] });
-    expect(kel.langkah1.opsi.every((o) => o.kelompok === 0 && !("benar" in o))).toBe(true);
-    expect(kel.langkah1.opsi.map((o) => o.teks)).toEqual(satuIsi.langkah1.opsi.map((o) => o.teks));
+    expect(kel.langkah1.opsi!.every((o) => o.kelompok === 0 && !("benar" in o))).toBe(true);
+    expect(kel.langkah1.opsi!.map((o) => o.teks)).toEqual(satuIsi.langkah1.opsi!.map((o) => o.teks));
     const balik = ubahBentukIsi(kel, "satu");
     expect(balik.langkah1).not.toHaveProperty("kelompok");
-    expect(balik.langkah1.opsi.every((o) => o.benar === false && !("kelompok" in o))).toBe(true);
+    expect(balik.langkah1.opsi!.every((o) => o.benar === false && !("kelompok" in o))).toBe(true);
     expect(isianHilang(kel, "beberapa")).toBe(false);
     expect(isianHilang({ ...kel, langkah1: { ...kel.langkah1, kelompok: ["Boleh", "Tidak boleh"] } } as IsiKejadian, "beberapa")).toBe(true);
     expect(ubahBentukIsi(KELOMPOK, "kelompok").langkah1).toEqual(KELOMPOK.langkah1);
-    expect(ubahBentukIsi(satuIsi, "beberapa").langkah1.opsi.map((o) => o.benar)).toEqual(satuIsi.langkah1.opsi.map((o) => o.benar));
+    expect(ubahBentukIsi(satuIsi, "beberapa").langkah1.opsi!.map((o) => o.benar)).toEqual(satuIsi.langkah1.opsi!.map((o) => o.benar));
   });
 });

@@ -1787,6 +1787,75 @@ body {
   line-height: 1.15;
 }
 
+/* JS-27d (P-28): Susun kata. Baris kalimat bergaris bawah putus-putus berisi awalan dan kepingan terpasang; kepingan
+   yang belum dipasang di bawahnya, sebagai tombol 44 px yang membungkus. */
+.js-papan-susun {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.js-kalimat-susun,
+.js-sisa-susun {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.js-kalimat-susun {
+  min-height: 52px;
+  padding: 4px 6px;
+  border-bottom: 3px dashed var(--js-ink);
+  background: var(--js-white);
+}
+
+.js-awalan-susun {
+  padding: 0 4px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.js-kepingan {
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.js-kalimat-susun .js-kepingan {
+  background: var(--js-white);
+  border-color: var(--js-sun);
+}
+
+.js-kepingan[data-petunjuk="ya"] {
+  background: var(--js-mist);
+  border-color: var(--js-ink);
+  cursor: default;
+}
+
+.js-kepingan .js-tanda-petunjuk {
+  margin-left: 0;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-papan-susun {
+  gap: 6px;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-kalimat-susun,
+.js-dialog[data-bentuk="lembar"] .js-sisa-susun {
+  gap: 4px;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-kalimat-susun {
+  min-height: 48px;
+  padding: 0 4px;
+}
+
+.js-dialog[data-bentuk="lembar"] .js-awalan-susun {
+  font-size: 16px;
+}
+
 /* Pita umpan balik (P-44): leaf dengan ikon hati, atau mango dengan ikon tanda tanya; teks selalu ink. */
 .js-pita-umpan {
   padding: 6px 10px;

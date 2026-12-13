@@ -70,8 +70,9 @@ describe("isi dan validasi per bentuk (P-1 sampai P-4, P-10 sampai P-12; AC-1, A
     expect(kode(salin(SATU, (k) => (k.langkah1.bentuk = "satu")))).toContain("NILAI");
   });
 
-  it("bentuk JS-27d belum diterima (NILAI)", () => {
-    for (const b of ["susun"]) expect(kode(salin(SATU, (k) => (k.langkah1.bentuk = b))), b).toContain("NILAI");
+  it("JS-27d: Susun kata tanpa kepingan dan susunan ditolak (BENTUK), dengan opsi sebagai kolom asing", () => {
+    expect(kode(salin(SATU, (k) => (k.langkah1.bentuk = "susun")))).toEqual(expect.arrayContaining(["BENTUK", "KOLOM_ASING"]));
+    expect(kode(salin(SATU, (k) => (k.langkah1.bentuk = "pilih")))).toContain("NILAI");
   });
 
   const CACAT: [KodeTemuan, string, unknown][] = [
@@ -127,7 +128,7 @@ describe("skor (P-13, P-14; AC-3)", () => {
     expect(poinLangkah1(KALIMAT.langkah1, "1a")).toBe(40);
     expect(poinLangkah1(KALIMAT.langkah1, "1c")).toBe(0);
     expect(poinLangkah1(KALIMAT.langkah1, "1d")).toBe(0);
-    expect(poinLangkah1(SATU.langkah1, SATU.langkah1.opsi.find((o) => o.benar)!.id)).toBe(POIN.langkah1Benar);
+    expect(poinLangkah1(SATU.langkah1, SATU.langkah1.opsi!.find((o) => o.benar)!.id)).toBe(POIN.langkah1Benar);
     expect([0, 10, 39, 40].map(langkah1Tepat)).toEqual([false, false, false, true]);
   });
 });
@@ -165,7 +166,8 @@ describe("protokol dan tambahan (bagian Data, protokol; P-44; AC-8)", () => {
     expect(sah(terbuka({ bentuk: "kalimat", opsi1: [...dua, { id: "cccccccc", teks: "x".repeat(161) }] }))).toBe(false);
     expect(sah(terbuka({ bentuk: "dua", opsi1: [dua[0], { id: "bbbbbbbb", teks: "x".repeat(91) }] }))).toBe(false);
     expect(sah(terbuka({ opsi1: [{ id: "aaaaaaaa", teks: "x".repeat(91) }, ...terbuka({}).opsi1.slice(1)] }))).toBe(false);
-    expect(sah(terbuka({ bentuk: "susun" }))).toBe(false); // belum dibangun
+    expect(sah(terbuka({ bentuk: "susun" }))).toBe(true); // JS-27d: 4 kepingan
+    expect(sah(terbuka({ bentuk: "susun", opsi1: dua }))).toBe(false);
     expect(sah(terbuka({ bentuk: undefined, opsi1: [...terbuka({}).opsi1, { id: "eeeeeeee", teks: "E" }] }))).toBe(false);
   });
 
@@ -438,7 +440,7 @@ describe("server: urutan, id, dan kunci (P-39 sampai P-42; AC-9)", () => {
       kirim(k, sid, { v: V, t: "kunci_1", kejadianId: "K-03", opsiId: t3.opsi1[0].id }, m + 400 + i);
     });
     const rekap = susunRekap(k.kejadian, k.jawaban.get(pemain[0].id));
-    expect(rekap.find((b) => b.kejadianId === "K-902")).toMatchObject({ bentuk1: "kalimat", poin1: 40, benar1: true, pilihan1: KALIMAT.langkah1.opsi[0].teks });
+    expect(rekap.find((b) => b.kejadianId === "K-902")).toMatchObject({ bentuk1: "kalimat", poin1: 40, benar1: true, pilihan1: KALIMAT.langkah1.opsi![0].teks });
     expect(rekap.find((b) => b.kejadianId === "K-03")).not.toHaveProperty("bentuk1");
     const bahas = pesanDataPembahasan(k, k.kejadian.find((x) => x.kode === "K-902")!) as Extract<ReturnType<typeof pesanDataPembahasan>, { t: "data_pembahasan" }>;
     expect(skemaServerKelas.safeParse(bahas).success).toBe(true);
@@ -456,7 +458,7 @@ describe("statistik, rincian, dan CSV (P-50 sampai P-52; AC-12, AC-13)", () => {
     { id: "v-dua", kode: "K-901", nomor: 1, isi_json: JSON.stringify(DUA) },
     { id: "v-satu", kode: "K-03", nomor: 2, isi_json: JSON.stringify(SATU) },
   ];
-  const benarSatu = SATU.langkah1.opsi.find((o) => o.benar)!.id;
+  const benarSatu = SATU.langkah1.opsi!.find((o) => o.benar)!.id;
 
   it("statistik Dua pilihan: dua pilihan, bentuk1, rata-rata poin Langkah 1, keliru terbanyak; Pilih satu tanpa isian baru", () => {
     const baris = [
@@ -505,7 +507,7 @@ describe("pratinjau konsol (P-35)", () => {
     expect(pesan(DUA)?.jenis).toBe("isi");
     expect(pesan(KALIMAT)?.jenis).toBe("isi");
     expect(pesan(salin(DUA, (k) => k.langkah1.opsi.push({ id: "1c", teks: "x", benar: false, umpanBalik: "y" })))).toBeNull();
-    expect(pesan(salin(SATU, (k) => (k.langkah1.bentuk = "susun")))).toBeNull();
+    expect(pesan(salin(SATU, (k) => (k.langkah1.bentuk = "susun")))).toBeNull(); // JS-27d: tanpa kepingan dan susunan
     expect(terbukaPratinjau(DUA)).toMatchObject({ bentuk: "dua", opsi1: [{ id: "1a", teks: "Benar" }, { id: "1b", teks: "Salah" }] });
     expect(terbukaPratinjau(SATU)).not.toHaveProperty("bentuk");
     expect(petunjukPratinjau(DUA)).toEqual({ kejadianId: "pratinjau", kalimat: DUA.langkah1.petunjuk });
@@ -521,17 +523,17 @@ describe("penyunting: pindah bentuk (P-60 sampai P-62, P-66; AC-14)", () => {
     expect(isianHilang(SATU, "dua")).toBe(true);
     const dua = ubahBentukIsi(SATU, "dua");
     expect(dua.langkah1).toMatchObject({ bentuk: "dua", pertanyaan: SATU.langkah1.pertanyaan, petunjuk: SATU.langkah1.petunjuk });
-    expect(dua.langkah1.opsi).toEqual(SATU.langkah1.opsi.slice(0, 2));
+    expect(dua.langkah1.opsi).toEqual(SATU.langkah1.opsi!.slice(0, 2));
     const kosong = structuredClone(SATU);
-    for (const o of kosong.langkah1.opsi.slice(2)) Object.assign(o, { teks: "", umpanBalik: "" });
+    for (const o of kosong.langkah1.opsi!.slice(2)) Object.assign(o, { teks: "", umpanBalik: "" });
     expect(isianHilang(kosong, "dua")).toBe(false);
   });
 
   it("kembali ke Pilih satu menghapus isian bentuk; isi lama yang tidak diubah sama persis (P-66)", () => {
     const kembali = ubahBentukIsi(ubahBentukIsi(SATU, "dua"), "satu");
     expect(kembali.langkah1).not.toHaveProperty("bentuk");
-    expect(kembali.langkah1.opsi.map((o) => o.id)).toEqual(["1a", "1b", "1c", "1d"]);
-    expect(kembali.langkah1.opsi.slice(2).every((o) => o.teks === "" && o.umpanBalik === "")).toBe(true);
+    expect(kembali.langkah1.opsi!.map((o) => o.id)).toEqual(["1a", "1b", "1c", "1d"]);
+    expect(kembali.langkah1.opsi!.slice(2).every((o) => o.teks === "" && o.umpanBalik === "")).toBe(true);
     expect(ubahBentukIsi(SATU, "satu")).toEqual(SATU);
   });
 
@@ -540,11 +542,11 @@ describe("penyunting: pindah bentuk (P-60 sampai P-62, P-66; AC-14)", () => {
     const satuIsi = ubahBentukIsi(awal, "satu");
     expect(isianHilang(satuIsi, "kalimat")).toBe(true); // teks pilihan diganti kalimat situasi
     const k = ubahBentukIsi(satuIsi, "kalimat");
-    expect(k.langkah1.opsi.map((o) => o.teks)).toEqual(pecahKalimat(KALIMAT.situasi));
+    expect(k.langkah1.opsi!.map((o) => o.teks)).toEqual(pecahKalimat(KALIMAT.situasi));
     expect(periksaKejadian(k, konteks)).toEqual([]);
     const ubahSituasi = selaraskanKalimat({ ...k, situasi: "Satu. Dua!" });
-    expect(ubahSituasi.langkah1.opsi.map((o) => o.teks)).toEqual(["Satu.", "Dua!", ""]);
-    expect(ubahSituasi.langkah1.opsi.map((o) => o.umpanBalik)).toEqual(KALIMAT.langkah1.opsi.map((o) => o.umpanBalik));
+    expect(ubahSituasi.langkah1.opsi!.map((o) => o.teks)).toEqual(["Satu.", "Dua!", ""]);
+    expect(ubahSituasi.langkah1.opsi!.map((o) => o.umpanBalik)).toEqual(KALIMAT.langkah1.opsi!.map((o) => o.umpanBalik));
     expect(periksaKejadian(ubahSituasi, konteks).map((t) => t.kode)).toContain("KALIMAT_TIDAK_COCOK");
     expect(selaraskanKalimat(DUA)).toBe(DUA);
   });

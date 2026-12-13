@@ -98,7 +98,7 @@ describe("kejadian sama dengan naskah (P-2 sampai P-4; AC-2)", () => {
 
   it("sebaran pilihan benar dan tepat sesuai rencana posisi (D-3)", () => {
     const sebaran = (daftar: string[]) => Object.fromEntries([...new Set(daftar)].sort().map((x) => [x, daftar.filter((y) => y === x).length]));
-    expect(sebaran(bank.kejadian.map((k) => k.langkah1.opsi.find((o) => o.benar)?.id ?? "-"))).toEqual({ "1a": 6, "1b": 6, "1c": 6, "1d": 6 });
+    expect(sebaran(bank.kejadian.map((k) => k.langkah1.opsi!.find((o) => o.benar)?.id ?? "-"))).toEqual({ "1a": 6, "1b": 6, "1c": 6, "1d": 6 });
     expect(sebaran(bank.kejadian.map((k) => k.langkah2.opsi.find((o) => o.tingkat === "tepat")?.id ?? "-"))).toEqual({ "2a": 8, "2b": 8, "2c": 8 });
   });
 });

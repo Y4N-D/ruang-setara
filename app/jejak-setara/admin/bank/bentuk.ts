@@ -1,13 +1,14 @@
 // Bentuk Langkah 1 di penyunting kejadian (spesifikasi JS-27, P-60 sampai P-62 dan P-66). Murni: dipakai FormKejadian dan
 // uji. JS-27a membangun Pilih satu, Dua pilihan, dan Pilih kalimat; JS-27b Pilih beberapa dan Kelompokkan; JS-27c
-// Urutkan (tombol Naik dan Turun) dan Pasangkan (pasangan dan butir kanan); Susun kata menyusul di JS-27d.
+// Urutkan (tombol Naik dan Turun) dan Pasangkan (pasangan dan butir kanan); JS-27d Susun kata (pindah bentuk di sini,
+// isiannya di bentuk-susun.ts).
 import { pecahKalimat } from "../../inti/konten/periksa";
 import { ATURAN_BENTUK, bentukLangkah1 } from "../../inti/konten/skema";
 import type { Butir1, ButirKanan, IsiKejadian } from "../../inti/tipe";
 import { TEKS_KONSOL } from "../../teks-konsol";
 
 /** Bentuk yang bisa dipilih di penyunting, menurut urutan tombol (P-60). */
-export const BENTUK_PENYUNTING = ["satu", "dua", "kalimat", "beberapa", "kelompok", "urut", "pasang"] as const;
+export const BENTUK_PENYUNTING = ["satu", "dua", "kalimat", "beberapa", "kelompok", "urut", "pasang", "susun"] as const;
 /** JS-27b (P-61, D-3 a): label bawaan Kelompokkan. */
 const LABEL_BAWAAN = [TEKS_KONSOL.sunting.labelHak, TEKS_KONSOL.sunting.labelKewajiban];
 export type BentukPenyunting = (typeof BENTUK_PENYUNTING)[number];
@@ -59,7 +60,14 @@ export function selaraskanKalimat(isi: IsiKejadian): IsiKejadian {
  * 1a, 1b, … menurut urutan. Pilih kalimat mengisi teks pilihan dari situasi.
  */
 export function ubahBentukIsi(isi: IsiKejadian, baru: BentukPenyunting): IsiKejadian {
-  const lama = isi.langkah1.opsi as readonly Butir1[];
+  // JS-27d (P-61): Susun kata tidak memakai pilihan, jadi kepingan, susunan, dan umpan balik dimulai kosong.
+  if (baru === "susun") {
+    if (isi.langkah1.bentuk === "susun") return isi;
+    const { pertanyaan, petunjuk } = isi.langkah1;
+    const kepingan = Array.from({ length: ATURAN_BENTUK.susun.jumlah }, (_, i) => ({ id: idOpsi1(i), teks: "" }));
+    return { ...isi, langkah1: { bentuk: "susun", pertanyaan, awalan: "", kepingan, susunan: [[]], umpanBalikBenar: "", umpanBalikKeliru: "", petunjuk } };
+  }
+  const lama: readonly Butir1[] = isi.langkah1.opsi ?? [];
   // JS-27b (P-61): Kelompokkan memakai `kelompok` per pernyataan (bawaan 0) dan label bawaan bila belum ada. JS-27c:
   // Urutkan tanpa kunci; Pasangkan memasangkan butir kiri ke-i dengan butir kanan ke-i (butir kanan keempat tanpa pasangan).
   const kel = baru === "kelompok";
@@ -81,7 +89,12 @@ export function ubahBentukIsi(isi: IsiKejadian, baru: BentukPenyunting): IsiKeja
  * pilihan yang diketik admin bila bentuk baru Pilih kalimat (teksnya diganti kalimat situasi).
  */
 export function isianHilang(isi: IsiKejadian, baru: BentukPenyunting): boolean {
-  const lama = isi.langkah1.opsi as readonly Butir1[];
+  const lama: readonly Butir1[] = isi.langkah1.opsi ?? [];
+  // JS-27d (P-61): pindah ke Susun kata menghapus semua pilihan; keluar dari Susun kata menghapus kepingan, awalan,
+  // susunan, dan kedua umpan balik.
+  if (baru === "susun") return bentukIsi(isi) !== "susun" && lama.some(berisi);
+  const l1 = isi.langkah1;
+  if (l1.bentuk === "susun") return [l1.awalan ?? "", l1.umpanBalikBenar, l1.umpanBalikKeliru, ...l1.kepingan.map((k) => k.teks)].some((x) => x.trim() !== "") || l1.susunan.some((x) => x.length > 0);
   const n = ATURAN_BENTUK[baru].jumlah;
   if (lama.slice(n).some(berisi)) return true;
   // JS-27b (P-61): label kelompok yang sudah diubah dari bawaan ikut hilang saat keluar dari Kelompokkan.

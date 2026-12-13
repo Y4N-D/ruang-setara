@@ -2,6 +2,7 @@
 // atau mendatar 731 × 411. Isi dikirim lewat `postMessage` ke asal yang sama; konsol tidak memuat kode layar pemain.
 import { useEffect, useRef, useState } from "react";
 import type { IsiKejadian } from "../../inti/tipe";
+import { butirLangkah1 } from "../../inti/tipe";
 import { isiTeks } from "../../teks";
 import { TEKS_KONSOL } from "../../teks-konsol";
 
@@ -10,7 +11,7 @@ const UKURAN = { tegak: { lebar: 360, tinggi: 640 }, mendatar: { lebar: 731, tin
 
 /** Isi yang bisa digambar: judul, pertanyaan, dan semua teks pilihan terisi. */
 export function bisaDigambar(isi: IsiKejadian): boolean {
-  return Boolean(isi.judul.trim() && isi.langkah1.pertanyaan.trim() && isi.langkah1.opsi.every((o) => o.teks.trim()) && isi.langkah2.opsi.every((o) => o.teks.trim()));
+  return Boolean(isi.judul.trim() && isi.langkah1.pertanyaan.trim() && butirLangkah1(isi.langkah1).every((o) => o.teks.trim()) && isi.langkah2.opsi.every((o) => o.teks.trim()));
 }
 
 export default function Pratinjau({ isi, rujukan, versi }: { isi: IsiKejadian; rujukan: string[]; versi: number | null }) {

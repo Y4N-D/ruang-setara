@@ -1677,7 +1677,26 @@ const KUNCI_JS27C_KONSOL = [
   "temuan.PASANGAN_SALAH",
   "temuan.KATA_SAMA",
 ];
-/** Teks JS-27 yang sudah dibangun (JS-27a sampai JS-27c), dari tabel "Teks yang tampil (final)" spesifikasi JS-27. */
+/** JS-27d: kunci teks Susun kata (tabel yang sama). */
+const KUNCI_JS27D_PEMAIN = ["dialog.bentuk.susun", "dialog.arahan.susun", "dialog.susunanmu", "dialog.susunanTepat"];
+const KUNCI_JS27D_KONSOL = [
+  "sunting.bentukNama.susun",
+  "sunting.bentukKet.susun",
+  "sunting.awalan",
+  "sunting.kepingan",
+  "sunting.tambahKepingan",
+  "sunting.hapus",
+  "sunting.susunanKe",
+  "sunting.ulangiSusunan",
+  "sunting.tambahSusunan",
+  "sunting.hapusSusunan",
+  "sunting.susunanKosong",
+  "sunting.umpanBalikBenar",
+  "sunting.umpanBalikKeliru",
+  "temuan.SUSUNAN_SALAH",
+  "statistik.susunanKeliru",
+];
+/** Teks JS-27 yang sudah dibangun (JS-27a sampai JS-27d), dari tabel "Teks yang tampil (final)" spesifikasi JS-27. */
 function kunciJs27a(): { pemain: Record<string, string>; konsol: Record<string, string> } {
   const isi = baca("docs/jejak-setara/specs/JS-27-variasi-jawaban.md");
   const bagian = isi.slice(isi.indexOf("## Teks yang tampil (final)"), isi.indexOf("\n## Data, protokol"));
@@ -1686,8 +1705,17 @@ function kunciJs27a(): { pemain: Record<string, string>; konsol: Record<string, 
     const m = /^\| `([^`]+)`(?: \(tetap\))? \| (.+) \|$/.exec(baris);
     if (m) semua[m[1]] = m[2];
   }
+  // JS-27 T-1 (dibangun bersama JS-27d): dua kunci dari tabel teks Tambahan T-1.
+  const t1 = isi.slice(isi.indexOf("## Tambahan T-1"));
+  for (const baris of t1.split("\n")) {
+    const m = /^\| `(pratinjau\.pitaTetap|statistik\.hurufTetap)` \| (.+) \|$/.exec(baris);
+    if (m) semua[m[1]] = m[2];
+  }
   const pilih = (daftar: readonly string[]) => Object.fromEntries(daftar.map((k) => [k, semua[k]]));
-  return { pemain: pilih([...KUNCI_JS27A_PEMAIN, ...KUNCI_JS27B_PEMAIN, ...KUNCI_JS27C_PEMAIN]), konsol: pilih([...KUNCI_JS27A_KONSOL, ...KUNCI_JS27B_KONSOL, ...KUNCI_JS27C_KONSOL]) };
+  return {
+    pemain: pilih([...KUNCI_JS27A_PEMAIN, ...KUNCI_JS27B_PEMAIN, ...KUNCI_JS27C_PEMAIN, ...KUNCI_JS27D_PEMAIN, "pratinjau.pitaTetap"]),
+    konsol: pilih([...KUNCI_JS27A_KONSOL, ...KUNCI_JS27B_KONSOL, ...KUNCI_JS27C_KONSOL, ...KUNCI_JS27D_KONSOL, "statistik.hurufTetap"]),
+  };
 }
 
 describe("JS-27a: teks final (bagian Teks yang tampil (final); AC-7, AC-14)", () => {
@@ -1698,9 +1726,9 @@ describe("JS-27a: teks final (bagian Teks yang tampil (final); AC-7, AC-14)", ()
     const datarKonsol = ratakanTeks(TEKS_KONSOL);
     for (const [k, t] of Object.entries(pemain)) expect(datarPemain[k], k).toBe(t);
     for (const [k, t] of Object.entries(konsol)) expect(datarKonsol[k], k).toBe(t);
-    // Kelompok bentuk hanya memuat bentuk yang sudah dibangun (JS-27a sampai JS-27c).
-    const dibangunPemain = [...KUNCI_JS27A_PEMAIN, ...KUNCI_JS27B_PEMAIN, ...KUNCI_JS27C_PEMAIN];
-    const dibangunKonsol = [...KUNCI_JS27A_KONSOL, ...KUNCI_JS27B_KONSOL, ...KUNCI_JS27C_KONSOL];
+    // Kelompok bentuk hanya memuat bentuk yang sudah dibangun (JS-27a sampai JS-27d).
+    const dibangunPemain = [...KUNCI_JS27A_PEMAIN, ...KUNCI_JS27B_PEMAIN, ...KUNCI_JS27C_PEMAIN, ...KUNCI_JS27D_PEMAIN];
+    const dibangunKonsol = [...KUNCI_JS27A_KONSOL, ...KUNCI_JS27B_KONSOL, ...KUNCI_JS27C_KONSOL, ...KUNCI_JS27D_KONSOL];
     const bentukPemain = (k: string) => k.startsWith("dialog.bentuk.") || k.startsWith("dialog.arahan.") || k.startsWith("dialog.status.");
     expect(Object.keys(datarPemain).filter(bentukPemain).sort()).toEqual(dibangunPemain.filter(bentukPemain).sort());
     expect(Object.keys(datarKonsol).filter((k) => k.startsWith("sunting.bentuk")).sort()).toEqual(dibangunKonsol.filter((k) => k.startsWith("sunting.bentuk")).sort());
@@ -1726,5 +1754,32 @@ describe("JS-27c: teks final (bagian Teks yang tampil (final); AC-7, AC-14)", ()
     for (const k of KUNCI_JS27C_PEMAIN) expect([k, datarPemain[k]]).toEqual([k, pemain[k]]);
     for (const k of KUNCI_JS27C_KONSOL) expect([k, datarKonsol[k]]).toEqual([k, konsol[k]]);
     for (const k of [...KUNCI_JS27C_PEMAIN, ...KUNCI_JS27C_KONSOL]) expect({ ...pemain, ...konsol }[k], `${k} ada di tabel spesifikasi`).toBeTypeOf("string");
+  });
+});
+
+describe("JS-27d: teks final (bagian Teks yang tampil (final) dan Tambahan T-1; AC-7, AC-14, AC-21)", () => {
+  it("TEKS dan TEKS_KONSOL memuat tepat teks spesifikasi JS-27 untuk Susun kata", () => {
+    const { pemain, konsol } = kunciJs27a();
+    const datarPemain = ratakanTeks(TEKS);
+    const datarKonsol = ratakanTeks(TEKS_KONSOL);
+    for (const k of KUNCI_JS27D_PEMAIN) expect([k, datarPemain[k]]).toEqual([k, pemain[k]]);
+    for (const k of KUNCI_JS27D_KONSOL) expect([k, datarKonsol[k]]).toEqual([k, konsol[k]]);
+    for (const k of [...KUNCI_JS27D_PEMAIN, ...KUNCI_JS27D_KONSOL]) expect({ ...pemain, ...konsol }[k], `${k} ada di tabel spesifikasi`).toBeTypeOf("string");
+  });
+
+  it("T-1: pratinjau.pitaTetap dan statistik.hurufTetap sama persis dengan tabel teks Tambahan T-1", () => {
+    const isi = baca("docs/jejak-setara/specs/JS-27-variasi-jawaban.md");
+    const bagian = isi.slice(isi.indexOf("## Tambahan T-1"));
+    const tabel: Record<string, string> = {};
+    for (const baris of bagian.split("\n")) {
+      const m = /^\| `([^`]+)` \| (.+) \|$/.exec(baris);
+      if (m) tabel[m[1]] = m[2];
+    }
+    expect(tabel["pratinjau.pitaTetap"]).toBeTypeOf("string");
+    expect(ratakanTeks(TEKS)["pratinjau.pitaTetap"]).toBe(tabel["pratinjau.pitaTetap"]);
+    expect(ratakanTeks(TEKS_KONSOL)["statistik.hurufTetap"]).toBe(tabel["statistik.hurufTetap"]);
+    // Teks lama tetap untuk bentuk yang diacak.
+    expect(ratakanTeks(TEKS)["pratinjau.pita"]).toBeTypeOf("string");
+    expect(ratakanTeks(TEKS_KONSOL)["statistik.huruf"]).toBeTypeOf("string");
   });
 });

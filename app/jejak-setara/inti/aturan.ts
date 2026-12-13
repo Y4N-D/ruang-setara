@@ -88,9 +88,49 @@ export function poinKejadian(langkah1Benar: boolean, tingkat: Tingkat): number {
 export interface IsiNilai1 {
   bentuk?: string;
   kelompok?: readonly string[];
-  opsi: readonly { id: string; teks?: string; benar?: boolean; kelompok?: number; pasangan?: string; umpanBalik?: string }[];
+  /** Tidak ada hanya di Susun kata (JS-27d), yang memakai `kepingan`. */
+  opsi?: readonly ButirNilai1[];
   /** JS-27c: butir kanan Pasangkan. */
   kanan?: readonly { id: string; teks?: string }[];
+  /** JS-27d (P-9): Susun kata. */
+  awalan?: string;
+  kepingan?: readonly { id: string; teks?: string }[];
+  susunan?: readonly (readonly string[])[];
+  umpanBalikBenar?: string;
+  umpanBalikKeliru?: string;
+}
+export interface ButirNilai1 {
+  id: string;
+  teks?: string;
+  benar?: boolean;
+  kelompok?: number;
+  pasangan?: string;
+  umpanBalik?: string;
+}
+/** JS-27d: butir Langkah 1 yang dinilai: `opsi`, atau kepingan Susun kata. */
+export const butirNilai1 = (l1: IsiNilai1): readonly ButirNilai1[] => l1.opsi ?? l1.kepingan ?? [];
+
+/**
+ * JS-27d (P-42): indeks susunan benar yang paling dekat dengan jawaban Susun kata (posisi sama terbanyak; seri: yang
+ * pertama).
+ */
+export function susunanTerdekat(l1: IsiNilai1, ids: readonly string[]): number {
+  let terbaik = 0;
+  let nilai = -1;
+  (l1.susunan ?? []).forEach((s, i) => {
+    const n = s.filter((x, p) => ids[p] === x).length;
+    if (n > nilai) {
+      nilai = n;
+      terbaik = i;
+    }
+  });
+  return terbaik;
+}
+
+/** JS-27d (P-36, P-52): kalimat Susun kata dari id kepingan: awalan (bila ada) lalu teks kepingan, dipisah spasi. */
+export function kalimatSusun(l1: IsiNilai1, ids: readonly string[]): string {
+  const keping = ids.map((id) => l1.kepingan?.find((k) => k.id === id)?.teks ?? "");
+  return [l1.awalan ?? "", ...keping].filter((x) => x !== "").join(" ");
 }
 
 /**
@@ -108,10 +148,12 @@ export const nomorUrut = (jawaban: string): Map<string, number> => new Map(jawab
  * satu, Dua pilihan, dan Pilih kalimat: 40 bila pilihan itu benar. Pilih beberapa: 40 × (b × nK − k × nB) ÷ (nB × nK),
  * paling kecil 0, dibulatkan ke bawah ke kelipatan 5 (bilangan bulat). Kelompokkan: 10 per pernyataan yang kelompoknya
  * benar. Urutkan: 40 × pasangan langkah yang urutannya benar ÷ 6, dan Pasangkan: 40 × butir kiri yang pasangannya
- * benar ÷ 3, keduanya dibulatkan ke bawah ke kelipatan 5. Jawaban yang tidak dikenal bernilai 0.
+ * benar ÷ 3, keduanya dibulatkan ke bawah ke kelipatan 5. Susun kata: 40 bila sama dengan salah satu susunan benar.
+ * Jawaban yang tidak dikenal bernilai 0.
  */
 export function poinLangkah1(langkah1: IsiNilai1, jawaban: string): number {
-  const opsi = langkah1.opsi;
+  if (langkah1.bentuk === "susun") return (langkah1.susunan ?? []).some((x) => x.join(",") === jawaban) ? POIN.langkah1Benar : 0; // JS-27d
+  const opsi = butirNilai1(langkah1);
   if (langkah1.bentuk === "beberapa") {
     const pilih = new Set(uraiJawaban1(jawaban).map((x) => x[0]));
     const nB = opsi.filter((o) => o.benar).length;
@@ -150,18 +192,28 @@ export function poinLangkah1(langkah1: IsiNilai1, jawaban: string): number {
  * benar ("0" atau "1"). `umpanBalik` milik butir pertama yang dinilai salah, atau bila semua tepat, pilihan benar
  * pertama (Pilih beberapa) atau pernyataan pertama (Kelompokkan). JS-27c: Urutkan per langkah menurut urutan benar,
  * nomor pemain dan nomor benar ("1"–"4"); Pasangkan per butir kiri, id asli butir kanan pemain dan pasangan benar.
+ * JS-27d: Susun kata per posisi, id kepingan pemain dan id kepingan susunan benar terdekat; umpan balik bila benar
+ * atau bila keliru.
  */
 export function rincianLangkah1(langkah1: IsiNilai1, jawaban: string, urutan: readonly string[]): { rincian: { id: string; kamu: string; tepat: string }[]; umpanBalik: string } {
+  const opsi = butirNilai1(langkah1);
+  if (langkah1.bentuk === "susun") {
+    // JS-27d (P-42): per posisi, id kepingan pemain dan id kepingan susunan benar terdekat.
+    const ids = jawaban === "" ? [] : jawaban.split(",");
+    const tepat = langkah1.susunan?.[susunanTerdekat(langkah1, ids)] ?? [];
+    const rincian = tepat.map((t, p) => ({ id: ids[p] ?? t, kamu: ids[p] ?? "", tepat: t }));
+    return { rincian, umpanBalik: (poinLangkah1(langkah1, jawaban) > 0 ? langkah1.umpanBalikBenar : langkah1.umpanBalikKeliru) ?? "" };
+  }
   if (langkah1.bentuk === "urut") {
     // JS-27c (P-31): per langkah menurut urutan benar, nomor pemain dan nomor benar.
     const nomor = nomorUrut(jawaban);
-    const rincian = langkah1.opsi.map((o, i) => ({ id: o.id, kamu: String(nomor.get(o.id) ?? ""), tepat: String(i + 1) }));
+    const rincian = opsi.map((o, i) => ({ id: o.id, kamu: String(nomor.get(o.id) ?? ""), tepat: String(i + 1) }));
     const salah = rincian.findIndex((r) => r.kamu !== r.tepat);
-    return { rincian, umpanBalik: langkah1.opsi[Math.max(0, salah)]?.umpanBalik ?? "" };
+    return { rincian, umpanBalik: opsi[Math.max(0, salah)]?.umpanBalik ?? "" };
   }
   const isian = new Map(uraiJawaban1(jawaban).map(([i, k]) => [i, k ?? "1"]));
   const beberapa = langkah1.bentuk === "beberapa";
-  const butir = urutan.map((id) => langkah1.opsi.find((o) => o.id === id) ?? langkah1.opsi[0]);
+  const butir = urutan.map((id) => opsi.find((o) => o.id === id) ?? opsi[0]);
   const rincian = butir.map((o) => ({
     id: o.id,
     kamu: beberapa ? (isian.has(o.id) ? "1" : "0") : (isian.get(o.id) ?? ""),
@@ -177,12 +229,23 @@ export function rincianLangkah1(langkah1: IsiNilai1, jawaban: string, urutan: re
  * beberapa: `benar` = pilihan itu kunci, `kamu` = teksnya bila dipilih. Kelompokkan: `benar` = kelompok pemain benar,
  * `kamu` dan `tepat` = label kelompok pemain dan label kelompok benar. JS-27c: Urutkan per langkah menurut urutan
  * benar, `kamu` dan `tepat` = nomor pemain dan nomor benar; Pasangkan per butir kiri, teks butir kanan pemain dan benar.
+ * JS-27d: Susun kata satu baris kalimat pemain (`kamu`), ditambah satu baris kalimat susunan benar terdekat (`tepat`)
+ * bila keliru.
  */
 export function barisLangkah1(l1: IsiNilai1, jawaban: string, urutan: readonly string[]): { teks: string; benar: boolean; kamu: string | null; tepat: string | null }[] {
   const label = (x: string) => (x === "" ? null : (l1.kelompok?.[Number(x)] ?? null));
   const kanan = (x: string) => l1.kanan?.find((b) => b.id === x)?.teks ?? null;
+  if (l1.bentuk === "susun") {
+    // JS-27d (P-36): "Susunanmu" dan, bila keliru, "Susunan yang tepat" (susunan benar terdekat).
+    const ids = jawaban === "" ? [] : jawaban.split(",");
+    const benar = poinLangkah1(l1, jawaban) > 0;
+    const kamu = kalimatSusun(l1, ids);
+    const tepat = kalimatSusun(l1, l1.susunan?.[susunanTerdekat(l1, ids)] ?? []);
+    return [{ teks: kamu, benar, kamu, tepat: null }, ...(benar ? [] : [{ teks: tepat, benar: true, kamu: null, tepat }])];
+  }
+  const opsi = butirNilai1(l1);
   return rincianLangkah1(l1, jawaban, urutan).rincian.map((r) => {
-    const teks = l1.opsi.find((o) => o.id === r.id)?.teks ?? "";
+    const teks = opsi.find((o) => o.id === r.id)?.teks ?? "";
     if (l1.bentuk === "urut") return { teks, benar: r.kamu === r.tepat, kamu: r.kamu || null, tepat: r.tepat };
     if (l1.bentuk === "pasang") return { teks, benar: r.kamu === r.tepat, kamu: kanan(r.kamu), tepat: kanan(r.tepat) };
     return l1.bentuk === "kelompok" ? { teks, benar: r.kamu === r.tepat, kamu: label(r.kamu), tepat: label(r.tepat) } : { teks, benar: r.tepat === "1", kamu: r.kamu === "1" ? teks : null, tepat: null };
@@ -191,10 +254,11 @@ export function barisLangkah1(l1: IsiNilai1, jawaban: string, urutan: readonly s
 
 /**
  * JS-27 (P-37, P-50): id butir yang dinilai benar untuk bentuk yang dinilai per butir (Kelompokkan: pernyataan,
- * Urutkan: langkah di posisi benar, Pasangkan: butir kiri dengan pasangan benar).
+ * Urutkan: langkah di posisi benar, Pasangkan: butir kiri dengan pasangan benar, Susun kata: kepingan di posisi yang
+ * sama dengan susunan benar terdekat).
  */
 export function butirTepat1(l1: IsiNilai1, jawaban: string): string[] {
-  return rincianLangkah1(l1, jawaban, l1.opsi.map((o) => o.id))
+  return rincianLangkah1(l1, jawaban, butirNilai1(l1).map((o) => o.id))
     .rincian.filter((r) => r.kamu === r.tepat)
     .map((r) => r.id);
 }
@@ -206,7 +270,7 @@ export const teksLangkahKe = (n: number): string => `Langkah ke-${n}`;
  * JS-27 (P-37, P-50): jawaban benar satu butir untuk bentuk yang dinilai per butir: label kelompok (Kelompokkan),
  * "Langkah ke-{n}" (Urutkan, `i` = posisi di urutan benar), atau teks butir kanan pasangannya (Pasangkan).
  */
-export function tepatButir1(l1: IsiNilai1, o: IsiNilai1["opsi"][number], i: number): { tepat?: string } {
+export function tepatButir1(l1: IsiNilai1, o: ButirNilai1, i: number): { tepat?: string } {
   if (l1.bentuk === "kelompok" && l1.kelompok) return { tepat: l1.kelompok[o.kelompok ?? 0] };
   if (l1.bentuk === "urut") return { tepat: teksLangkahKe(i + 1) };
   if (l1.bentuk === "pasang") return { tepat: l1.kanan?.find((b) => b.id === o.pasangan)?.teks ?? "" };

@@ -447,6 +447,95 @@
       },
       "topik": "Kebebasan beragama",
       "jenis": "pelanggaran_hak"
+    },
+    {
+      "kode": "K-907",
+      "judul": "Wayan ingin berhenti sekolah",
+      "zona": "z7",
+      "setTokoh": [
+        "npc_wayan_bawah_diam",
+        "obj_gerobak"
+      ],
+      "situasi": "Di depan kantor desa, Wayan, teman sekelasmu, sedang menjaga gerobak dagangan orang tuanya. Ia berkata akan berhenti sekolah agar bisa membantu berdagang setiap hari. “Aku tidak tega melihat Bapak dan Ibu bekerja sendiri,” katanya.",
+      "langkah1": {
+        "bentuk": "susun",
+        "pertanyaan": "Susun kepingan menjadi jalan keluar yang adil bagi Wayan.",
+        "awalan": "Wayan tetap bisa",
+        "kepingan": [
+          {
+            "id": "1a",
+            "teks": "belajar"
+          },
+          {
+            "id": "1b",
+            "teks": "di sekolah"
+          },
+          {
+            "id": "1c",
+            "teks": "dan"
+          },
+          {
+            "id": "1d",
+            "teks": "membantu"
+          },
+          {
+            "id": "1e",
+            "teks": "orang tuanya"
+          }
+        ],
+        "susunan": [
+          [
+            "1a",
+            "1b",
+            "1c",
+            "1d",
+            "1e"
+          ],
+          [
+            "1d",
+            "1e",
+            "1c",
+            "1a",
+            "1b"
+          ]
+        ],
+        "umpanBalikBenar": "Tepat. Wayan bisa membantu orang tuanya tanpa kehilangan hak atas pendidikan.",
+        "umpanBalikKeliru": "Belum tepat. Wayan tetap bisa belajar di sekolah dan membantu orang tuanya.",
+        "petunjuk": "Hak atas pendidikan tidak harus dilepas."
+      },
+      "langkah2": {
+        "pertanyaan": "Apa yang kamu lakukan?",
+        "opsi": [
+          {
+            "id": "2a",
+            "teks": "Mengajak Wayan menemui wali kelas atau guru BK untuk mencari bantuan agar ia tetap bisa sekolah",
+            "tingkat": "tepat",
+            "terjadi": "Bu Ratih, guru BK, menemui orang tua Wayan dan membantu mengurus bantuan pendidikan. Wayan tetap sekolah dan membantu berdagang sepulang sekolah."
+          },
+          {
+            "id": "2b",
+            "teks": "Menghormati keputusannya dan berjanji meminjamkan catatan pelajaran supaya ia tidak tertinggal",
+            "tingkat": "kurang",
+            "terjadi": "Wayan merasa didukung, tetapi ia tetap berhenti sekolah. Catatan pinjaman tidak bisa menggantikan haknya untuk belajar di kelas."
+          },
+          {
+            "id": "2c",
+            "teks": "Mendukung Wayan berhenti sekolah karena menurutmu berdagang lebih berguna daripada belajar",
+            "tingkat": "berisiko",
+            "terjadi": "Wayan makin yakin berhenti sekolah. Ia kehilangan kesempatan belajar yang sebenarnya bisa dipertahankan dengan bantuan."
+          }
+        ]
+      },
+      "kartu": {
+        "hak": "Hak mendapat pendidikan.",
+        "kewajiban": "Kewajiban mengikuti pendidikan dasar, yang wajib dibiayai pemerintah.",
+        "rujukan": [
+          "JR-06",
+          "JR-23"
+        ]
+      },
+      "topik": "Hak atas pendidikan",
+      "jenis": "keduanya"
     }
   ]
 }

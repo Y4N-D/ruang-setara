@@ -84,7 +84,7 @@ describe("urutan dan id pilihan (P-29; AC-8)", () => {
     const posisi = new Set<number>();
     for (let i = 0; i < 40; i++) {
       const u = urutanPilihan(3, `p${i}`, k.kode);
-      posisi.add(u.urutan1.findIndex((x) => k.isi.langkah1.opsi[x].benar));
+      posisi.add(u.urutan1.findIndex((x) => k.isi.langkah1.opsi![x].benar));
     }
     expect(posisi.size).toBe(4);
   });
@@ -99,9 +99,9 @@ describe("kunci, poin, dan isi pesan dari ke-16 kejadian (P-28, P-31, P-32; AC-9
       const buka = pesanTerbuka(k, j);
       expect(sah(buka)).toBeNull();
       expect(buka.langkah).toBe(1);
-      expect(buka.opsi1.map((o) => o.teks)).toEqual(j.urutan1.map((i) => k.isi.langkah1.opsi[i].teks));
+      expect(buka.opsi1.map((o) => o.teks)).toEqual(j.urutan1.map((i) => k.isi.langkah1.opsi![i].teks));
       // Pilihan benar.
-      const idBenar = j.id1[j.urutan1.findIndex((i) => k.isi.langkah1.opsi[i].benar)];
+      const idBenar = j.id1[j.urutan1.findIndex((i) => k.isi.langkah1.opsi![i].benar)];
       const j1 = kunciLangkah1(k, j, idBenar, 2000);
       expect(j1).not.toBeNull();
       expect(j1?.status).toBe("langkah2");
@@ -125,13 +125,13 @@ describe("kunci, poin, dan isi pesan dari ke-16 kejadian (P-28, P-31, P-32; AC-9
       expect(h2.kartu.rujukan).toEqual(k.rujukan);
       expect(h2.opsiTepat).toEqual(j1!.id2.filter((_, p) => k.isi.langkah2.opsi[j1!.urutan2[p]].tingkat === "tepat"));
       // Pilihan keliru, lalu tingkat lain.
-      const idSalah = j.id1[j.urutan1.findIndex((i) => !k.isi.langkah1.opsi[i].benar)];
+      const idSalah = j.id1[j.urutan1.findIndex((i) => !k.isi.langkah1.opsi![i].benar)];
       const s1 = kunciLangkah1(k, j, idSalah, 2000)!;
       const hs = pesanHasil1(k, s1);
       expect(sah(hs)).toBeNull();
       expect(hs).toMatchObject({ benar: false, poin: 0, opsiBenar: idBenar });
-      expect(hs.umpanBalikBenar).toBe(k.isi.langkah1.opsi.find((o) => o.benar)?.umpanBalik);
-      expect(hs.umpanBalik).toBe(k.isi.langkah1.opsi.find((o) => o.id === s1.langkah1Opsi)?.umpanBalik);
+      expect(hs.umpanBalikBenar).toBe(k.isi.langkah1.opsi!.find((o) => o.benar)?.umpanBalik);
+      expect(hs.umpanBalik).toBe(k.isi.langkah1.opsi!.find((o) => o.id === s1.langkah1Opsi)?.umpanBalik);
       for (const tingkat of ["kurang", "berisiko"] as const) {
         const p = s1.urutan2.findIndex((i) => k.isi.langkah2.opsi[i].tingkat === tingkat);
         if (p < 0) continue;
@@ -172,14 +172,14 @@ describe("keterlihatan dan jangkauan (P-10, P-26)", () => {
 describe("skor dan baris D1 (P-55, P-62)", () => {
   it("skor, Langkah 1 benar, selesai, dan waktu skor terakhir bertambah menurut waktu ronde", () => {
     const k = tempatkanRuang(5, TITIK_PER_ZONA, MASUK, 1);
-    const a = kunciLangkah2(k[0], kunciLangkah1(k[0], jawabanBaru(5, "p", "K-01", 0), jawabanBaru(5, "p", "K-01", 0).id1[jawabanBaru(5, "p", "K-01", 0).urutan1.findIndex((i) => k[0].isi.langkah1.opsi[i].benar)], 1000)!, "x", 0);
+    const a = kunciLangkah2(k[0], kunciLangkah1(k[0], jawabanBaru(5, "p", "K-01", 0), jawabanBaru(5, "p", "K-01", 0).id1[jawabanBaru(5, "p", "K-01", 0).urutan1.findIndex((i) => k[0].isi.langkah1.opsi![i].benar)], 1000)!, "x", 0);
     expect(a).toBeNull(); // id Langkah 2 salah
     const j0 = jawabanBaru(5, "p", "K-01", 0);
-    const j1 = kunciLangkah1(k[0], j0, j0.id1[j0.urutan1.findIndex((i) => k[0].isi.langkah1.opsi[i].benar)], 1000)!;
+    const j1 = kunciLangkah1(k[0], j0, j0.id1[j0.urutan1.findIndex((i) => k[0].isi.langkah1.opsi![i].benar)], 1000)!;
     const berisiko = j1.urutan2.findIndex((i) => k[0].isi.langkah2.opsi[i].tingkat === "berisiko");
     const j2 = kunciLangkah2(k[0], j1, j1.id2[berisiko], 5000)!;
     const m0 = jawabanBaru(5, "p", "K-02", 0);
-    const m1 = kunciLangkah1(k[1], m0, m0.id1[m0.urutan1.findIndex((i) => !k[1].isi.langkah1.opsi[i].benar)], 6000)!;
+    const m1 = kunciLangkah1(k[1], m0, m0.id1[m0.urutan1.findIndex((i) => !k[1].isi.langkah1.opsi![i].benar)], 6000)!;
     const s = hitungSkor([j2, m1], (t) => t - 100);
     // Langkah 2 berisiko (0 poin) tidak menggeser waktu skor; Langkah 1 keliru juga tidak.
     expect(s).toEqual({ skor: 40, waktuSkorMs: 900, langkah1Benar: 1, selesai: 1 });
@@ -187,7 +187,7 @@ describe("skor dan baris D1 (P-55, P-62)", () => {
     const d1 = barisJawabanD1("r-1", k[0], j2);
     expect(d1).toMatchObject({ id: "p:K-01", ruangId: "r-1", pesertaId: "p", kejadianVersiId: "versi-K-01", langkah1Benar: 1, petunjukDipakai: 0, tingkat: "berisiko", poin: 40 });
     expect(JSON.parse(d1.urutanOpsiJson)).toEqual({
-      langkah1: j2.urutan1.map((i) => k[0].isi.langkah1.opsi[i].id),
+      langkah1: j2.urutan1.map((i) => k[0].isi.langkah1.opsi![i].id),
       langkah2: j2.urutan2.map((i) => k[0].isi.langkah2.opsi[i].id),
     });
   });

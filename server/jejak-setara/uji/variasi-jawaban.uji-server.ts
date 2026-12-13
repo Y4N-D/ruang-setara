@@ -95,7 +95,7 @@ describe("JS-27a: Dua pilihan dan Pilih kalimat di Worker lokal", () => {
       expect(((d.isi.kerja as { isi: IsiKejadian }).isi.langkah1 as { bentuk?: string }).bentuk).toBe(b);
       expect((await konsol("POST", `/api/kejadian/${kode[b]}/aksi`, { aksi: "ajukan" })).isi.status).toBe("tinjau");
     }
-    const tiga = { ...DUA, langkah1: { ...DUA.langkah1, opsi: [...DUA.langkah1.opsi, { id: "1c", teks: "Mungkin", benar: false, umpanBalik: "Tidak." }] } };
+    const tiga = { ...DUA, langkah1: { ...DUA.langkah1, opsi: [...DUA.langkah1.opsi!, { id: "1c", teks: "Mungkin", benar: false, umpanBalik: "Tidak." }] } };
     const salah = await konsol("POST", "/api/kejadian", { isi: tiga });
     expect(salah.status).toBe(400);
     expect((salah.isi.temuan as { kode: string }[]).map((t) => t.kode)).toContain("BENTUK_JUMLAH");
@@ -158,7 +158,7 @@ describe("JS-27a: Dua pilihan dan Pilih kalimat di Worker lokal", () => {
     await jawab(c, ruang.kode, kode.dua, DUA, teksBenar(DUA), null);
     // Pilih kalimat: kalimat menurut urutan cerita; A dan B benar, C keliru.
     const ka = await jawab(a, ruang.kode, kode.kalimat, KALIMAT, teksBenar(KALIMAT), "tepat");
-    expect((ka.buka.opsi1 as { teks: string }[]).map((o) => o.teks)).toEqual(KALIMAT.langkah1.opsi.map((o) => o.teks));
+    expect((ka.buka.opsi1 as { teks: string }[]).map((o) => o.teks)).toEqual(KALIMAT.langkah1.opsi!.map((o) => o.teks));
     expect(ka.h1).toMatchObject({ bentuk: "kalimat", benar: true, poin: 40 });
     await jawab(b, ruang.kode, kode.kalimat, KALIMAT, teksBenar(KALIMAT), "berisiko");
     await jawab(c, ruang.kode, kode.kalimat, KALIMAT, teksKeliru(KALIMAT, 1), "tepat");

@@ -57,8 +57,8 @@ describe("bantuan (P-7, P-8, P-18)", () => {
     expect(gabungSumber(" https://a.go.id/1 \n\nhttps://b.go.id/2\r\n")).toBe("https://a.go.id/1 · https://b.go.id/2");
   });
 
-  it("ke-33 kode temuan punya kalimat konsol (Permintaan A-7; JS-27a, JS-27b, dan JS-27c masing-masing menambah dua)", () => {
-    expect(KODE_TEMUAN).toHaveLength(33);
+  it("ke-34 kode temuan punya kalimat konsol (Permintaan A-7; JS-27a, JS-27b, dan JS-27c masing-masing menambah dua, JS-27d satu)", () => {
+    expect(KODE_TEMUAN).toHaveLength(34);
     expect(Object.keys(TEKS_KONSOL.temuan).sort()).toEqual([...KODE_TEMUAN].sort());
   });
 

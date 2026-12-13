@@ -22,6 +22,8 @@ export const PANJANG_KONTEN = {
   langkahUrut: PANJANG_TEKS.langkahUrut, // JS-27 (P-7): langkah Urutkan
   butirKiri: PANJANG_TEKS.butirKiri, // JS-27 (P-8): butir kiri Pasangkan
   butirKanan: PANJANG_TEKS.butirKanan, // JS-27 (P-8): butir kanan Pasangkan
+  kepingan: PANJANG_TEKS.kepingan, // JS-27 (P-9): kepingan Susun kata
+  awalan: PANJANG_TEKS.awalan, // JS-27 (P-9): awalan Susun kata
   umpanBalik: PANJANG_TEKS.umpanBalik,
   petunjuk: PANJANG_TEKS.petunjuk,
   opsi2: PANJANG_TEKS.opsi2,
@@ -56,6 +58,7 @@ export const POLA_KONTEN = {
   kunciAset: /^(npc|obj)_[a-z0-9_]{1,28}$/,
   idOpsi1: /^1[a-d]$/,
   idKanan1: /^1[e-h]$/, // JS-27 (P-8): butir kanan Pasangkan
+  idKepingan: /^1[a-f]$/, // JS-27 (P-9): kepingan Susun kata
   idOpsi2: /^2[a-c]$/,
   sumber: /^https:\/\/\S+( · https:\/\/\S+){0,2}$/,
 } as const;
@@ -144,6 +147,16 @@ const butirKanan = () =>
       teks: teksPolos(PANJANG_KONTEN.butirKanan),
     })
     .strict();
+// JS-27 (P-9): kepingan Susun kata.
+const kepingan = () =>
+  z
+    .object({
+      id: pola(POLA_KONTEN.idKepingan, "Id kepingan adalah 1a sampai 1f."),
+      teks: teksPolos(PANJANG_KONTEN.kepingan),
+    })
+    .strict();
+/** JS-27d (P-9): isian Langkah 1 yang hanya dipakai Susun kata. */
+const ISIAN_SUSUN = ["awalan", "kepingan", "susunan", "umpanBalikBenar", "umpanBalikKeliru"] as const;
 /** JS-27 (P-2 sampai P-8): isian wajib setiap pilihan Langkah 1 menurut bentuk (Urutkan tidak punya). */
 const ISIAN_OPSI = ["benar", "kelompok", "pasangan"] as const;
 const isianWajib = (b: BentukBaru | undefined) => (b === "kelompok" ? "kelompok" : b === "pasang" ? "pasangan" : b === "urut" ? null : "benar");
@@ -159,18 +172,38 @@ const langkah1 = () =>
       bentuk: z.enum(BENTUK_BARU).optional(),
       pertanyaan: teksPolos(PANJANG_KONTEN.pertanyaan),
       kelompok: z.tuple([teksPolos(PANJANG_KONTEN.labelKelompok), teksPolos(PANJANG_KONTEN.labelKelompok)]).optional(),
-      opsi: z.array(opsi1()).min(1).max(6),
+      opsi: z.array(opsi1()).min(1).max(6).optional(), // JS-27d: tidak ada di Susun kata
       kanan: z.array(butirKanan()).min(1).max(6).optional(),
+      // JS-27d (P-9): Susun kata.
+      awalan: teksPolos(PANJANG_KONTEN.awalan).optional(),
+      kepingan: z.array(kepingan()).min(1).max(8).optional(),
+      susunan: z.array(z.array(z.string().max(4)).max(8)).max(6).optional(),
+      umpanBalikBenar: teksPolos(PANJANG_KONTEN.umpanBalik).optional(),
+      umpanBalikKeliru: teksPolos(PANJANG_KONTEN.umpanBalik).optional(),
       petunjuk: teksPolos(PANJANG_KONTEN.petunjuk),
     })
     .strict()
     .superRefine((l, ctx) => {
+      const isu = (path: (string | number)[], message: string, kode: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message, params: { kode } });
+      const wajib = "Kolom wajib tidak ada.";
+      // JS-27d (P-9): Susun kata memakai kepingan, 1–3 susunan, dan dua umpan balik, tanpa `opsi`; bentuk lain sebaliknya.
+      if (l.bentuk === "susun") {
+        if (l.opsi) isu([], "Kolom tidak dikenal: opsi.", "KOLOM_ASING");
+        for (const k of ["kepingan", "susunan", "umpanBalikBenar", "umpanBalikKeliru"] as const) if (l[k] === undefined) isu([k], wajib, "BENTUK");
+        if (l.kepingan) periksaPilihanBentuk("susun", l.kepingan, ctx, ["kepingan"]);
+        if (l.susunan && (l.susunan.length < 1 || l.susunan.length > 3)) isu(["susunan"], `${l.susunan.length} susunan; Susun kata memakai 1 sampai 3.`, "BENTUK_JUMLAH");
+        if (l.kanan || l.kelompok) isu([], `Kolom tidak dikenal: ${l.kanan ? "kanan" : "kelompok"}.`, "KOLOM_ASING");
+        return;
+      }
+      for (const k of ISIAN_SUSUN) if (l[k] !== undefined) isu([], `Kolom tidak dikenal: ${k}.`, "KOLOM_ASING");
+      if (!l.opsi) {
+        isu(["opsi"], wajib, "BENTUK");
+        return;
+      }
       periksaPilihanBentuk(l.bentuk, l.opsi, ctx, ["opsi"]);
       // JS-27 (P-6 sampai P-10): label kelompok dan `kelompok` per pernyataan hanya di Kelompokkan, `pasangan` dan `kanan`
       // hanya di Pasangkan, Urutkan tanpa ketiganya, dan `benar` di bentuk lain.
       const kel = l.bentuk === "kelompok";
-      const isu = (path: (string | number)[], message: string, kode: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message, params: { kode } });
-      const wajib = "Kolom wajib tidak ada.";
       if (kel && !l.kelompok) isu(["kelompok"], wajib, "BENTUK");
       if (!kel && l.kelompok) isu([], "Kolom tidak dikenal: kelompok.", "KOLOM_ASING");
       // JS-27c (P-8): butir kanan hanya di Pasangkan, tepat 4.

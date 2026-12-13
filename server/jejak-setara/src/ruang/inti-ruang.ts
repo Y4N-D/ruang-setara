@@ -19,6 +19,7 @@ import { UKURAN_UBIN } from "../../../../app/jejak-setara/inti/peta";
 import { BATAS_PESAN, bentukBanyak, PROTOKOL_VERSI, type KodeGalat, type PesanPemain, type PesanServerPemain } from "../../../../app/jejak-setara/inti/protokol";
 import type { PesanKelas, PesanServerKelas } from "../../../../app/jejak-setara/inti/protokol-kelas";
 import type { Arah, Butir1, KejadianRuang, ModeNama, PengaturanRuang, SkillId, StatusRuang, TitikPeta, WarnaTas } from "../../../../app/jejak-setara/inti/tipe";
+import { butirLangkah1 } from "../../../../app/jejak-setara/inti/tipe";
 import { bentukNamaSah, kunciNama, rapikanNama, sidikNama } from "../../../../app/jejak-setara/inti/nama";
 import { namaTertolak } from "./penyaring-nama";
 import { TEKS } from "../../../../app/jejak-setara/teks";
@@ -1990,7 +1991,7 @@ export function pesanDataPembahasan(k: KeadaanRuang, kj: KejadianRuang): PesanSe
   let menjawab1 = 0;
   let tepatSemua1 = 0;
   const isi = kj.isi;
-  const opsi1: readonly Butir1[] = isi.langkah1.opsi;
+  const opsi1: readonly Butir1[] = butirLangkah1(isi.langkah1);
   const l1 = isi.langkah1;
   const perButir = l1.bentuk === "kelompok" || l1.bentuk === "urut" || l1.bentuk === "pasang";
   const tambah = (id: string) => hitung1.set(id, (hitung1.get(id) ?? 0) + 1);
@@ -2017,7 +2018,12 @@ export function pesanDataPembahasan(k: KeadaanRuang, kj: KejadianRuang): PesanSe
     pertanyaan1: isi.langkah1.pertanyaan,
     // JS-27 (P-37): bentuk, jumlah pemain yang mengunci Langkah 1, dan "Tepat semua" hanya untuk bentuk baru.
     ...(isi.langkah1.bentuk ? { bentuk1: isi.langkah1.bentuk, menjawab1, tepatSemua1 } : {}),
-    opsi1: opsi1.map((x, i) => ({ id: x.id, teks: x.teks, benar: x.benar ?? true, jumlah: hitung1.get(x.id) ?? 0, ...tepatButir1(l1, x, i) })),
+    // JS-27d (P-37): Susun kata mengirim kepingan menurut susunan benar pertama dengan jumlah 0, ditambah awalan.
+    opsi1:
+      l1.bentuk === "susun"
+        ? (l1.susunan[0] ?? []).map((id) => ({ id, teks: l1.kepingan.find((x) => x.id === id)?.teks ?? "", benar: true, jumlah: 0 }))
+        : opsi1.map((x, i) => ({ id: x.id, teks: x.teks, benar: x.benar ?? true, jumlah: hitung1.get(x.id) ?? 0, ...tepatButir1(l1, x, i) })),
+    ...(l1.bentuk === "susun" && l1.awalan ? { awalan1: l1.awalan } : {}),
     ...(l1.bentuk === "pasang" ? { kanan1: l1.kanan.map((b) => ({ id: b.id, teks: b.teks })) } : {}), // JS-27c (P-37)
     pertanyaan2: isi.langkah2.pertanyaan,
     opsi2: isi.langkah2.opsi.map((x) => ({ id: x.id, teks: x.teks, tingkat: x.tingkat, terjadi: x.terjadi, jumlah: hitung2.get(x.id) ?? 0 })),

@@ -85,8 +85,8 @@ async function nonaktifkan(id: string): Promise<void> {
   expect(j.status, JSON.stringify(j.isi)).toBe(200);
 }
 
-const opsiU = URUT.langkah1.opsi;
-const opsiP = PASANG.langkah1.opsi;
+const opsiU = URUT.langkah1.opsi!;
+const opsiP = PASANG.langkah1.opsi!;
 const kananP = (PASANG.langkah1 as Langkah1Pasang).kanan;
 /** Teks langkah K-905 menurut urutan "2-1-3-4" (nomor urutan benar). */
 const urutan = (s: string) => s.split("-").map((n) => opsiU[Number(n) - 1].teks);

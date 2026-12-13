@@ -58,6 +58,8 @@ export const PANJANG_TEKS = {
   langkahUrut: 55, // JS-27 (P-7): langkah Urutkan
   butirKiri: 50, // JS-27 (P-8): butir kiri Pasangkan
   butirKanan: 40, // JS-27 (P-8): butir kanan Pasangkan
+  kepingan: 15, // JS-27 (P-9): kepingan Susun kata
+  awalan: 30, // JS-27 (P-9): awalan Susun kata
   opsi2: 140,
   umpanBalik: 160,
   terjadi: 160,
@@ -70,13 +72,14 @@ export const PANJANG_TEKS = {
 } as const;
 
 /**
- * JS-27 (P-1): bentuk Langkah 1 baru yang sudah dibangun (JS-27a sampai JS-27c). Pilih satu tidak punya nilai `bentuk`,
- * sehingga pesan kejadian Pilih satu sama persis dengan v1.2. Susun kata menyusul di JS-27d.
+ * JS-27 (P-1): ketujuh bentuk Langkah 1 baru (JS-27a sampai JS-27d). Pilih satu tidak punya nilai `bentuk`, sehingga
+ * pesan kejadian Pilih satu sama persis dengan v1.2.
  */
-export const BENTUK_BARU = ["dua", "kalimat", "beberapa", "kelompok", "urut", "pasang"] as const;
+export const BENTUK_BARU = ["dua", "kalimat", "beberapa", "kelompok", "urut", "pasang", "susun"] as const;
 /**
- * JS-27 (P-2 sampai P-8): jumlah pilihan Langkah 1 dan batas teksnya menurut bentuk ("satu" = tanpa isian `bentuk`).
- * Pasangkan: butir kiri; butir kanan diperiksa terpisah (tepat 4, teks ≤ 40).
+ * JS-27 (P-2 sampai P-9): jumlah pilihan Langkah 1 (`maks` bila jumlahnya rentang) dan batas teksnya menurut bentuk
+ * ("satu" = tanpa isian `bentuk`). Pasangkan: butir kiri; butir kanan diperiksa terpisah (tepat 4, teks ≤ 40). Susun
+ * kata: kepingan.
  */
 export const PILIHAN_BENTUK = {
   satu: { jumlah: 4, panjangTeks: PANJANG_TEKS.opsi1 },
@@ -86,9 +89,18 @@ export const PILIHAN_BENTUK = {
   kelompok: { jumlah: 4, panjangTeks: PANJANG_TEKS.pernyataan },
   urut: { jumlah: 4, panjangTeks: PANJANG_TEKS.langkahUrut },
   pasang: { jumlah: 3, panjangTeks: PANJANG_TEKS.butirKiri },
+  susun: { jumlah: 4, maks: 6, panjangTeks: PANJANG_TEKS.kepingan }, // kepingan
 } as const;
-/** JS-27 (P-24 sampai P-27): bentuk berbutir banyak; jawabannya bukan satu id (P-41) dan `hasil_1` memuat `rincian1`. */
-export const bentukBanyak = (b: string | undefined): b is "beberapa" | "kelompok" | "urut" | "pasang" => b === "beberapa" || b === "kelompok" || b === "urut" || b === "pasang";
+/** JS-27 (P-24 sampai P-28): bentuk berbutir banyak; jawabannya bukan satu id (P-41) dan `hasil_1` memuat `rincian1`. */
+export const bentukBanyak = (b: string | undefined): b is "beberapa" | "kelompok" | "urut" | "pasang" | "susun" =>
+  b === "beberapa" || b === "kelompok" || b === "urut" || b === "pasang" || b === "susun";
+/** JS-27 (P-26, P-28): bentuk yang jawabannya urutan id (Urutkan dan Susun kata). */
+export const bentukUrutan = (b: string | undefined): b is "urut" | "susun" => b === "urut" || b === "susun";
+/**
+ * JS-27 T-1: Dua pilihan dan Pilih kalimat tidak mengacak urutan pilihan, sehingga pratinjau dan statistik menyebut
+ * bahwa pemain melihat urutan yang sama; bentuk lain dan Pilih satu diacak per pemain.
+ */
+export const urutanTetap = (b: string | undefined): boolean => b === "dua" || b === "kalimat";
 
 const POLA_ID = /^[A-Za-z0-9_-]{1,32}$/;
 const POLA_TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -125,9 +137,11 @@ export const teksOpsi1 = () => teks(PANJANG_TEKS.opsiKalimat);
  * Dipakai protokol dan skema isi kejadian; `params.kode` menjadi kode temuan `BENTUK_JUMLAH` atau `TEKS_PANJANG`.
  */
 export function periksaPilihanBentuk(bentuk: (typeof BENTUK_BARU)[number] | undefined, opsi: readonly { teks: string }[], ctx: z.RefinementCtx, jalur: (string | number)[]): void {
-  const { jumlah, panjangTeks } = PILIHAN_BENTUK[bentuk ?? "satu"];
+  const aturan: { jumlah: number; maks?: number; panjangTeks: number } = PILIHAN_BENTUK[bentuk ?? "satu"];
+  const { jumlah, panjangTeks } = aturan;
+  const maks = aturan.maks ?? jumlah;
   const isu = (path: (string | number)[], message: string, kode: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message, params: { kode } });
-  if (opsi.length !== jumlah) isu(jalur, `${opsi.length} pilihan; bentuk ini memakai tepat ${jumlah}.`, "BENTUK_JUMLAH");
+  if (opsi.length < jumlah || opsi.length > maks) isu(jalur, `${opsi.length} pilihan; bentuk ini memakai ${maks === jumlah ? `tepat ${jumlah}` : `${jumlah} sampai ${maks}`}.`, "BENTUK_JUMLAH");
   opsi.forEach((o, i) => {
     if (o.teks.length > panjangTeks) isu([...jalur, i, "teks"], `Teks ${o.teks.length} karakter, batasnya ${panjangTeks}.`, "TEKS_PANJANG");
   });
@@ -181,7 +195,7 @@ const pGerak = /* @__PURE__ */ pesan("gerak", () => ({
   seq: angkaBulat(0, BATAS_PESAN.seqMaks),
 }));
 const pPeriksa = /* @__PURE__ */ pesan("periksa", () => ({ kejadianId: id() }));
-// JS-27 (P-40): `opsiId` tetap wajib (id pertama isian); Pilih beberapa dan Urutkan mengirim `pilihanIds`, Kelompokkan
+// JS-27 (P-40): `opsiId` tetap wajib (id pertama isian); Pilih beberapa, Urutkan, dan Susun kata mengirim `pilihanIds`, Kelompokkan
 // `kelompokIsi`, dan Pasangkan `pasanganIsi`.
 const pKunci1 = /* @__PURE__ */ pesan("kunci_1", () => ({
   kejadianId: id(),
@@ -294,12 +308,13 @@ const sKejadianTerbuka = /* @__PURE__ */ pesan("kejadian_terbuka", () => ({
   opsi1: z
     .array(z.object({ id: id(), teks: teksOpsi1() }).strict())
     .min(2)
-    .max(4),
+    .max(6), // JS-27d: Susun kata sampai 6 kepingan
   kelompok1: z.tuple([teks(PANJANG_TEKS.labelKelompok), teks(PANJANG_TEKS.labelKelompok)]).optional(), // JS-27: hanya kelompok
   kanan1: z
     .array(z.object({ id: id(), teks: teks(PANJANG_TEKS.butirKanan) }).strict())
     .length(4)
     .optional(), // JS-27: hanya pasang
+  awalan1: teks(PANJANG_TEKS.awalan).optional(), // JS-27: hanya susun, bila ada
   langkah: z.union([z.literal(1), z.literal(2)]),
 }));
 const sPetunjuk = /* @__PURE__ */ pesan("petunjuk", () => ({
@@ -405,6 +420,7 @@ function buatSkemaServerPemain() {
       periksaPilihanBentuk(p.bentuk, p.opsi1, ctx, ["opsi1"]);
       if ((p.bentuk === "kelompok") !== (p.kelompok1 !== undefined)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["kelompok1"], message: "kelompok1 hanya untuk kelompok" });
       if ((p.bentuk === "pasang") !== (p.kanan1 !== undefined)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["kanan1"], message: "kanan1 hanya untuk pasang" });
+      if (p.awalan1 !== undefined && p.bentuk !== "susun") ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["awalan1"], message: "awalan1 hanya untuk susun" });
     });
 }
 export const skemaServerPemain = /* @__PURE__ */ buatSkemaServerPemain();

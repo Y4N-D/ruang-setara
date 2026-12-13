@@ -129,7 +129,7 @@ describe("pratinjau Petunjuk (P-44, D-3a; AC-17)", () => {
 
   it("muatan tiruan 2; Petunjuk mencoret pilihan keliru pertama menurut urutan asli dan memakai kalimat isi", () => {
     expect(MUATAN_PETUNJUK_PRATINJAU).toBe(2);
-    const keliru = ISI.langkah1.opsi.find((o) => !o.benar)!;
+    const keliru = ISI.langkah1.opsi!.find((o) => !o.benar)!;
     expect(petunjukPratinjau(ISI)).toEqual({ kejadianId: "pratinjau", kalimat: ISI.langkah1.petunjuk, opsiDicoret: keliru.id });
     const d = bukaDialog(pesanTerbuka(ISI), 1, false, T, MUATAN_PETUNJUK_PRATINJAU);
     const pakai = aturPetunjuk(terimaPetunjuk(tekanPetunjuk(d, lewat)!, petunjukPratinjau(ISI)), { muatan: 1 });
@@ -140,7 +140,7 @@ describe("pratinjau Petunjuk (P-44, D-3a; AC-17)", () => {
     const kosong = { ...ISI, langkah1: { ...ISI.langkah1, petunjuk: "  " } };
     const p = petunjukPratinjau(kosong);
     expect(p.kalimat).toBe("");
-    expect(ISI.langkah1.opsi.find((o) => o.id === p.opsiDicoret)?.benar).toBe(false);
+    expect(ISI.langkah1.opsi!.find((o) => o.id === p.opsiDicoret)?.benar).toBe(false);
     const d = terimaPetunjuk(tekanPetunjuk(bukaDialog(pesanTerbuka(kosong), 1, false, T, 2), lewat)!, p);
     expect(d.petunjuk).toMatchObject({ kalimat: "", dicoret: p.opsiDicoret });
   });

@@ -56,7 +56,7 @@ describe("bank-awal.json", () => {
       expect(Object.keys(k.langkah1), k.kode).toEqual(["pertanyaan", "opsi", "petunjuk"]);
       expect(Object.keys(k.langkah2), k.kode).toEqual(["pertanyaan", "opsi"]);
       expect(Object.keys(k.kartu), k.kode).toEqual(["hak", "kewajiban", "rujukan"]);
-      for (const o of k.langkah1.opsi) expect(Object.keys(o), k.kode).toEqual(["id", "teks", "benar", "umpanBalik"]);
+      for (const o of k.langkah1.opsi!) expect(Object.keys(o), k.kode).toEqual(["id", "teks", "benar", "umpanBalik"]);
       for (const o of k.langkah2.opsi) expect(Object.keys(o), k.kode).toEqual(["id", "teks", "tingkat", "terjadi"]);
     }
     expect(Object.keys(bank)).toEqual(["versi", "rujukan", "kejadian", "paket"]);

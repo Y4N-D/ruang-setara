@@ -32,8 +32,8 @@ export interface Opsi2 {
  * `bentuk` adalah Pilih satu. JS-27a membangun `dua` dan `kalimat`; bentuk lain menyusul di JS-27b sampai JS-27d.
  */
 export type BentukLangkah1 = "satu" | "dua" | "kalimat" | "beberapa" | "kelompok" | "urut" | "pasang" | "susun";
-/** Bentuk baru yang sudah dibangun dan boleh ditulis di isi kejadian (JS-27a sampai JS-27c). */
-export type BentukBaru = "dua" | "kalimat" | "beberapa" | "kelompok" | "urut" | "pasang";
+/** Bentuk baru yang boleh ditulis di isi kejadian (JS-27a sampai JS-27d). */
+export type BentukBaru = "dua" | "kalimat" | "beberapa" | "kelompok" | "urut" | "pasang" | "susun";
 
 /** Pilih satu (P-2): tepat 4 pilihan berid 1a–1d, tepat satu benar; tanpa isian `bentuk`. */
 export interface Langkah1Satu {
@@ -119,7 +119,27 @@ export interface Langkah1Pasang {
   kanan: [ButirKanan, ButirKanan, ButirKanan, ButirKanan];
   petunjuk: string;
 }
-export type IsiLangkah1 = Langkah1Satu | Langkah1Dua | Langkah1Kalimat | Langkah1Beberapa | Langkah1Kelompok | Langkah1Urut | Langkah1Pasang;
+/** Kepingan Susun kata (P-9): id 1a–1f menurut urutan, teks ≤ 15. */
+export interface Kepingan {
+  id: string;
+  teks: string;
+}
+/**
+ * Susun kata (P-9): `awalan` (pilihan, ≤ 30) tampil tetap di depan kalimat; 4–6 kepingan; 1–3 susunan benar, masing-
+ * masing memakai semua id kepingan tepat sekali; umpan balik untuk jawaban benar dan keliru (≤ 160). Tanpa `opsi`.
+ */
+export interface Langkah1Susun {
+  bentuk: "susun";
+  pertanyaan: string;
+  awalan?: string;
+  kepingan: Kepingan[];
+  susunan: string[][];
+  umpanBalikBenar: string;
+  umpanBalikKeliru: string;
+  petunjuk: string;
+  opsi?: undefined;
+}
+export type IsiLangkah1 = Langkah1Satu | Langkah1Dua | Langkah1Kalimat | Langkah1Beberapa | Langkah1Kelompok | Langkah1Urut | Langkah1Pasang | Langkah1Susun;
 /** Satu butir Langkah 1 bentuk apa pun, untuk kode yang membaca semua bentuk (`benar` hanya di bentuk pilihan). */
 export interface Butir1 {
   id: string;
@@ -130,6 +150,14 @@ export interface Butir1 {
   umpanBalik: string;
 }
 
+/**
+ * JS-27d: butir Langkah 1 bentuk apa pun sebagai daftar `Butir1`: `opsi`, atau kepingan Susun kata (tanpa umpan balik
+ * per butir).
+ */
+export function butirLangkah1(l1: IsiLangkah1): readonly Butir1[] {
+  return l1.bentuk === "susun" ? l1.kepingan.map((k) => ({ id: k.id, teks: k.teks, umpanBalik: "" })) : l1.opsi;
+}
+
 /** Satu versi kejadian (Architecture 5.1). */
 export interface IsiKejadian {
   kode: string; // "K-13"
@@ -137,7 +165,7 @@ export interface IsiKejadian {
   zona: ZonaId;
   setTokoh: string[]; // kunci tokoh dan properti dari manifest
   situasi: string; // paling banyak 3 kalimat
-  langkah1: IsiLangkah1; // JS-27: menurut bentuk (P-1 sampai P-8)
+  langkah1: IsiLangkah1; // JS-27: menurut bentuk (P-1 sampai P-9)
   langkah2: { pertanyaan: string; opsi: [Opsi2, Opsi2, Opsi2] };
   kartu: { hak: string; kewajiban: string; rujukan: string[] }; // id rujukan JR-xx
   topik: string; // misalnya "Hak atas kesehatan"

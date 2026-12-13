@@ -154,6 +154,8 @@ export const TEKS_KONSOL = {
     terlewatTerbanyak: "Paling sering terlewat",
     salahTerbanyak: "Paling sering salah",
     huruf: "Huruf mengikuti urutan asli di bank kejadian. Di ronde, urutan pilihan diacak untuk setiap pemain.",
+    hurufTetap: "Huruf mengikuti urutan asli di bank kejadian. Bentuk ini tidak diacak, jadi pemain melihat urutan yang sama.", // JS-27 T-1
+    susunanKeliru: "Susunan keliru terbanyak: {kalimat}", // JS-27d (P-50)
     keBank: "Buka di bank kejadian",
     memuat: "Memuat statistik…",
     gagal: "Statistik gagal dimuat.",
@@ -542,7 +544,7 @@ export const TEKS_KONSOL = {
     tidakAda: "Kejadian tidak ditemukan.",
     // JS-27 (P-60 sampai P-62): bentuk Langkah 1 (JS-27a: Pilih satu, Dua pilihan, Pilih kalimat).
     bentuk: "Bentuk Langkah 1",
-    bentukNama: { satu: "Pilih satu", dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan", urut: "Urutkan", pasang: "Pasangkan" },
+    bentukNama: { satu: "Pilih satu", dua: "Dua pilihan", kalimat: "Pilih kalimat", beberapa: "Pilih beberapa", kelompok: "Kelompokkan", urut: "Urutkan", pasang: "Pasangkan", susun: "Susun kata" },
     bentukKet: {
       satu: "Empat pilihan, satu benar. Urutan pilihan diacak untuk setiap pemain.",
       dua: "Dua pilihan, satu benar, urutan tetap. Cocok untuk Benar atau salah dan \"Siapa yang benar?\". Petunjuk hanya menampilkan kalimat petunjuk.",
@@ -551,6 +553,7 @@ export const TEKS_KONSOL = {
       kelompok: "Empat pernyataan dan dua kelompok. Setiap kelompok berisi sedikitnya satu pernyataan.",
       urut: "Empat langkah, ditulis menurut urutan yang benar. Pakai hanya untuk tindakan yang urutannya benar-benar satu.",
       pasang: "Tiga butir kiri dan empat butir kanan; satu butir kanan tidak berpasangan. Hindari kata yang sama pada butir dan pasangannya.",
+      susun: "4–6 kepingan dan 1–3 susunan benar. Tulis semua susunan lain yang tetap benar.",
     },
     ubahBentukJudul: "Ubah bentuk Langkah 1?",
     ubahBentukIsi: "Isian pilihan yang tidak dipakai bentuk baru akan dihapus. Pertanyaan dan kalimat petunjuk tetap.",
@@ -572,6 +575,18 @@ export const TEKS_KONSOL = {
     butirKanan: "Butir kanan {nomor}",
     pasangan: "Pasangan",
     tidakBerpasangan: "Tidak berpasangan",
+    // JS-27d (P-62): Susun kata.
+    awalan: "Awalan (boleh kosong)",
+    kepingan: "Kepingan {huruf}",
+    tambahKepingan: "Tambah kepingan",
+    hapus: "Hapus",
+    susunanKe: "Susunan benar {n}",
+    ulangiSusunan: "Ulangi susunan ini",
+    tambahSusunan: "Tambah susunan lain",
+    hapusSusunan: "Hapus susunan",
+    susunanKosong: "Ketuk kepingan sesuai urutan kalimat yang benar.",
+    umpanBalikBenar: "Umpan balik bila benar",
+    umpanBalikKeliru: "Umpan balik bila keliru",
   },
   aksi: {
     ajukan: "Ajukan",
@@ -693,6 +708,7 @@ export const TEKS_KONSOL = {
     KELOMPOK_LABEL: "Dua label kelompok harus berbeda, dan setiap kelompok berisi sedikitnya satu pernyataan.", // JS-27b
     PASANGAN_SALAH: "Setiap butir kiri butuh pasangan yang berbeda, dan tepat satu butir kanan tidak berpasangan.", // JS-27c
     KATA_SAMA: "Butir ini memakai kata yang sama dengan pasangannya, jadi jawabannya mudah ditebak.", // JS-27c
+    SUSUNAN_SALAH: "Setiap susunan harus memakai semua kepingan tepat sekali, tanpa susunan yang sama.", // JS-27d
   },
   galat: {
     MASUK_SALAH: "Email atau sandi salah.",

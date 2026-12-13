@@ -37,6 +37,8 @@ export const KODE_TEMUAN = [
   // JS-27c (P-11): Pasangkan
   "PASANGAN_SALAH",
   "KATA_SAMA",
+  // JS-27d (P-11): Susun kata
+  "SUSUNAN_SALAH",
   // aturan bank dan paket
   "KODE_KEMBAR",
   "RUJUKAN_ID_KEMBAR",
@@ -244,6 +246,9 @@ const BIDANG_TEKS: readonly (readonly (string | number)[])[] = [
     ["langkah1", "opsi", i, "umpanBalik"],
   ]),
   ...[0, 1, 2, 3].map((i) => ["langkah1", "kanan", i, "teks"]), // JS-27c: butir kanan Pasangkan
+  ["langkah1", "awalan"], // JS-27d: Susun kata
+  ["langkah1", "umpanBalikBenar"],
+  ["langkah1", "umpanBalikKeliru"],
   ["langkah1", "petunjuk"],
   ["langkah2", "pertanyaan"],
   ...[0, 1, 2].flatMap((i) => [
@@ -270,13 +275,17 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
     }
   }
 
-  const opsi1 = larik(ambil(isi, "langkah1", "opsi")).filter(rekaman);
+  // JS-27 (P-11): Pilih beberapa 2 atau 3 pilihan benar; Kelompokkan dinilai per kelompok (KELOMPOK_LABEL).
+  const bentuk = bentukLangkah1(isi as { langkah1?: { bentuk?: unknown } });
+  const susun = bentuk === "susun"; // JS-27d: kepingan diperiksa seperti pilihan Langkah 1
+  const opsi1 = larik(ambil(isi, "langkah1", susun ? "kepingan" : "opsi")).filter(rekaman);
   const opsi2 = larik(ambil(isi, "langkah2", "opsi")).filter(rekaman);
   const kanan1 = larik(ambil(isi, "langkah1", "kanan")).filter(rekaman); // JS-27c: butir kanan Pasangkan
   const benar = opsi1.filter((o) => o.benar === true);
-  // JS-27 (P-11): Pilih beberapa 2 atau 3 pilihan benar; Kelompokkan dinilai per kelompok (KELOMPOK_LABEL).
-  const bentuk = bentukLangkah1(isi as { langkah1?: { bentuk?: unknown } });
-  const letak1 = sambung(awalan, ["langkah1", "opsi"]);
+  const letak1 = sambung(awalan, ["langkah1", susun ? "kepingan" : "opsi"]);
+  // JS-27d (P-9, P-11): kalimat susunan benar pertama, untuk PETUNJUK_MENYALIN.
+  const susunan = larik(ambil(isi, "langkah1", "susunan")).map((x) => larik(x));
+  const kalimatPertama = susun ? (susunan[0] ?? []).map((x) => teksAtau(opsi1.find((o) => o.id === x)?.teks) ?? "").join(" ") : "";
   if (bentuk === "beberapa") {
     if (benar.length < 2 || benar.length > 3) hasil.push(temuan("OPSI_BENAR_BEBERAPA", letak1, `${benar.length} pilihan benar; seharusnya 2 atau 3.`));
   } else if (bentuk === "kelompok") {
@@ -305,6 +314,14 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
     });
   } else if (bentuk === "urut") {
     // JS-27c (P-7): urutan isi adalah urutan benar; tidak ada isian benar.
+  } else if (susun) {
+    // JS-27d (P-9, P-11): setiap susunan memakai semua kepingan tepat sekali, dan tidak ada susunan kembar.
+    const idKeping = opsi1.map((o) => o.id);
+    const urai = susunan.map((x) => x.map((y) => (typeof y === "string" ? y : "")));
+    const sah = (x: string[]) => x.length === idKeping.length && kembar(x).length === 0 && x.every((y) => idKeping.includes(y));
+    if (opsi1.length > 0 && (urai.some((x) => !sah(x)) || kembar(urai.map((x) => x.join(","))).length > 0)) {
+      hasil.push(temuan("SUSUNAN_SALAH", sambung(awalan, ["langkah1", "susunan"]), `Susunan ${urai.map((x) => x.join("-")).join("; ")}; setiap susunan memakai semua kepingan tepat sekali, tanpa susunan kembar.`));
+    }
   } else if (opsi1.length > 0 && benar.length !== 1) {
     hasil.push(temuan("OPSI_BENAR", letak1, `${benar.length} pilihan benar; seharusnya tepat satu.`));
   }
@@ -315,7 +332,7 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
   for (const x of kembar(id)) hasil.push(temuan("OPSI_ID", sambung(awalan, []), `Id pilihan "${x}" dipakai lebih dari sekali.`));
   // JS-27 (P-11): id pilihan Langkah 1 juga menurut urutan (1a, 1b, …), karena urutan isi dipakai bentuk berurutan tetap.
   const id1 = opsi1.map((o) => o.id);
-  if (id1.every((x): x is string => typeof x === "string" && /^1[a-d]$/.test(x)) && kembar(id1).length === 0 && id1.some((x, i) => x !== `1${"abcd"[i]}`)) {
+  if (id1.every((x): x is string => typeof x === "string" && /^1[a-f]$/.test(x)) && kembar(id1).length === 0 && id1.some((x, i) => x !== `1${"abcdef"[i]}`)) {
     hasil.push(temuan("OPSI_ID", letak1, `Id pilihan Langkah 1 ${id1.join(", ")}; seharusnya 1a, 1b, … menurut urutan.`));
   }
   // JS-27c (P-11): id butir kanan Pasangkan 1e–1h menurut urutan.
@@ -334,14 +351,15 @@ function aturanKejadian(isi: unknown, awalan: string, konteks: KonteksKejadian):
       hasil.push(temuan("KALIMAT_TIDAK_COCOK", letak1, "Teks pilihan Pilih kalimat tidak sama persis dengan ketiga kalimat situasi menurut urutan."));
     }
   }
-  for (const [jalur, opsi] of [[["langkah1", "opsi"], opsi1], [["langkah1", "kanan"], kanan1], [["langkah2", "opsi"], opsi2]] as const) {
+  for (const [jalur, opsi] of [[["langkah1", susun ? "kepingan" : "opsi"], opsi1], [["langkah1", "kanan"], kanan1], [["langkah2", "opsi"], opsi2]] as const) {
     const teks = opsi.map((o) => teksAtau(o.teks)?.trim().toLowerCase()).filter((x): x is string => x !== undefined && x !== "");
     for (const x of kembar(teks)) hasil.push(temuan("OPSI_KEMBAR", sambung(awalan, [...jalur]), `Dua pilihan berteks sama: "${x}".`));
   }
 
   const petunjuk = teksAtau(ambil(isi, "langkah1", "petunjuk"));
   if (petunjuk !== undefined) {
-    for (const o of benar) {
+    // JS-27d: Susun kata membandingkan petunjuk dengan kalimat susunan benar pertama (kepingan digabung spasi).
+    for (const o of susun ? [{ teks: kalimatPertama }] : benar) {
       const teks = teksAtau(o.teks);
       if (teks === undefined) continue;
       const sama = potonganSamaTerpanjang(petunjuk, teks);
