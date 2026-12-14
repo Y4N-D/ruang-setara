@@ -27,6 +27,7 @@ Status fitur dari backlog di `docs/jejak-setara/AGENTS.md` bagian 5. Setiap fitu
 | JS-24 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 berhasil di HP sungguhan pemilik proyek (iQOO 15R, Google Chrome; dilaporkan 13 Des 2026). Temuan 1 (lapisan jeda) diterima pemilik proyek (28 Nov 2026, pilihan a). Masuk rilis v1.2, terpasang di produksi 28 Nov 2026 (dilaporkan 13 Des 2026; `/api/sehat` produksi menjawab `"tambahan":1` pada 12 Des 2026) | [JS-24-kontrol-sentuh.md](specs/JS-24-kontrol-sentuh.md) | [JS-24-hasil.md](tests/JS-24-hasil.md), lulus; Temuan 1 (lapisan jeda) diterima pemilik proyek (pilihan a), Temuan 2 (uji waktu di mesin agen) dicatat |
 | JS-25 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 (ronde 5 menit dari konsol sampai rekap) berhasil. Temuan 1 (rekap sekitar 1 detik sesudah 00:00) dicatat sebagai pilihan a, karena JS-25 diterima tanpa permintaan perubahan. Masuk rilis v1.2, terpasang di produksi 28 Nov 2026 (dilaporkan 13 Des 2026), dan dipakai di uji coba kelas 4 Des 2026 | [JS-25-ronde-5-menit.md](specs/JS-25-ronde-5-menit.md) | [JS-25-hasil.md](tests/JS-25-hasil.md), lulus |
 | JS-27 | **Selesai (13 Des 2026; `Diterima: JS-27`)**: "Jejak: uji" hijau untuk commit `4523af8`, dan AC-19 untuk ketujuh bentuk serta T-1 berhasil di HP iQOO 15R dengan Google Chrome (dilaporkan pemilik proyek 13 Des 2026). Rilis v1.3 kini menunggu naskah K-41 sampai K-56 dan semai tambahan kedua dari Sesi B (PB-2); syarat uji coba kelas sudah terpenuhi (uji coba 4 Des 2026). Sebelumnya: Disetujui (12 Des 2026, `Setuju: JS-27` dengan semua usulan a dan KT-20 a); dua perubahan Plan disetujui 12 Des 2026 (`Setuju: perubahan JS-27`, usulan 16–19 dan 22–28 = a: tujuh bentuk, dibangun sebagai JS-27a sampai JS-27d). Spesifikasi [`specs/JS-27-variasi-jawaban.md`](specs/JS-27-variasi-jawaban.md) disetujui 12 Des 2026 (`Spesifikasi disetujui: JS-27`, D-1 sampai D-4 = a). JS-27a (Dua pilihan dan Pilih kalimat) dibangun dan diuji 12 Des 2026; JS-27b (Pilih beberapa dan Kelompokkan) dan JS-27c (Urutkan dan Pasangkan) dibangun dan diuji 13 Des 2026. Temuan ketiganya diterima 13 Des 2026 (`Diterima: JS-27a, JS-27b, JS-27c`, semua saran a). Ketiganya menunggu "Jejak: uji" dan AC-19. Tambahan T-1 (teks urutan pilihan untuk bentuk yang tidak diacak) disetujui 13 Des 2026 (D-5 = a). JS-27d (Susun kata) dibangun dan diuji bersama T-1 pada 13 Des 2026; temuannya diterima 13 Des 2026 (`Diterima: JS-27d`, semua saran a). Keempat bagian menunggu "Jejak: uji" dan AC-19. Keempat bagian kini sudah dibangun; rilis v1.3 sesudah uji coba kelas ([`rilis/v1.3.md`](rilis/v1.3.md)). Rencana di bagian "Plan JS-27", "Build dan Test JS-27a" sampai "Build dan Test JS-27d" di akhir dokumen ini | [JS-27-variasi-jawaban.md](specs/JS-27-variasi-jawaban.md) | [JS-27a-hasil.md](tests/JS-27a-hasil.md), [JS-27b-hasil.md](tests/JS-27b-hasil.md), [JS-27c-hasil.md](tests/JS-27c-hasil.md), dan [JS-27d-hasil.md](tests/JS-27d-hasil.md), lulus dengan catatan; AC-19 lulus 13 Des 2026 |
+| JS-28 | Direncanakan (14 Des 2026): Plan JS-28 (mode solo, di layar disebut "Latihan sendiri") menunggu `Setuju: JS-28`. Keputusan awal pemilik proyek: 1a, 2b, 3a, 4a, 5a, 6a. Build dimulai sesudah v1.3 dirilis. Rencana di bagian "Plan JS-28" di akhir dokumen ini | Belum (`specs/JS-28-mode-solo.md` ditulis sesudah Gerbang 1) | Belum |
 
 ## Backlog
 
@@ -52,7 +53,7 @@ Salinan backlog AGENTS bagian 5 (versi 0.1, 4 November 2026), ditambah kolom ses
 | JS-16 | Tautan dari galeri, panduan guru satu halaman, uji coba kelas, rilis 1.0; sejak Gerbang 1 JS-16 juga lingkungan produksi, huruf VT323, kode QR, dan kode masuk ulang, dipecah JS-16a, JS-16b, JS-16c, dan JS-16d; JS-16d (panduan guru, tautan galeri, catatan uji coba) dibatalkan 13 Des 2026 | KT-06, KT-07, KT-08; PRD bagian 16 dan 17; JFR-03, JFR-07 | L | JS-13, JS-14, JS-15 | Sesi A (jalur utama) |
 | JS-22 | Pengaman biaya: pengaman alarm dan percobaan ulang, alur kerja "Jejak: hentikan", penghitung pemakaian per ruang, serta peringatan anggaran dan batas biaya (ditambahkan 14 Nov 2026, usulan 14a JS-10) | Architecture 12.1 dan 13 | M | JS-10 | Sesi A (sesudah JS-10) |
 | JS-27 | Variasi cara menjawab di Langkah 1: Dua pilihan (termasuk Benar atau salah dan "Siapa yang benar?"), Pilih kalimat, Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, dan Susun kata (Gerbang 1, perubahannya, dan spesifikasi disetujui 12 Des 2026; dibangun sebagai JS-27a sampai JS-27d; rilis v1.3) | JFR-16, 17, 19, 21, 31, 32, 42, 50 (diubah) | L | JS-24 dan JS-25 (Selesai 12 Des 2026) | Sesi A (jalur utama) |
-| JS-28 | Mode solo. Status: Plan dan spesifikasi dikerjakan di sesi terpisah yang tidak berjalan bersamaan dengan JS-27 (keputusan pemilik proyek, 13 Des 2026); Build sesudah JS-27 | Ditetapkan di Plan JS-28 | Ditetapkan di Plan JS-28 | JS-27 (rilis) | Plan dan spesifikasi: chat terpisah (`specs/JS-28-mode-solo.md`) |
+| JS-28 | Mode solo ("Latihan sendiri"): siswa berlatih sendiri di luar sesi kelas dengan kode latihan dari guru, tanpa akun, tanpa nama, tanpa peringkat, dan tanpa hasil yang disimpan; rekap berisi pembahasan per kejadian. Plan JS-28 ditulis 14 Des 2026 dan menunggu Gerbang 1; Plan dan spesifikasi dikerjakan di chat terpisah (keputusan pemilik proyek, 13 Des 2026); Build sesudah v1.3 dirilis | Usulan JFR-58 sampai JFR-62 (baru); PRD 4, 6, 13, 14, 17, dan 20 (diubah) | L (usulan 11a: JS-28a M dan JS-28b M) | JS-27 (rilis v1.3) | Sesi A (Plan dan spesifikasi: chat JS-28) |
 
 **Versi 1.1 (P1):** ~~JS-17 kode QR dan kode masuk ulang (JFR-03, 07)~~, dikerjakan di JS-16b untuk rilis 1.0 (Gerbang 1 JS-16, 24 Nov 2026); JS-18 Teropong, Angkot, dan bantuan gerak (JFR-13, 25); JS-19 log audit, pengaturan umum, ruang uji, impor dan ekspor bank (JFR-39, 40, 47, 48); JS-20 statistik kelas dan per siswa serta cetak ringkasan (JFR-51, 52, 54); JS-21 musik latar (berkas M-01 `app/jejak-setara/assets/sfx/musik_kelas.wav` sudah Disetujui 21 Nov 2026; JS-21 memutarnya di layar kelas dan menghentikannya saat jeda, hitung mundur, dan jingle akhir; Permintaan C-16). **Rencana v1.1 (disetujui 25 Nov 2026, `Setuju: JS-21`):** atas permintaan pemilik proyek, v1.1 berisi JS-21, fitur baru JS-23 (peta bermedan), dan JS-18 (Teropong dan Angkot), dan dirilis sebelum uji coba kelas; bantuan gerak pindah ke JS-24 di v1.2 bersama JS-19 dan JS-20 (KT-15 a) (entri "Rencana v1.1" di akhir dokumen ini).
 
@@ -3504,3 +3505,212 @@ Ditulis Sesi A di chat JS-28 (Bagian 1, sebelum Plan JS-28), dari salinan `main`
 1. Pemilik proyek meng-commit ZIP pencatatan ini.
 2. Sesi A melanjutkan Bagian 2 chat JS-28: pertanyaan Plan JS-28, percobaan, lalu entri "Plan JS-28" (Gerbang 1).
 3. Sesi B melanjutkan PB-2. Rilis v1.3 sesudah PB-2 selesai dan langkah "Sebelum rilis" di `rilis/v1.3.md` lulus. Build JS-28 dimulai sesudah v1.3 dirilis.
+
+## Plan JS-28 — Mode solo ("Latihan sendiri")
+
+- Status: Direncanakan (14 Des 2026). Menunggu `Setuju: JS-28`.
+- Memenuhi: PRD 17 "Nanti (P2): mode latihan mandiri tanpa ruang", diusulkan menjadi kebutuhan baru JFR-58 sampai JFR-62 (P1, rilis v1.4; usulan 12). Mengubah PRD 4, 6, 13, 14, 17, dan 20 (KT-21) di Specify.
+- Bergantung pada: JS-27 (rilis v1.3). Plan dan Specify boleh berjalan sekarang; Build dimulai sesudah v1.3 dirilis (keputusan pemilik proyek, 13 Des 2026).
+- File yang dibuat/diubah: lihat "Berkas" di bawah.
+- Migrasi D1: `0003_latihan.sql` (tabel `latihan` dan `latihan_sesi`; usulan 3 dan 9).
+- Pesan protokol baru/berubah: rute `/ws/latihan/{sesiId}`, pesan pemain `latihan` (`jeda`, `lanjut`, `akhiri`), isian baru di `selamat_datang` dan `selesai`; `PROTOKOL_TAMBAHAN` naik ke 3 hanya untuk rute latihan, `PROTOKOL_VERSI` tetap 6 (usulan 10).
+- Aset yang dibutuhkan: tidak ada aset baru. Avatar, ikon emosi, ikon suara, dan kode QR yang sudah ada dipakai ulang. Tidak ada permintaan untuk Sesi B (PB-3) maupun Sesi C (PC-3).
+- Dependensi baru: tidak ada.
+- Ukuran: L, dibangun dalam dua bagian, JS-28a (M) dan JS-28b (M) (usulan 11).
+
+### Pemeriksaan awal (14 Des 2026)
+
+- Salinan `main` commit `0218f48` (sesudah `a64977b` "JS-28: catat uji coba kelas…"; dua commit Sesi B sesudahnya, PB-2a dan PB-2b, hanya mengubah berkas Sesi B).
+- JS-27 berstatus Selesai (`Diterima: JS-27`, 13 Des 2026). Rilis v1.3 menunggu PB-2 dari Sesi B. Build JS-28 menunggu rilis v1.3, jadi chat ini berhenti di Gerbang 2.
+- Nomor JS-28 sudah dipesan di backlog; nomor kosong berikutnya JS-29.
+- Tidak ada keputusan terbuka di PRD 20 yang menahan JS-28. Pertanyaan baru tentang mode latihan dijawab pemilik proyek sebelum percobaan (bagian berikut) dan dicatat sebagai KT-21 di Specify.
+
+### Keputusan pemilik proyek sebelum percobaan (14 Des 2026)
+
+Pemilik proyek membalas `1a 2b 3a 4a 5a 6a` atas enam pertanyaan Plan:
+
+| No. | Pertanyaan | Jawaban |
+|---|---|---|
+| 1 | Pemakai dan waktu pakai | (a) Siswa berlatih sendiri di luar sesi kelas: di rumah sebelum atau sesudah pelajaran, atau siswa yang tidak masuk dan tertinggal. Bukan pengganti sesi kelas |
+| 2 | Cara masuk | (b) Kode latihan dari guru: guru membuat kode di konsol, memilih paket dan masa berlakunya; setiap siswa yang memakai kode itu bermain sendiri-sendiri |
+| 3 | Kejadian dan paket | (a) Hanya kejadian terbit dengan semua rujukan terverifikasi, seperti ruang kelas; paket dipilih guru saat membuat kode; ketujuh bentuk JS-27 ikut |
+| 4 | Lama main, skill, dan kotak | (a) Siswa memilih 5 atau 10 menit; skill dan kotak sama dengan di kelas; ada tombol Jeda |
+| 5 | Skor dan peringkat | (a) Skor dihitung server dengan aturan yang sama, tanpa peringkat; rekap memuat skor, jumlah kejadian, ketepatan Langkah 1, dan pembahasan per kejadian |
+| 6 | Penyimpanan hasil dan privasi | (a) Hasil tidak disimpan dan tidak masuk statistik; hanya tampil di rekap selama tab terbuka |
+
+Di layar, mode solo disebut **"Latihan sendiri"**, dan di kode serta dokumen disebut **latihan** (misalnya `latihan`, `/ws/latihan/`), agar tidak tertukar dengan "ruang uji" (JFR-47) dan "kode masuk ulang" (JFR-07).
+
+### Hasil percobaan risiko
+
+Semua percobaan dijalankan di salinan repositori di luar folder repositori (commit `a64977b`, dependensi dipasang dengan `npx pnpm@11.25.0 install`), tanpa mengubah berkas repositori.
+
+**Percobaan 1: lalu lintas dan pemakaian Durable Object satu pemain.** `simulasi-beban.mjs --ruang 1 --bot 1 --detik 180` di Worker lokal (satu ruang kelas biasa berisi satu bot yang menjelajah, mengambil kotak, memakai skill, dan menjawab kejadian).
+
+| Ukuran | Hasil |
+|---|---|
+| Pesan naik per pemain per detik saat menjelajah | 8,48 |
+| Pesan turun per pemain per detik | 0,37 (tidak ada pemain lain, jadi `dunia` hampir kosong) |
+| Data turun per pemain per 15 menit | 0,06 MB (ruang kelas 40 pemain: 1,1–1,3 MB, JS-15) |
+| Data naik per pemain per 15 menit (perkiraan dari ±60 byte per `gerak`) | ±0,46 MB |
+| Selang putaran server | 100,7 ms rata-rata, 1.787 putaran |
+| Penghitung ruang (JS-22) | 2 sambungan (pemain dan layar kelas), 1.563 pesan masuk, 1 alarm, 110 baris SQLite ruang, 16 baris D1 |
+| Waktu pulang-pergi lokal | p50 2 ms, p95 4 ms |
+
+Akibat untuk satu sesi latihan (Durable Object aktif selama ronde ditambah sekitar 20 detik untuk hitung mundur dan rekap). Jeda ikut dihitung selama HP masih tersambung, karena HP mengirim `ping` setiap 5 detik sehingga ruang tidak sempat beristirahat (Architecture 13.5); jeda karena sambungan putus tidak dihitung:
+
+| Sesi latihan | Permintaan Durable Object | Durasi (128 MB × waktu aktif) |
+|---|---|---|
+| 5 menit | 300 × 8,48 ÷ 20 + 5 ≈ **132** | 320 s × 0,125 GB ≈ **40 GB-detik** |
+| 10 menit | 600 × 8,48 ÷ 20 + 5 ≈ **259** | 620 s × 0,125 GB ≈ **78 GB-detik** |
+| 10 menit dengan jeda terpanjang 5 menit (usulan 6a) | ±262 | 920 s × 0,125 GB ≈ **115 GB-detik** |
+
+**Percobaan 2: perkiraan biaya per siswa per bulan** (harga Architecture 13.5: kelebihan US$0,15 per juta permintaan Durable Object dan US$12,50 per juta GB-detik; kurs Rp 18.150 per dolar AS seperti PRD 14).
+
+| Keadaan | Biaya |
+|---|---|
+| Satu sesi 10 menit **di luar kuota** | 78 × 12,5 ÷ 1.000.000 + 259 × 0,15 ÷ 1.000.000 ≈ US$0,00101 (±Rp 18) |
+| Satu siswa, 8 latihan 10 menit sebulan, di luar kuota | ±US$0,008 (±Rp 150) |
+| Satu siswa, 20 latihan 10 menit sebulan, di luar kuota | ±US$0,020 (±Rp 370) |
+| **Di dalam kuota** | Kuota durasi 400.000 GB-detik per bulan. Sesudah perkiraan 100 sesi kelas (15.000 GB-detik, Architecture 13.2), sisanya cukup untuk sekitar **4.900 latihan 10 menit per bulan tanpa biaya durasi**. Permintaan latihan selalu ikut dihitung sebagai kelebihan, karena sesi kelas sudah mendekati kuota permintaan: 1.000 latihan 10 menit ≈ 259.000 permintaan ≈ US$0,04 |
+| Contoh: 3 kelas × 40 siswa × 8 latihan 10 menit sebulan = 960 latihan | ±75.000 GB-detik (di dalam kuota) dan ±249.000 permintaan (±US$0,04). Tagihan tetap sekitar US$5 |
+
+**Percobaan 3: tiga cara membangun mode latihan.**
+
+| | (i) Durable Object per sesi latihan | (ii) Seluruhnya di peramban | (iii) Worker tanpa Durable Object |
+|---|---|---|---|
+| Cara kerja | Satu Durable Object `RuangJejak` per sesi dalam mode latihan; inti ruang yang sama, satu pemain, tanpa layar kelas, tanpa kiriman jawaban ke D1 | HP mengunduh isi paket lengkap dengan kunci jawaban, lalu inti permainan berjalan di HP | HP menjalankan gerak, kotak, dan skill sendiri; setiap Periksa, kunci jawaban, dan Petunjuk dikirim ke Worker yang memeriksa kunci di D1 dan menjawab dengan token bertanda tangan (HMAC) berisi skor dan waktu |
+| Aturan wajib 2 (server berwenang) | Terpenuhi utuh | **Dilanggar**: kunci jawaban, skor, waktu, skill, dan kotak di HP | Sebagian: kunci jawaban dan skor di server, tetapi gerak, kotak, skill, dan jam di HP (perlu pengecualian tertulis) |
+| JA-05 (kunci dikirim sesudah menjawab) | Terpenuhi | **Dilanggar**: isi paket 16 kejadian ±10,9 KB gzip berisi semua kunci, terbaca di alat pengembang peramban, termasuk kejadian buatan guru yang tidak ada di repositori publik | Terpenuhi |
+| Kecurangan | Sama dengan ruang kelas | Siapa pun bisa membaca jawaban semua kejadian dari satu kode latihan, lalu membagikannya sebelum sesi kelas | Skill dan kotak bisa dipalsukan, tetapi hanya merugikan diri sendiri karena tanpa peringkat |
+| Biaya per sesi 10 menit | ±259 permintaan dan ±78 GB-detik (percobaan 1 dan 2) | ±2 permintaan Worker (isi paket); hampir nol | ±50–70 permintaan Worker; hampir nol (kuota 10 juta per bulan) |
+| Ukuran kode layar pemain | +3 sampai +4 KB gzip (layar latihan dan rekap) | +16,8 KB gzip untuk inti ruang, kejadian, dan skill server yang ikut ke HP (diukur dengan esbuild dari `inti-ruang.ts`, `kejadian-ruang.ts`, dan `skill-ruang.ts`, di luar modul `inti/` yang sudah ada di layar pemain), ditambah layar latihan | ±+10 sampai +14 KB gzip (gerak, kotak, skill, dan keterlihatan di HP), ditambah layar latihan |
+| Kode baru dan risiko perbedaan perilaku | Kecil: mode latihan di inti ruang yang sudah teruji dan disimulasikan | Besar: jalur permainan kedua di HP, yang harus selalu sama dengan server | Besar: jalur permainan kedua di HP ditambah protokol HTTP baru dengan token |
+
+Saran: **(i)** (usulan 1a). Biayanya kecil dan sebagian besar masuk kuota, aturan wajib 2 dan JA-05 tetap utuh, dan hampir seluruh kode permainan sudah teruji di ruang kelas.
+
+**Percobaan 4: ukuran kode** (`build:jejak` dan `anggaran.mjs` di salinan `a64977b`).
+
+| Butir | Sekarang | Batas | Perkiraan JS-28 |
+|---|---|---|---|
+| Kode layar pemain (gzip) | 150,28 KB | 200 KB | +3 sampai +4 KB bila layar latihan di bundel utama; ≤ +1,5 KB di muatan awal bila layar masuk dan rekap latihan dimuat dinamis (usulan 13a), dengan potongan latihan ±2,5 KB yang hanya diunduh siswa yang membuka latihan |
+| Kode konsol admin (gzip) | 146,21 KB | 350 KB | +3 sampai +5 KB untuk halaman Latihan; gambar QR memakai potongan `LayarKelas` yang sudah dimuat dinamis |
+| Aset layar pemain | 249,07 KB | 2.048 KB | Tetap |
+| Layar kelas | — | — | Tetap; layar kelas tidak dipakai di latihan |
+
+**Percobaan 5: protokol.** Rute latihan baru dan isian baru di `selamat_datang` (judul paket, jumlah kejadian, dan lama latihan) serta di `selesai` (yang terjadi, hak, kewajiban, dan daftar kejadian yang belum dijawab) adalah nilai baru di pesan yang sudah ada. Sesuai aturan wajib 14, ini menaikkan `PROTOKOL_TAMBAHAN` ke 3, bukan `PROTOKOL_VERSI`. Ruang kelas tetap meminta tambahan 0, 1, atau 2, sehingga HP dengan kode v1.3 tetap bisa masuk ruang kelas sesudah v1.4 terpasang (usulan 10a).
+
+**Percobaan 6: maket layar** (HTML dengan berkas CSS hasil `build:jejak` dan huruf VT323 yang sama, ditampilkan di Chromium; tangkapan layar diperlihatkan di balasan Gerbang 1 dan tidak disimpan di repositori).
+
+| Layar | HP 731 × 411 | HP 640 × 360 | HP 610 × 343 | Laptop 1280 × 720 | Laptop 1024 × 768 |
+|---|---|---|---|---|---|
+| Masuk latihan (lama latihan, avatar, kalimat privasi, "Mulai latihan") | Gulir 7 px | Gulir 58 px | Gulir 75 px | Tanpa gulir | Tanpa gulir |
+| Layar identitas ruang kelas yang sudah ada, dibuat ulang dengan cara yang sama sebagai pembanding | Gulir 3 px | Gulir 54 px | Gulir 71 px | Tanpa gulir | Tanpa gulir |
+| Rekap latihan (2 kejadian dijawab, 14 belum) | Digulir seperti rekap kelas: tinggi isi 1.310–1.482 px di atas tinggi layar | | | | |
+
+- Layar masuk latihan bergulir sekitar 4 px lebih banyak daripada layar identitas ruang kelas di HP kecil, dan tidak ada tombol di bawah 44 px. Tidak ada gulir mendatar di kelima ukuran.
+- Di layar pendek (tinggi ≤ 500 px), keterangan paket dipadatkan menjadi satu baris dan kalimat privasi menjadi satu baris pendek.
+
+### Usulan
+
+1. **Cara membangun.**
+   - (a, saran) Satu Durable Object `RuangJejak` per sesi latihan, dalam mode latihan: satu pemain, tanpa layar kelas, tanpa peringkat, dan tanpa kiriman peserta atau jawaban ke D1. Inti ruang, skill, kotak, kejadian, dan semua bentuk Langkah 1 dipakai ulang, dan server tetap berwenang atas waktu, kunci jawaban, skor, skill, dan kotak (aturan wajib 2).
+   - (b) Worker tanpa Durable Object dengan token bertanda tangan (percobaan 3, iii).
+   - (c) Seluruhnya di peramban (percobaan 3, ii). Melanggar aturan wajib 2 dan JA-05, sehingga tidak disarankan.
+2. **Kode latihan dan cara membagikannya.**
+   - (a, saran) Kode 6 huruf atau angka dari himpunan huruf kode ruang, dengan tautan `{alamat}/?latihan={KODE}` yang bisa disalin dari konsol (misalnya untuk grup kelas), dan tombol "Tampilkan QR" yang memakai pembuat QR yang sudah ada. Di layar Kode pemain ada tautan "Latihan sendiri", yang membuka isian kode latihan; tautan dengan `?latihan=` langsung mengisi kode itu.
+   - (b) Kode saja, tanpa tautan dan QR.
+   - (c) Satu isian untuk kode ruang dan kode latihan; server membedakannya dari panjang kode.
+3. **Aturan kode latihan.**
+   - (a, saran) Dibuat oleh guru atau admin yang sudah masuk, dengan label (≤ 40 karakter, misalnya "IX B, latihan minggu ini"), paket yang siap untuk ruang biasa, masa berlaku 1–14 hari (bawaan 7), dan batas 10–200 sesi per hari (bawaan 60). Guru bisa mencabut kodenya kapan saja. Satu guru paling banyak 5 kode aktif; admin melihat dan mencabut semua kode.
+   - (b) Tanpa batas per kode; hanya batas lingkungan (usulan 4).
+   - (c) Kode berlaku sampai dicabut.
+4. **Pengaman biaya per lingkungan.**
+   - (a, saran) Variabel Worker baru `LATIHAN_HARIAN_MAKS` (produksi 120, uji 30) dan `LATIHAN_AKTIF_MAKS` (produksi 40, uji 10), terpisah dari `RUANG_AKTIF_MAKS`, sehingga latihan tidak pernah mengambil jatah ruang kelas. Pembatas per alamat baru `BATAS_LATIHAN`: 30 sesi baru per menit. Masa hidup satu sesi: lama latihan, ditambah paling lama 5 menit jeda, ditambah 5 menit; sesudah itu sesi berakhir sendiri dan penyimpanannya dihapus seperti pengaman JS-22. Sesi yang tidak tersambung dalam 2 menit sesudah dibuat ditutup.
+     Hitungan terburuk: 120 sesi setiap hari selama 30 hari = 3.600 sesi, semuanya 10 menit dengan jeda terpanjang (115 GB-detik): ±414.000 GB-detik, ditambah 15.000 GB-detik kelas, melewati kuota ±29.000 GB-detik (±US$0,36), dan ±0,94 juta permintaan (±US$0,14). Tambahan terburuk sekitar **US$0,5 per bulan**, di bawah peringatan anggaran 3 USD. Pemakaian wajar jauh lebih kecil (percobaan 2). Di atas sekitar 180 sesi per hari, hitungan terburuk melewati peringatan 3 USD, jadi batas hanya dinaikkan dengan angka ini sebagai pertimbangan. Peringatan anggaran 3 USD dan batas pakai 5 USD tetap terpasang (Architecture 13).
+   - (b) Latihan memakai `RUANG_AKTIF_MAKS` bersama ruang kelas. Lebih sederhana, tetapi 20 siswa yang berlatih bisa membuat guru gagal membuat ruang.
+   - (c) Hanya batas per kode (usulan 3), tanpa batas lingkungan. Satu kode yang bocor tetap terbatas, tetapi beberapa kode sekaligus tidak.
+5. **Isi kejadian.**
+   - (a, saran) Saat sesi dimulai, server mengambil versi terbit terbaru setiap kejadian di paket, dengan syarat sama dengan ruang biasa (terbit dan semua rujukan terverifikasi). Kejadian yang sudah diarsipkan dilewati. Bila tidak ada satu pun kejadian yang sah, siswa melihat "Latihan ini belum bisa dipakai. Beri tahu gurumu.". Penempatan kejadian dan urutan pilihan diacak per sesi.
+   - (b) Isi disalin sekali saat kode dibuat, sehingga sama selama kode berlaku, walaupun kejadian diperbaiki di konsol.
+6. **Jeda.**
+   - (a, saran) Tombol "Jeda latihan" di panel Menu dan tombol `P` di laptop. Bila sambungan putus, latihan otomatis dijeda, dan sesudah tersambung lagi siswa mengetuk "Lanjutkan". Total jeda paling lama 5 menit; sesudah itu latihan berakhir dan rekap tampil. Batas ini menjaga biaya, karena jeda dengan HP yang masih tersambung tetap dihitung durasinya (percobaan 1). Build mengukur apakah memperjarang `ping` selama jeda (misalnya setiap 30 detik) membuat ruang sempat beristirahat; bila ya, cara itu dipakai.
+   - (b) Tanpa jeda; jam terus berjalan seperti di kelas.
+7. **Rekap latihan** (maket di balasan Gerbang 1).
+   - (a, saran) Judul "Latihan selesai", skor, "Dijawab {n} dari {jumlah} kejadian", dan "Langkah 1 tepat: {n}", tanpa peringkat. Pembahasan setiap kejadian yang dijawab berisi isi rekap kelas (pilihan, jawaban tepat, tingkat Langkah 2, pilihan yang tepat, rujukan) ditambah kartu dampak ("Yang terjadi", "Hak yang terdampak", "Kewajiban terkait"). Kejadian yang belum dijawab hanya tampil judulnya, tanpa kunci, dengan ajakan mencoba di latihan berikutnya. Lalu refleksi yang sama dengan kelas, tombol "Latihan lagi" (sesi baru dengan kode yang sama), dan tombol "Selesai".
+   - (b) Seperti (a), tetapi kejadian yang belum dijawab juga menampilkan jawaban yang tepat.
+   - (c) Rekap sama persis dengan kelas, tanpa kartu dampak.
+8. **Identitas siswa.**
+   - (a, saran) Tanpa nama: siswa hanya memilih avatar, karena tidak ada pemain lain yang melihatnya. Pemberitahuan privasi JFR-56 diganti satu kalimat di layar masuk latihan: "Latihan tidak menyimpan nama, skor, atau jawabanmu."
+   - (b) Nama samaran acak otomatis tanpa pilihan.
+   - (c) Sama dengan ruang kelas (pilih nama samaran).
+9. **Yang dilihat guru.**
+   - (a, saran) Di halaman Latihan, guru melihat jumlah sesi yang dimulai dan yang selesai per hari untuk setiap kodenya, tanpa nama, skor, atau jawaban. Hitungan ini berasal dari tabel `latihan_sesi`, yang memang diperlukan untuk batas usulan 3 dan 4. Barisnya dihapus pemicu harian 30 hari sesudah kode berakhir. Jawaban 6a tetap terpenuhi, karena hasil latihan tidak disimpan.
+   - (b) Guru tidak melihat apa pun; hitungan hanya dipakai untuk batas.
+10. **Protokol.**
+    - (a, saran) `PROTOKOL_TAMBAHAN` naik ke 3, yang hanya diminta rute latihan; `PROTOKOL_VERSI` tetap 6; `/api/sehat` memuat `"tambahan":3`. HP dan layar kelas di ruang kelas tidak diminta memuat ulang.
+    - (b) `PROTOKOL_VERSI` naik ke 7: semua HP dan layar kelas yang terbuka saat rilis diminta memuat ulang.
+    - (c) Tanpa kenaikan: tab lama yang membuka latihan tidak mendapat pesan "Ada pembaruan".
+11. **Pembagian Build.**
+    - (a, saran) Dua bagian berurutan yang dirilis bersama: **JS-28a** (migrasi `0003_latihan.sql`, API konsol dan publik, mode latihan di Durable Object, pengaman biaya, halaman Latihan di konsol) lalu **JS-28b** (layar pemain: isian kode, masuk latihan, jeda, rekap latihan, dan uji ujung ke ujung).
+    - (b) Satu Build sekaligus.
+12. **Rilis.**
+    - (a, saran) JS-28 dirilis sendiri sebagai **v1.4** sesudah v1.3; JS-26, JS-19, dan JS-20 bergeser ke v1.5. Rilis tetap di luar jam pelajaran lewat "Jejak: produksi".
+    - (b) JS-28 dirilis bersama JS-26, JS-19, dan JS-20 di v1.4.
+13. **Muatan layar pemain.**
+    - (a, saran) Layar masuk latihan dan rekap latihan dimuat dinamis seperti `LayarPratinjau`, sehingga muatan awal layar pemain naik ≤ 1,5 KB gzip; potongan latihan ≤ 3 KB.
+    - (b) Semua di bundel utama (+3 sampai +4 KB gzip).
+14. **Tempat di konsol.**
+    - (a, saran) Halaman baru "Latihan" di menu konsol untuk guru dan admin: daftar kode (label, paket, berlaku sampai, sesi hari ini dari batas), tombol "Kode latihan baru", "Salin tautan", "Tampilkan QR", dan "Cabut".
+    - (b) Bagian kecil di halaman Ruang.
+
+### Kebutuhan PRD (usulan, ditulis final di Specify)
+
+| ID | Kebutuhan | Prioritas |
+|---|---|---|
+| JFR-58 | Guru atau admin membuat kode latihan: label, paket yang siap untuk ruang biasa, masa berlaku 1–14 hari, dan batas sesi per hari; menyalin tautan, menampilkan QR, dan mencabut kode; melihat jumlah sesi per hari tanpa nama, skor, atau jawaban | P1 |
+| JFR-59 | Siswa membuka tautan latihan atau mengetik kode latihan tanpa akun dan tanpa nama, memilih lama latihan 5 atau 10 menit dan avatar, lalu memulai latihan | P1 |
+| JFR-60 | Latihan sendiri memakai peta, kejadian, ketujuh bentuk Langkah 1, skill, kotak, dan aturan skor yang sama dengan ruang kelas, tanpa pemain lain, peringkat, dan layar kelas. Siswa bisa menjeda dan melanjutkan (total jeda paling lama 5 menit); latihan dijeda otomatis saat sambungan putus | P1 |
+| JFR-61 | Rekap latihan: skor, jumlah kejadian yang dijawab, Langkah 1 tepat, pembahasan per kejadian yang dijawab beserta kartu dampak, daftar kejadian yang belum dijawab tanpa kunci, refleksi, dan "Latihan lagi". Hasil tidak disimpan di server dan tidak masuk statistik | P1 |
+| JFR-62 | Pengaman biaya latihan: batas sesi per kode per hari, batas sesi latihan per hari dan serentak per lingkungan, pembatas per alamat, dan masa hidup sesi | P1 |
+
+Perubahan PRD lain di Specify: 4 (pemakaian di luar kelas), 6 (alur latihan), 13 (baris "Hitungan sesi latihan per kode, tanpa data pemain, dihapus 30 hari sesudah kode berakhir" dan kalimat bahwa hasil latihan tidak disimpan), 14 (biaya latihan), 17 (v1.4), 20 (KT-21 dijawab, berisi keenam jawaban di atas), serta KT-08 dan M5 di PRD 19 (tautan galeri tidak dikerjakan sejak JS-16d dibatalkan).
+
+### Berkas
+
+| Bagian | Berkas |
+|---|---|
+| Dokumen (Specify) | `specs/JS-28-mode-solo.md` (baru); `PRD.md`, `Architecture.md` (5.2, 5.3, 6.1, 6.2, 6.3, 7, 10.2, 12.1, 12.3, 13, 16), `Design_System.md` (3.3 dan 10: layar masuk latihan, jeda latihan, rekap latihan, halaman Latihan konsol), `AGENTS.md` (bagian 5 dan 7 butir 14) |
+| JS-28a | `server/jejak-setara/migrations/0003_latihan.sql` (baru); `server/jejak-setara/src/api/latihan.ts` (baru: rute konsol dan publik); `server/jejak-setara/src/db/latihan.ts` (baru); `server/jejak-setara/src/index.ts`, `env.ts`, `wrangler.jsonc` (variabel dan pembatas baru); `server/jejak-setara/src/ruang/inti-ruang.ts`, `RuangJejak.ts`, `rekap-ruang.ts`, `pengaman.ts` (mode latihan); `app/jejak-setara/inti/protokol.ts`, `versi.ts`, `tipe.ts`, `ruang.ts`; `app/jejak-setara/admin/` (halaman Latihan); `teks-konsol.ts`; uji server dan unit; `scripts/jejak-setara/simulasi-beban.mjs` (pilihan `--latihan`) |
+| JS-28b | `app/jejak-setara/pemain/` (isian kode latihan, `LayarLatihan.tsx`, jeda, rekap latihan), `teks.ts`, `styles/jejak.css`; uji ujung ke ujung `e2e/jejak-setara/latihan.uji.ts` |
+| Tidak disentuh | Berkas Sesi B dan Sesi C, Sehari Setara, galeri, `deploy-pages.yml` |
+
+### Keputusan terbuka yang perlu dijawab
+
+- Usulan 1 sampai 14 di atas.
+- KT-21 (mode latihan sendiri) sudah dijawab lewat keenam pertanyaan awal dan dicatat di PRD 20 saat Specify. Tidak ada KT lain yang perlu dijawab di gerbang ini.
+
+### Risiko
+
+1. **Kode latihan bocor ke luar kelas.** Siapa pun yang memegang tautan bisa berlatih. Dibatasi usulan 3 (per kode) dan 4 (per lingkungan dan per alamat); guru mencabut kode dari konsol. Tidak ada data pemain yang bisa bocor, karena tidak ada yang disimpan.
+2. **Batas harian lingkungan tercapai.** Bila 120 sesi tercapai, siswa lain melihat "Latihan sedang penuh hari ini. Coba lagi besok." sampai pergantian hari pukul 08.00 WITA. Ruang kelas tidak terpengaruh.
+3. **Perubahan inti ruang bisa memengaruhi ruang kelas.** Mode latihan menyentuh inti ruang, jadi uji ruang kelas yang sudah ada dan `sim:beban` (wajib, AGENTS 4.4) dijalankan lagi di kedua bagian.
+4. **Latihan dipakai untuk menghafal jawaban sebelum sesi kelas.** Penempatan kejadian dan urutan pilihan diacak per sesi, dan guru bisa memilih paket latihan yang berbeda dari paket kelas. Ukuran PRD 16 "ketepatan Langkah 1 naik dari sesi pertama ke sesi kedua" bisa ikut terpengaruh latihan; ini dicatat di Specify.
+5. **Data seluler di rumah.** Sekitar 0,5 MB per 15 menit (turun 0,06 MB dan naik ±0,46 MB), ditambah aset ±0,25 MB sekali muat. Lebih hemat daripada ruang kelas.
+6. **Angka percobaan berasal dari Worker lokal.** Pemakaian sungguhan dibaca lagi di lingkungan uji sesudah Build, lewat penghitung pemakaian JS-22 yang ikut dipasang di sesi latihan.
+
+### Rencana rilis (bila usulan 12a dipilih)
+
+- Build JS-28a dan JS-28b sesudah v1.3 dirilis, lalu Test, laporan, dan `rilis/v1.4.md` (templat 12.4) dengan migrasi `0003_latihan.sql`, variabel baru, dan cara kembali ke v1.3 (latihan dimatikan dengan `LATIHAN_HARIAN_MAKS` 0, tanpa menghapus tabel).
+- Pemilik proyek mencoba latihan di lingkungan uji dengan HP sungguhan, lalu membalas `Rilis: v1.4` dan menjalankan "Jejak: produksi" di luar jam pelajaran.
+- JS-26, JS-19, dan JS-20 bergeser ke v1.5.
+
+### Tanggapan permintaan Sesi B dan C (Plan JS-28, 14 Des 2026)
+
+- JS-28 tidak membutuhkan naskah, rujukan, aset, atau peta baru, jadi tidak ada PB-3 atau PC-3.
+- Permintaan A-19 Sesi B (bersyarat pada `Setuju: PB-2`) tidak termasuk JS-28 dan dijawab di chat Sesi A yang mengurus rilis v1.3.
+
+### Langkah berikutnya
+
+1. Pemilik proyek meninjau usulan 1 sampai 14 dan maket di balasan Gerbang 1, lalu membalas `Setuju: JS-28` (boleh dengan pilihan lain untuk usulan tertentu, misalnya `Setuju: JS-28, 7b`).
+2. Sesi A menulis `specs/JS-28-mode-solo.md` (templat 12.2) beserta perubahan PRD, Architecture, Design System, dan AGENTS, lalu berhenti di Gerbang 2.
+3. Build menunggu rilis v1.3.
