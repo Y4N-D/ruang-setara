@@ -24,8 +24,8 @@ Semua rujukan baru berstatus **perlu verifikasi** (status `belum` di basis data)
 | K-52 | Z4 | Pasangkan | Lapak sayur yang jujur | PB-2c | Disetujui (14 Des 2026) | [K-52.md](K-52.md) |
 | K-53 | Z5 | Urutkan | Pertama kali ke TPS | PB-2c | Disetujui (14 Des 2026) | [K-53.md](K-53.md) |
 | K-54 | Z8 | Pasangkan | Video tugas di warung | PB-2c | Disetujui (14 Des 2026) | [K-54.md](K-54.md) |
-| K-55 | Z1 | Susun kata | Antre di keran umum | PB-2d | Menunggu penilaian (14 Des 2026) | [K-55.md](K-55.md) |
-| K-56 | Z8 | Susun kata | Ajakan judi daring | PB-2d | Menunggu penilaian (14 Des 2026) | [K-56.md](K-56.md) |
+| K-55 | Z1 | Susun kata | Antre di keran umum | PB-2d | Disetujui (14 Des 2026) | [K-55.md](K-55.md) |
+| K-56 | Z8 | Susun kata | Ajakan judi daring | PB-2d | Disetujui (14 Des 2026) | [K-56.md](K-56.md) |
 
 Perubahan judul dari Plan: K-44 "Uang kembalian palsu" menjadi "Uang palsu dari pembeli", karena uang itu pembayaran, bukan kembalian (catatan di `K-44.md`).
 
@@ -241,7 +241,17 @@ Isian pustaka rujukan konsol (spesifikasi JS-12, P-18): sumber berisi 1–3 alam
 
 ### RUU yang sedang dibahas
 
-Daftar di `NASKAH-TAMBAHAN.md` tetap berlaku untuk rujukan lama. Untuk JR-44 sampai JR-57, Sesi B belum memeriksa RUU yang sedang dibahas, kecuali yang sudah diketahui sejak Plan: RUU perubahan UU LLAJ (JR-50, juga JR-19) dan RUU perubahan UU Perlindungan Konsumen (JR-54, juga JR-31). Pemeriksaan lengkap dilakukan sebelum Specify semai tambahan kedua, bersama rujukan giliran berikutnya.
+Daftar di `NASKAH-TAMBAHAN.md` tetap berlaku untuk rujukan lama. Pemeriksaan 14 Desember 2026, sebelum spesifikasi semai tambahan kedua, berdasarkan judul RUU di Prolegnas Prioritas 2027 yang ditetapkan DPR pada 8 Desember 2026:
+
+| RUU | Rujukan atau naskah yang terkait |
+|---|---|
+| Perubahan ketiga atas UU 22/2009 tentang Lalu Lintas dan Angkutan Jalan | JR-50 dan JR-19 (K-47) |
+| Perubahan atas UU 28/2014 tentang Hak Cipta | JR-28 (K-54) |
+| Perubahan atas UU 24/2007 tentang Penanggulangan Bencana | JR-35 (K-51) |
+| Perubahan atas UU 7/2017 tentang Pemilihan Umum | Bukan rujukan; tema K-53 (tata cara di TPS diatur peraturan KPU) |
+| Pengelolaan Air Minum dan Sanitasi (RUU baru) | Bukan perubahan UU 17/2019; tema K-55 |
+
+RUU perubahan UU Perlindungan Konsumen (JR-54, juga JR-31) sudah dicatat sejak Plan, tetapi judulnya tidak terlihat di daftar Prolegnas Prioritas 2027 yang terbaca. Rujukan lain (UUD, UU 1/2022, UU 24/2009, UU 7/2011, UU 17/2023, UU 43/2007, UU 24/2011, UU 17/2019, dan UU 1/2024) tidak cocok dengan judul RUU di daftar itu. Bila salah satu RUU di atas disahkan sebelum semai produksi, rujukannya ditinjau ulang.
 
 ## Tangkapan layar pratinjau
 
