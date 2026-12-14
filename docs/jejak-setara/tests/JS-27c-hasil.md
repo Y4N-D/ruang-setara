@@ -24,7 +24,7 @@ Kriteria bertanda [a], [b], atau [d] saja tidak diperiksa di bagian ini.
 | AC-16 Ukuran | **Tidak lulus (Temuan 2)** | Layar pemain +2,37 KB (batas 2,0 KB), konsol awal +2,18 KB (batas 2,0 KB), layar kelas +0,02 KB (batas 0,4 KB) |
 | AC-17 Perintah resmi | Lulus | Bagian "Perintah yang dijalankan" |
 | AC-18 Tangkapan layar | Lulus | Bagian "Tangkapan layar" |
-| AC-19 Manual | Menunggu pemilik proyek | Diperiksa di HP sungguhan sesudah "Jejak: uji" hijau |
+| AC-19 Manual | Lulus (13 Des 2026) | Pemilik proyek: "Jejak: uji" hijau untuk commit `4523af8`, lalu pemeriksaan di HP sungguhan di lingkungan uji berhasil untuk Urutkan dan Pasangkan (iQOO 15R, Google Chrome); `Diterima: JS-27` |
 | AC-20 Dokumen | Lulus | PRD (JFR-16, 21, 50; 8.3–8.5; 21), Architecture (5.1, 5.4, 6.2–6.4, 8.3–8.5, 10.7, 10.8), Design System (dialog dan konsol), AGENTS (baris versi 0.13), `PLAN.md`, status dan Catatan Build spesifikasi |
 
 ## Perintah yang dijalankan dan hasilnya

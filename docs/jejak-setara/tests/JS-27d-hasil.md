@@ -22,7 +22,7 @@ Berkas `specs/JS-28-mode-solo.md` tidak dibuat atau diubah. Tidak ada deploy, da
 | AC-16 Ukuran | **Tidak lulus untuk konsol (Temuan 1)** | Layar pemain +0,96 KB (batas 1,0 KB), konsol awal **+2,55 KB** (batas 1,2 KB), layar kelas +0,11 KB (batas 0,2 KB) |
 | AC-17 Perintah resmi | Lulus | Bagian "Perintah yang dijalankan" |
 | AC-18 Tangkapan layar | Lulus | Bagian "Tangkapan layar" |
-| AC-19 Manual | Menunggu pemilik proyek | Diperiksa di HP sungguhan sesudah "Jejak: uji" hijau |
+| AC-19 Manual | Lulus (13 Des 2026) | Pemilik proyek: "Jejak: uji" hijau untuk commit `4523af8`, lalu pemeriksaan di HP sungguhan di lingkungan uji berhasil untuk Susun kata dan pita T-1 di pratinjau penyunting konsol (iQOO 15R, Google Chrome); `Diterima: JS-27` |
 | AC-20 Dokumen | Lulus | PRD (JFR-16, 21, 50; 8.3–8.5; 21), Architecture (5.1, 5.4, 6.2–6.4, 8.3–8.5, 10.7, 17), Design System (dialog, layar kelas, dan konsol), AGENTS (baris versi 0.13), `PLAN.md`, status dan Catatan Build spesifikasi, serta [`rilis/v1.3.md`](../rilis/v1.3.md) (templat 12.4: ketujuh bentuk, tambahan protokol 2, tanpa migrasi D1, cara kembali ke v1.2) |
 | AC-21 Teks urutan pilihan (T-1) | Lulus | Ujung ke ujung: pratinjau K-901 dan K-902 menampilkan "Pratinjau. Di ronde, urutan pilihan sama dengan di sini.", K-903 dan K-907 tetap teks lama, dan pita berganti saat bentuk K-901 diubah ke Pilih satu lalu kembali ke Dua pilihan (`konsol-pratinjau-pita-dua-1280x720.png`). Statistik K-901 dan K-902 menampilkan "Huruf mengikuti urutan asli di bank kejadian. Bentuk ini tidak diacak, jadi pemain melihat urutan yang sama."; K-903, K-907, dan Pilih satu tetap teks lama. Uji unit `urutanTetap` untuk ketujuh bentuk dan bentuk kosong; `kerangka.test.ts` memeriksa kedua kunci terhadap tabel T-1 |
 
