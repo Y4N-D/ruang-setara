@@ -20,12 +20,12 @@ Semua rujukan baru berstatus **perlu verifikasi** (status `belum` di basis data)
 | K-48 | Z6 | Pilih beberapa (2 benar) | Komunitas skateboard diusir | PB-2b | Disetujui (14 Des 2026) | [K-48.md](K-48.md) |
 | K-49 | Z6 | Kelompokkan (Hak dan Kewajiban) | Perpustakaan keliling | PB-2b | Disetujui (14 Des 2026) | [K-49.md](K-49.md) |
 | K-50 | Z7 | Pilih beberapa (3 benar) | Iuran JKN saat sehat | PB-2b | Disetujui (14 Des 2026) | [K-50.md](K-50.md) |
-| K-51 | Z2 | Urutkan | Simulasi gempa di sekolah | PB-2c | Menunggu penilaian (14 Des 2026) | [K-51.md](K-51.md) |
-| K-52 | Z4 | Pasangkan | Lapak sayur yang jujur | PB-2c | Menunggu penilaian (14 Des 2026) | [K-52.md](K-52.md) |
-| K-53 | Z5 | Urutkan | Pertama kali ke TPS | PB-2c | Menunggu penilaian (14 Des 2026) | [K-53.md](K-53.md) |
-| K-54 | Z8 | Pasangkan | Video tugas di warung | PB-2c | Menunggu penilaian (14 Des 2026) | [K-54.md](K-54.md) |
-| K-55 | Z1 | Susun kata | Antre di keran umum | PB-2d | Belum ditulis | — |
-| K-56 | Z8 | Susun kata | Ajakan judi daring | PB-2d | Belum ditulis | — |
+| K-51 | Z2 | Urutkan | Simulasi gempa di sekolah | PB-2c | Disetujui (14 Des 2026) | [K-51.md](K-51.md) |
+| K-52 | Z4 | Pasangkan | Lapak sayur yang jujur | PB-2c | Disetujui (14 Des 2026) | [K-52.md](K-52.md) |
+| K-53 | Z5 | Urutkan | Pertama kali ke TPS | PB-2c | Disetujui (14 Des 2026) | [K-53.md](K-53.md) |
+| K-54 | Z8 | Pasangkan | Video tugas di warung | PB-2c | Disetujui (14 Des 2026) | [K-54.md](K-54.md) |
+| K-55 | Z1 | Susun kata | Antre di keran umum | PB-2d | Menunggu penilaian (14 Des 2026) | [K-55.md](K-55.md) |
+| K-56 | Z8 | Susun kata | Ajakan judi daring | PB-2d | Menunggu penilaian (14 Des 2026) | [K-56.md](K-56.md) |
 
 Perubahan judul dari Plan: K-44 "Uang kembalian palsu" menjadi "Uang palsu dari pembeli", karena uang itu pembayaran, bukan kembalian (catatan di `K-44.md`).
 
@@ -62,14 +62,16 @@ Dua pilihan dan Pilih kalimat tidak diacak di ronde (JS-27, P-39), jadi letak ja
 | K-52 | Tiga pasangan, satu butir kanan tidak berpasangan | 2a | Ditulis |
 | K-53 | Urutan benar 1-2-3-4 | 2b | Ditulis |
 | K-54 | Tiga pasangan, satu butir kanan tidak berpasangan | 2c | Ditulis |
-| K-55 | Satu susunan benar | 2a | Belum |
-| K-56 | Satu susunan benar | 2c | Belum |
+| K-55 | Satu susunan benar | 2a | Ditulis |
+| K-56 | Satu susunan benar | 2c | Ditulis |
 
 Sesudah PB-2a: Langkah 1 Dua pilihan benar di 1a dua kali dan 1b dua kali; Pilih kalimat benar di kalimat ke-2 dan ke-3. Langkah 2 tepat di 2a, 2b, dan 2c masing-masing dua kali.
 
 Sesudah PB-2b: Kelompokkan berpembagian 2 dan 2 (K-47) serta 1 dan 3 (K-49); Pilih beberapa dengan 2 benar (K-48) dan 3 benar (K-50). Langkah 2 tepat di 2a tiga kali, 2b empat kali, dan 2c tiga kali, sesuai rencana.
 
 Sesudah PB-2c: Urutkan dua kali (K-51, K-53) dan Pasangkan dua kali (K-52 dengan butir kanan ke-4 tidak berpasangan, K-54 dengan butir kanan ke-4 tidak berpasangan; urutan butir kanan diacak di ronde). Langkah 2 tepat di 2a empat kali, 2b lima kali, dan 2c lima kali, sesuai rencana.
+
+Sesudah PB-2d (lengkap): Susun kata dua kali, masing-masing dengan satu susunan benar (K-55 enam kepingan, K-56 lima kepingan). Langkah 2 tepat di 2a lima kali, 2b lima kali, dan 2c enam kali, sama dengan rencana di Plan (2a×5, 2b×5, 2c×6).
 
 ## Pemantauan panjang pilihan (KT-B6)
 
@@ -91,8 +93,10 @@ Sasaran: selisih pilihan terpanjang dan terpendek paling banyak 20 karakter untu
 | K-52 | — (Pasangkan) | — | 26 | Tidak |
 | K-53 | — (Urutkan) | — | 14 | Tidak |
 | K-54 | — (Pasangkan) | — | 5 | Tidak |
+| K-55 | — (Susun kata) | — | 7 | Tidak |
+| K-56 | — (Susun kata) | — | 14 | Tidak |
 
-Sampai PB-2c, pilihan benar "Siapa yang benar?" menjadi yang terpanjang di 1 dari 2 kejadian, dan pilihan tepat Langkah 2 di 0 dari 14 kejadian. Di Pilih beberapa, pilihan terpanjang adalah pilihan keliru di K-48 dan pilihan benar di K-50; karena ada 2 atau 3 pilihan benar, kolom "terpanjang" tidak dipakai. Kelompokkan tidak dihitung di Langkah 1, karena pernyataannya tidak bersaing satu sama lain (panjang 41–57 dan 43–55 karakter, batas 70). Urutkan dan Pasangkan juga tidak dihitung di Langkah 1, karena langkah dan butirnya tidak bersaing satu sama lain; panjangnya dicatat di naskah masing-masing (langkah 33–49 karakter, batas 55; butir kiri 32–43, batas 50; butir kanan 19–40, batas 40). Keempat belas naskah lolos `periksaKejadian` (aturan validasi konsol) tanpa galat dan tanpa peringatan, termasuk `KATA_SAMA` di Pasangkan.
+Sampai PB-2d, pilihan benar "Siapa yang benar?" menjadi yang terpanjang di 1 dari 2 kejadian, dan pilihan tepat Langkah 2 di 0 dari 16 kejadian. Di Pilih beberapa, pilihan terpanjang adalah pilihan keliru di K-48 dan pilihan benar di K-50; karena ada 2 atau 3 pilihan benar, kolom "terpanjang" tidak dipakai. Kelompokkan tidak dihitung di Langkah 1, karena pernyataannya tidak bersaing satu sama lain (panjang 41–57 dan 43–55 karakter, batas 70). Urutkan dan Pasangkan juga tidak dihitung di Langkah 1, karena langkah dan butirnya tidak bersaing satu sama lain; panjangnya dicatat di naskah masing-masing (langkah 33–49 karakter, batas 55; butir kiri 32–43, batas 50; butir kanan 19–40, batas 40). Susun kata juga tidak dihitung di Langkah 1 (awalan 19 dan 21 karakter, batas 30; kepingan 3–11 karakter, batas 15). Keenam belas naskah lolos `periksaKejadian` (aturan validasi konsol) tanpa galat dan tanpa peringatan, termasuk `KATA_SAMA` di Pasangkan, dan lolos skema isi kejadian konsol (`skemaIsiKejadian`).
 
 ## Tokoh dan properti per kejadian
 
@@ -112,6 +116,8 @@ Sampai PB-2c, pilihan benar "Siapa yang benar?" menjadi yang terpanjang di 1 dar
 | K-52 | Z4 | Wayan, pedagang lapak sebelah (warga dewasa) | tomat dan lapak hanya disebut di teks |
 | K-53 | Z5 | Bayu (tetangga, pemilih pemula), petugas TPS (warga dewasa) | bilik, kotak suara, dan tinta hanya disebut di teks |
 | K-54 | Z8 | Nara, teman sekelompok (siswa SMP umum) | ponsel dan warung berwifi hanya disebut di teks |
+| K-55 | Z1 | Tetangga (warga dewasa), ibu yang menggendong bayi | keran umum dan jeriken hanya disebut di situasi |
+| K-56 | Z8 | Teman (siswa SMP umum) | ponsel, warung berwifi, dan tautan hanya disebut di teks |
 
 ## Set tokoh dan latar titik
 
@@ -133,8 +139,10 @@ Kunci `setTokoh` adalah nama berkas aset Disetujui tanpa `.png` (daftar `KUNCI_A
 | K-52 | Z4 | `npc_wayan_bawah_diam`, `npc_pedagang_bawah_diam` | Lapak di lorong pasar | Wayan juga dipakai K-14 (Z7), K-24 dan K-43 (Z3); pedagang juga dipakai K-07 (Z4), jadi tampil dua kali di Z4 di Paket lengkap kelak |
 | K-53 | Z5 | `npc_bayu_bawah_diam`, `npc_warga1_bawah_diam` | Bale warga (TPS) | Bayu juga dipakai K-07 (Z4); warga 1 diam juga dipakai K-31 (Z5), K-37 (Z7), dan K-49 (Z6), jadi tampil dua kali di Z5 di Paket lengkap kelak |
 | K-54 | Z8 | `npc_nara_bawah_diam`, `npc_siswa3_bawah_diam` | Warung berwifi | Nara juga dipakai K-01, K-08, K-21, dan K-46; S3 juga dipakai K-10, K-11, dan K-28; keduanya belum di Z8 |
+| K-55 | Z1 | `npc_warga2_bawah_diam`, `npc_ibubayi_bawah_diam` | Keran umum di ujung gang | Warga 2 juga dipakai K-10, K-19 (Z1), K-23, K-45, dan K-48, jadi tampil dua kali di Z1 di Paket lengkap kelak; ibu menggendong bayi juga dipakai K-13 (Z7) |
+| K-56 | Z8 | `npc_siswa2_bawah_diam` | Warung berwifi | S2 juga dipakai K-08 (Z4), K-32 (Z6), dan K-40 (Z8), jadi tampil dua kali di Z8 di Paket lengkap kelak |
 
-Di antara ke-16 kejadian baru, satu zona tidak memuat tokoh yang sama dua kali sejauh ini (Z6 memuat K-48 dan K-49 dengan tokoh berbeda). Bila bank lama ikut dihitung, beberapa tokoh tampil dua kali di satu zona: warga 3 di Z7 (K-35 dan K-50), Bu Ratih di Z2 (K-22 dan K-51), pedagang di Z4 (K-07 dan K-52), dan warga 1 diam di Z5 (K-31 dan K-53), seperti tokoh kembar yang sudah ada di Paket lengkap. Di "Paket variasi 8" (satu kejadian per zona) tidak ada tokoh kembar dalam satu zona.
+Di antara ke-16 kejadian baru, satu zona tidak memuat tokoh yang sama dua kali sejauh ini (Z6 memuat K-48 dan K-49 dengan tokoh berbeda). Bila bank lama ikut dihitung, beberapa tokoh tampil dua kali di satu zona: warga 3 di Z7 (K-35 dan K-50), Bu Ratih di Z2 (K-22 dan K-51), pedagang di Z4 (K-07 dan K-52), dan warga 1 diam di Z5 (K-31 dan K-53), warga 2 di Z1 (K-19 dan K-55), dan S2 di Z8 (K-40 dan K-56), seperti tokoh kembar yang sudah ada di Paket lengkap. Di "Paket variasi 8" (satu kejadian per zona) tidak ada tokoh kembar dalam satu zona.
 
 ## Paket variasi 8
 
@@ -142,7 +150,7 @@ Disetujui di Plan PB-2 (usulan 7a). Disemai aktif bersama semai tambahan kedua, 
 
 | Zona | Kode | Bentuk | Naskah |
 |---|---|---|---|
-| Z1 | K-55 Antre di keran umum | Susun kata | Belum |
+| Z1 | K-55 Antre di keran umum | Susun kata | Ditulis |
 | Z2 | K-51 Simulasi gempa di sekolah | Urutkan | Ditulis |
 | Z3 | K-47 Menyeberang lewat mana? | Kelompokkan | Ditulis |
 | Z4 | K-44 Uang palsu dari pembeli | Pilih kalimat | Ditulis |
@@ -169,8 +177,10 @@ Teks mengikuti gaya KT-B4, dan nomor JR tetap (KT-B3). Baris ditambahkan per gil
 | JR-53 | UU No. 24 Tahun 2011, Pasal 14 serta Pasal 19 ayat (3) dan ayat (4) | UU 24/2011 | Baru | K-50 | 14 Des 2026 (K-50.md) | Perlu verifikasi |
 | JR-54 | UU No. 8 Tahun 1999, Pasal 4 huruf c dan huruf g serta Pasal 7 huruf b dan huruf c | UU 8/1999 | Baru | K-52 | 14 Des 2026 (K-52.md) | Perlu verifikasi |
 | JR-55 | Pasal 22E ayat (1) UUD NRI 1945 | UUD Perubahan Ketiga | Baru | K-53 | 14 Des 2026 (K-53.md) | Perlu verifikasi |
+| JR-56 | UU No. 17 Tahun 2019, Pasal 6 | UU 17/2019 | Baru | K-55 | 14 Des 2026 (K-55.md) | Perlu verifikasi |
+| JR-57 | UU No. 11 Tahun 2008 sebagaimana telah diubah terakhir dengan UU No. 1 Tahun 2024, Pasal 27 ayat (2) | UU 1/2024 | Baru | K-56 | 14 Des 2026 (K-56.md) | Perlu verifikasi |
 
-Perubahan dari Plan: JR-49 dipersempit menjadi "Pasal 277 huruf b" (alasan di `K-46.md`). JR-51 bertambah "huruf e" (mematuhi ketentuan pemanfaatan fasilitas, untuk pernyataan soal aturan peminjaman di K-49), dan JR-53 bertambah "ayat (4)" (pemerintah membayar iuran penerima bantuan iuran, untuk pilihan benar ketiga di K-50). Teks JR-44 sampai JR-48, JR-50, JR-52, JR-54, dan JR-55 sama dengan Plan.
+Perubahan dari Plan: JR-49 dipersempit menjadi "Pasal 277 huruf b" (alasan di `K-46.md`). JR-51 bertambah "huruf e" (mematuhi ketentuan pemanfaatan fasilitas, untuk pernyataan soal aturan peminjaman di K-49), dan JR-53 bertambah "ayat (4)" (pemerintah membayar iuran penerima bantuan iuran, untuk pilihan benar ketiga di K-50). Teks JR-44 sampai JR-48, JR-50, JR-52, dan JR-54 sampai JR-57 sama dengan Plan.
 
 ### Rujukan yang dipakai ulang
 
@@ -178,7 +188,8 @@ Rujukan ini sudah ada di pustaka konsol. Cukup pastikan isinya cocok dengan keja
 
 | JR | Teks rujukan | Dipakai di kejadian baru |
 |---|---|---|
-| JR-04 | Pasal 28J ayat (1) UUD NRI 1945 | K-43, K-48, K-54 |
+| JR-01 | Pasal 28B ayat (2) UUD NRI 1945 | K-56 |
+| JR-04 | Pasal 28J ayat (1) UUD NRI 1945 | K-43, K-48, K-54, K-55 |
 | JR-05 | Pasal 28G ayat (1) UUD NRI 1945 | K-44, K-54 |
 | JR-07 | Pasal 28H ayat (2) UUD NRI 1945 | K-43 |
 | JR-11 | Pasal 28E ayat (3) UUD NRI 1945 | K-41, K-48 |
@@ -208,6 +219,8 @@ Isian pustaka rujukan konsol (spesifikasi JS-12, P-18): sumber berisi 1–3 alam
 | JR-53 | https://jdih.kemenkeu.go.id/fullText/2011/24TAHUN2011UU.htm | Yang dibutuhkan kejadian: setiap orang wajib menjadi peserta jaminan sosial (Pasal 14), peserta bukan pekerja dan bukan penerima bantuan iuran wajib membayar iurannya (Pasal 19 ayat (3)), dan pemerintah membayar iuran penerima bantuan iuran (Pasal 19 ayat (4)) (K-50). Rujukan baru: baca di naskah resmi, dan pastikan kedua pasal tidak diubah UU Cipta Kerja (anotasi DPR: hanya Pasal 6, 9, dan 42 yang diubah). Asas gotong royong dan Pasal 1 angka 7 hanya latar. |
 | JR-54 | https://peraturan.go.id/files/uu8-1999.pdf · https://jdih.kemenkeu.go.id/fulltext/1999/8TAHUN~1999UU.htm | Yang dibutuhkan kejadian: hak konsumen atas informasi yang benar, jelas, dan jujur tentang kondisi barang (Pasal 4 huruf c) dan dilayani tanpa diskriminasi (huruf g), serta kewajiban pelaku usaha memberi informasi itu (Pasal 7 huruf b) dan melayani tanpa diskriminasi (huruf c) (K-52). Rujukan baru: baca keempat huruf di naskah resmi. RUU perubahan UU ini masuk Prolegnas Prioritas 2026. |
 | JR-55 | https://jdih.jabarprov.go.id/page/eksekusi_download/1/uud3-2006.pdf · https://id.wikisource.org/wiki/Undang-Undang_Dasar_Negara_Republik_Indonesia_Tahun_1945/Perubahan_III | Yang dibutuhkan kejadian: pemilihan umum dilaksanakan secara langsung, umum, bebas, rahasia, jujur, dan adil (K-53). Rujukan baru: baca ayat (1) di naskah Perubahan Ketiga (2001). Larangan membawa ponsel ke bilik suara dan memotret pilihan diatur peraturan KPU, jadi hanya latar dan tidak dirujuk. |
+| JR-56 | https://peraturan.go.id/files/uu17-2019bt.pdf · https://peraturan.bpk.go.id/Details/122742/uu-no-17-tahun-2019 | Yang dibutuhkan kejadian: negara menjamin hak rakyat atas air guna memenuhi kebutuhan pokok minimal sehari-hari bagi kehidupan yang sehat dan bersih (K-55). Rujukan baru: baca Pasal 6 di naskah resmi, dan pastikan pasal itu tidak diubah UU 6/2023 (Cipta Kerja). Menurut salinan UU 11/2020, perubahan UU ini dimulai dari Pasal 8. |
+| JR-57 | https://peraturan.bpk.go.id/Details/274494/uu-no-1-tahun-2024 · https://jdih.komdigi.go.id/index.php/produk_hukum/view/id/884/t/undangundang+nomor+1+tahun+2024 | Yang dibutuhkan kejadian: larangan dengan sengaja dan tanpa hak mendistribusikan, mentransmisikan, atau membuat dapat diaksesnya informasi elektronik yang bermuatan perjudian (K-56). Rujukan baru: baca bunyi ayat (2) di salinan resmi UU 1/2024. "Menyebarkan tautan" di naskah adalah penerapan. Pidana di Pasal 45 ayat (3) hanya latar. |
 
 ### Dokumen sumber
 
@@ -223,14 +236,16 @@ Isian pustaka rujukan konsol (spesifikasi JS-12, P-18): sumber berisi 1–3 alam
 | UU 43/2007 | https://peraturan.go.id/files/uu43-2007.pdf · https://peraturan.bpk.go.id/Details/39968/uu-no-43-tahun-2007 |
 | UU 24/2011 | teks lengkap: https://jdih.kemenkeu.go.id/fullText/2011/24TAHUN2011UU.htm |
 | UU 8/1999 | https://peraturan.go.id/files/uu8-1999.pdf · teks lengkap: https://jdih.kemenkeu.go.id/fulltext/1999/8TAHUN~1999UU.htm |
+| UU 17/2019 | https://peraturan.go.id/files/uu17-2019bt.pdf · https://peraturan.bpk.go.id/Details/122742/uu-no-17-tahun-2019 |
+| UU 1/2024 | https://peraturan.bpk.go.id/Details/274494/uu-no-1-tahun-2024 · https://jdih.komdigi.go.id/index.php/produk_hukum/view/id/884/t/undangundang+nomor+1+tahun+2024 |
 
 ### RUU yang sedang dibahas
 
-Daftar di `NASKAH-TAMBAHAN.md` tetap berlaku untuk rujukan lama. Untuk JR-44 sampai JR-55, Sesi B belum memeriksa RUU yang sedang dibahas, kecuali yang sudah diketahui sejak Plan: RUU perubahan UU LLAJ (JR-50, juga JR-19) dan RUU perubahan UU Perlindungan Konsumen (JR-54, juga JR-31). Pemeriksaan lengkap dilakukan sebelum Specify semai tambahan kedua, bersama rujukan giliran berikutnya.
+Daftar di `NASKAH-TAMBAHAN.md` tetap berlaku untuk rujukan lama. Untuk JR-44 sampai JR-57, Sesi B belum memeriksa RUU yang sedang dibahas, kecuali yang sudah diketahui sejak Plan: RUU perubahan UU LLAJ (JR-50, juga JR-19) dan RUU perubahan UU Perlindungan Konsumen (JR-54, juga JR-31). Pemeriksaan lengkap dilakukan sebelum Specify semai tambahan kedua, bersama rujukan giliran berikutnya.
 
 ## Tangkapan layar pratinjau
 
-Diambil Sesi B dari halaman pratinjau sungguhan (`?pratinjau=1`, sama dengan bingkai pratinjau penyunting konsol): K-41 sampai K-46 pada 13 Desember 2026 di salinan kerja `main` commit `4523af8`, K-47 sampai K-50 pada 14 Desember 2026 di commit `a64977b`, dan K-51 sampai K-54 pada 14 Desember 2026 di commit `d310e22` (ketiganya dengan kode permainan JS-27d), dengan Chromium, gerak dikurangi, dan isi setiap naskah dikirim seperti konsol mengirimnya (bentuk "lembar"). Ukuran: HP 915 × 356 piksel layar, yang sama dengan dunia 610 × 343 (seperti uji JS-27), dengan sentuhan; dan laptop 1280 × 720. Gambar ada di folder [`pratinjau/`](pratinjau/).
+Diambil Sesi B dari halaman pratinjau sungguhan (`?pratinjau=1`, sama dengan bingkai pratinjau penyunting konsol): K-41 sampai K-46 pada 13 Desember 2026 di salinan kerja `main` commit `4523af8`, K-47 sampai K-50 pada 14 Desember 2026 di commit `a64977b`, K-51 sampai K-54 pada 14 Desember 2026 di commit `d310e22`, dan K-55 sampai K-56 pada 14 Desember 2026 di commit `52c53ba` (semuanya dengan kode permainan JS-27d), dengan Chromium, gerak dikurangi, dan isi setiap naskah dikirim seperti konsol mengirimnya (bentuk "lembar"). Ukuran: HP 915 × 356 piksel layar, yang sama dengan dunia 610 × 343 (seperti uji JS-27), dengan sentuhan; dan laptop 1280 × 720. Gambar ada di folder [`pratinjau/`](pratinjau/).
 
 | Kode | HP 610 × 343: pilihan | HP 610 × 343: umpan balik jawaban benar | Laptop 1280 × 720: dialog Langkah 1 | Gulir tampilan pilihan di HP |
 |---|---|---|---|---|
@@ -248,9 +263,11 @@ Diambil Sesi B dari halaman pratinjau sungguhan (`?pratinjau=1`, sama dengan bin
 | K-52 | [gambar](pratinjau/K-52-hp-pilihan-610x343.png) | [gambar](pratinjau/K-52-hp-umpan-610x343.png) | [gambar](pratinjau/K-52-laptop-1280x720.png) | 0 px |
 | K-53 | [gambar](pratinjau/K-53-hp-pilihan-610x343.png) | [gambar](pratinjau/K-53-hp-umpan-610x343.png) | [gambar](pratinjau/K-53-laptop-1280x720.png) | 0 px |
 | K-54 | [gambar](pratinjau/K-54-hp-pilihan-610x343.png) | [gambar](pratinjau/K-54-hp-umpan-610x343.png) | [gambar](pratinjau/K-54-laptop-1280x720.png) | 0 px |
+| K-55 | [gambar](pratinjau/K-55-hp-pilihan-610x343.png) | [gambar](pratinjau/K-55-hp-umpan-610x343.png) | [gambar](pratinjau/K-55-laptop-1280x720.png) | 0 px |
+| K-56 | [gambar](pratinjau/K-56-hp-pilihan-610x343.png) | [gambar](pratinjau/K-56-hp-umpan-610x343.png) | [gambar](pratinjau/K-56-laptop-1280x720.png) | 0 px |
 
 Kelompokkan di HP menampilkan satu pernyataan sekaligus; gambar pernyataan kedua sesudah pernyataan pertama dikelompokkan: [K-47](pratinjau/K-47-hp-pernyataan2-610x343.png) dan [K-49](pratinjau/K-49-hp-pernyataan2-610x343.png). Umpan balik Kelompokkan di HP menampilkan kunci per huruf ("Benar: Hak") dan satu kalimat umpan balik pernyataan (di gambar, milik pernyataan A). Di laptop, bingkai fokus kuning tombol kelompok pertama sedikit menutupi bagian bawah teks pernyataan A (terlihat di gambar laptop K-47 dan K-49); ini tampilan kode permainan, bukan isi naskah, dan dicatat sebagai temuan di `../STATUS.md`.
 
-Urutkan dan Pasangkan juga punya gambar HP sesudah dua langkah diberi nomor atau dua butir dipasangkan: [K-51](pratinjau/K-51-hp-proses-610x343.png), [K-52](pratinjau/K-52-hp-proses-610x343.png), [K-53](pratinjau/K-53-hp-proses-610x343.png), dan [K-54](pratinjau/K-54-hp-proses-610x343.png). Pratinjau menampilkan langkah Urutkan dan butir kanan Pasangkan dengan urutan tetap 2-4-1-3 (Catatan Build JS-27c butir 12). Pasangkan di HP tidak bergulir, berbeda dengan isi terpanjang di uji JS-27c (Temuan 1, 54 px), karena butir di naskah ini lebih pendek.
+Urutkan dan Pasangkan juga punya gambar HP sesudah dua langkah diberi nomor atau dua butir dipasangkan: [K-51](pratinjau/K-51-hp-proses-610x343.png), [K-52](pratinjau/K-52-hp-proses-610x343.png), [K-53](pratinjau/K-53-hp-proses-610x343.png), dan [K-54](pratinjau/K-54-hp-proses-610x343.png). Susun kata punya gambar HP sesudah tiga kepingan ditempatkan: [K-55](pratinjau/K-55-hp-proses-610x343.png) dan [K-56](pratinjau/K-56-hp-proses-610x343.png). Pratinjau menampilkan langkah Urutkan dan butir kanan Pasangkan dengan urutan tetap 2-4-1-3 (Catatan Build JS-27c butir 12). Pasangkan di HP tidak bergulir, berbeda dengan isi terpanjang di uji JS-27c (Temuan 1, 54 px), karena butir di naskah ini lebih pendek.
 
-Di keempat belas naskah, tombol "Kunci jawaban" terlihat tanpa digulir, dan umpan balik serta dialog laptop juga tidak bergulir. Pratinjau tidak menampilkan baris arahan yang muncul saat siswa pertama kali bertemu sebuah bentuk dalam ronde (JS-27, P-20); menurut Plan JS-27, baris itu bisa menambah gulir sekitar 25 px di HP terkecil.
+Di keenam belas naskah, tombol "Kunci jawaban" terlihat tanpa digulir, dan umpan balik serta dialog laptop juga tidak bergulir. Pratinjau tidak menampilkan baris arahan yang muncul saat siswa pertama kali bertemu sebuah bentuk dalam ronde (JS-27, P-20); menurut Plan JS-27, baris itu bisa menambah gulir sekitar 25 px di HP terkecil.
