@@ -1,0 +1,194 @@
+# NASKAH TAMBAHAN 2 — Kejadian K-41 sampai K-56 (variasi cara menjawab)
+
+Daftar 16 kejadian untuk tujuh bentuk Langkah 1 baru (spesifikasi JS-27, Permintaan PB-2), beserta status naskahnya, pembagian bentuk, rencana posisi pilihan, pemantauan panjang, set tokoh dan latar, "Paket variasi 8", pustaka rujukan JR-44 sampai JR-57, dan tangkapan layar pratinjau. Rencananya ada di `../STATUS.md`, bagian "Plan PB-2 (K-41 sampai K-56, variasi cara menjawab)", yang disetujui pemilik proyek pada 13 Desember 2026 ("Setuju: PB-2", semua saran a). Format naskah sama dengan naskah tambahan pertama (`NASKAH-TAMBAHAN.md`), ditambah baris "Bentuk Langkah 1" di Ringkasan dan isi Langkah 1 menurut bentuknya (Plan PB-2, bagian "Format naskah bentuk baru").
+
+Naskah di sini belum ada di basis data. Kejadian ini masuk ke basis data lewat semai tambahan kedua (`server/jejak-setara/seed/bank-tambahan-2.json`), yang dikerjakan sesudah giliran PB-2d. Uji `naskah-tambahan-cocok` hanya membaca K-17 sampai K-40; uji pencocok untuk K-41 sampai K-56 dibuat bersama semai tambahan kedua.
+
+Semua rujukan baru berstatus **perlu verifikasi** (status `belum` di basis data). Tanda "Terverifikasi" hanya diberikan akun Peninjau di pustaka rujukan konsol sesudah mencocokkan dengan JDIH; agen dan skrip tidak pernah menandai rujukan terverifikasi.
+
+## Kejadian
+
+| Kode | Zona | Bentuk | Judul | Giliran | Status | Berkas |
+|---|---|---|---|---|---|---|
+| K-41 | Z1 | Dua pilihan (Benar atau salah) | Pajak dan jalan gang | PB-2a | Menunggu penilaian (13 Des 2026) | [K-41.md](K-41.md) |
+| K-42 | Z2 | Pilih kalimat | Mengobrol saat lagu kebangsaan | PB-2a | Menunggu penilaian (13 Des 2026) | [K-42.md](K-42.md) |
+| K-43 | Z3 | Dua pilihan (Siapa yang benar?) | Bangku halte untuk siapa? | PB-2a | Menunggu penilaian (13 Des 2026) | [K-43.md](K-43.md) |
+| K-44 | Z4 | Pilih kalimat | Uang palsu dari pembeli | PB-2a | Menunggu penilaian (13 Des 2026) | [K-44.md](K-44.md) |
+| K-45 | Z5 | Dua pilihan (Benar atau salah) | Siapa yang menjaga kampung? | PB-2a | Menunggu penilaian (13 Des 2026) | [K-45.md](K-45.md) |
+| K-46 | Z7 | Dua pilihan (Siapa yang benar?) | Malu bertanya soal obat | PB-2a | Menunggu penilaian (13 Des 2026) | [K-46.md](K-46.md) |
+| K-47 | Z3 | Kelompokkan | Menyeberang lewat mana? | PB-2b | Belum ditulis | — |
+| K-48 | Z6 | Pilih beberapa | Komunitas skateboard diusir | PB-2b | Belum ditulis | — |
+| K-49 | Z6 | Kelompokkan | Perpustakaan keliling | PB-2b | Belum ditulis | — |
+| K-50 | Z7 | Pilih beberapa | Iuran JKN saat sehat | PB-2b | Belum ditulis | — |
+| K-51 | Z2 | Urutkan | Simulasi gempa di sekolah | PB-2c | Belum ditulis | — |
+| K-52 | Z4 | Pasangkan | Lapak sayur yang jujur | PB-2c | Belum ditulis | — |
+| K-53 | Z5 | Urutkan | Pertama kali ke TPS | PB-2c | Belum ditulis | — |
+| K-54 | Z8 | Pasangkan | Video tugas di warung | PB-2c | Belum ditulis | — |
+| K-55 | Z1 | Susun kata | Antre di keran umum | PB-2d | Belum ditulis | — |
+| K-56 | Z8 | Susun kata | Ajakan judi daring | PB-2d | Belum ditulis | — |
+
+Perubahan judul dari Plan: K-44 "Uang kembalian palsu" menjadi "Uang palsu dari pembeli", karena uang itu pembayaran, bukan kembalian (catatan di `K-44.md`).
+
+## Pembagian bentuk
+
+| Zona | Naskah pertama | Naskah kedua |
+|---|---|---|
+| Z1 | K-41 Dua pilihan (Benar atau salah) | K-55 Susun kata |
+| Z2 | K-42 Pilih kalimat | K-51 Urutkan |
+| Z3 | K-43 Dua pilihan (Siapa yang benar?) | K-47 Kelompokkan |
+| Z4 | K-44 Pilih kalimat | K-52 Pasangkan |
+| Z5 | K-45 Dua pilihan (Benar atau salah) | K-53 Urutkan |
+| Z6 | K-48 Pilih beberapa | K-49 Kelompokkan |
+| Z7 | K-46 Dua pilihan (Siapa yang benar?) | K-50 Pilih beberapa |
+| Z8 | K-54 Pasangkan | K-56 Susun kata |
+
+## Rencana posisi pilihan
+
+Dua pilihan dan Pilih kalimat tidak diacak di ronde (JS-27, P-39), jadi letak jawaban benarnya dibuat berbeda-beda. Bentuk lain diacak per pemain, jadi untuk bentuk itu kolom Langkah 1 hanya mencatat isi kunci. Pilihan tepat Langkah 2 (selalu diacak) dibagi rata: 2a dan 2b masing-masing 5 kali, 2c 6 kali.
+
+| Kode | Benar (Langkah 1) | Tepat (Langkah 2) | Naskah |
+|---|---|---|---|
+| K-41 | 1b (Salah) | 2b | Ditulis |
+| K-42 | 1b (kalimat ke-2) | 2c | Ditulis |
+| K-43 | 1b (Sinta) | 2a | Ditulis |
+| K-44 | 1c (kalimat ke-3) | 2c | Ditulis |
+| K-45 | 1a (Benar) | 2b | Ditulis |
+| K-46 | 1a (Nara) | 2a | Ditulis |
+| K-47 | Hak 2, Kewajiban 2 | 2b | Belum |
+| K-48 | 2 benar | 2c | Belum |
+| K-49 | Hak 1, Kewajiban 3 | 2a | Belum |
+| K-50 | 3 benar | 2b | Belum |
+| K-51 | Urutan benar 1-2-3-4 | 2c | Belum |
+| K-52 | Tiga pasangan, satu butir kanan tidak berpasangan | 2a | Belum |
+| K-53 | Urutan benar 1-2-3-4 | 2b | Belum |
+| K-54 | Tiga pasangan, satu butir kanan tidak berpasangan | 2c | Belum |
+| K-55 | Satu susunan benar | 2a | Belum |
+| K-56 | Satu susunan benar | 2c | Belum |
+
+Sesudah PB-2a: Langkah 1 Dua pilihan benar di 1a dua kali dan 1b dua kali; Pilih kalimat benar di kalimat ke-2 dan ke-3. Langkah 2 tepat di 2a, 2b, dan 2c masing-masing dua kali.
+
+## Pemantauan panjang pilihan (KT-B6)
+
+Sasaran: selisih pilihan terpanjang dan terpendek paling banyak 20 karakter untuk pilihan sejajar di Langkah 1 ("Siapa yang benar?" dan Pilih beberapa) dan 35 karakter di Langkah 2, dan pilihan benar atau tepat tidak selalu yang terpanjang. Benar atau salah dan Pilih kalimat tidak dihitung di Langkah 1, karena teksnya tetap ("Benar" dan "Salah") atau berupa kalimat situasi.
+
+| Kejadian | Selisih Langkah 1 | Pilihan benar terpanjang? | Selisih Langkah 2 | Pilihan tepat terpanjang? |
+|---|---|---|---|---|
+| K-41 | — (Benar atau salah) | — | 12 | Tidak |
+| K-42 | — (Pilih kalimat) | — | 5 | Tidak |
+| K-43 | 10 | Ya | 3 | Tidak |
+| K-44 | — (Pilih kalimat) | — | 9 | Tidak |
+| K-45 | — (Benar atau salah) | — | 8 | Tidak |
+| K-46 | 9 | Tidak | 6 | Tidak |
+
+Sampai PB-2a, pilihan benar "Siapa yang benar?" menjadi yang terpanjang di 1 dari 2 kejadian, dan pilihan tepat Langkah 2 di 0 dari 6 kejadian. Keenam naskah lolos `periksaKejadian` (aturan validasi konsol) tanpa galat dan tanpa peringatan.
+
+## Tokoh dan properti per kejadian
+
+| Kode | Zona | Tokoh | Properti |
+|---|---|---|---|
+| K-41 | Z1 | Tetangga (warga dewasa) yang menunjuk jalan | jalan berlubang, hanya disebut di situasi |
+| K-42 | Z2 | Teman berseragam (siswa SMP umum) | —; teman kedua dan petugas upacara hanya disebut di situasi |
+| K-43 | Z3 | Sinta, Wayan, nenek (warga lansia) | tas belanja dan remaja lain hanya disebut di situasi |
+| K-44 | Z4 | Teman penjaga lapak (siswa SMP umum) | uang dan pembeli hanya disebut di situasi |
+| K-45 | Z5 | Polisi yang bertugas di desa, warga dewasa | sandal, helm, dan jadwal ronda hanya disebut di teks |
+| K-46 | Z7 | Nara, Dimas, nenek (warga lansia) | obat dan petugas puskesmas hanya disebut di teks |
+
+## Set tokoh dan latar titik
+
+Kunci `setTokoh` adalah nama berkas aset Disetujui tanpa `.png` (daftar `KUNCI_ASET_DISETUJUI`), 1–4 per kejadian. Tidak ada aset baru. Latar mengikuti tabel latar di `../NASKAH.md`.
+
+| Kode | Zona | Kunci `setTokoh` | Latar di naskah | Catatan |
+|---|---|---|---|---|
+| K-41 | Z1 | `npc_warga1_bawah_menunjuk` | Jalan gang di depan rumah | Warga 1 menunjuk juga dipakai K-07 (Z4) dan K-23 (Z3) |
+| K-42 | Z2 | `npc_siswa6_bawah_diam` | Upacara di halaman sekolah | S6 juga dipakai K-03 (Z2) dan K-38 (Z8) |
+| K-43 | Z3 | `npc_sinta_bawah_diam`, `npc_wayan_bawah_diam`, `npc_nenek_bawah_diam` | Bangku halte | Nenek juga dipakai K-06 (Z3) dan K-19; Wayan juga dipakai K-24 (Z3) |
+| K-44 | Z4 | `npc_siswa4_bawah_diam` | Lapak di lorong pasar | S4 belum dipakai di Z4 |
+| K-45 | Z5 | `npc_polisi_bawah_diam`, `npc_warga2_bawah_diam` | Sekitar bale | Polisi belum dipakai set kejadian mana pun; warga 2 juga dipakai K-10 (Z5) |
+| K-46 | Z7 | `npc_nara_bawah_diam`, `npc_dimas_bawah_diam`, `npc_nenek_bawah_diam` | Halaman puskesmas | Ketiganya belum dipakai di Z7 |
+
+Di antara ke-16 kejadian baru, satu zona tidak memuat tokoh yang sama dua kali sejauh ini. Di "Paket variasi 8" (satu kejadian per zona) tidak ada tokoh kembar dalam satu zona.
+
+## Paket variasi 8
+
+Disetujui di Plan PB-2 (usulan 7a). Disemai aktif bersama semai tambahan kedua, dengan urutan menurut kode.
+
+| Zona | Kode | Bentuk | Naskah |
+|---|---|---|---|
+| Z1 | K-55 Antre di keran umum | Susun kata | Belum |
+| Z2 | K-51 Simulasi gempa di sekolah | Urutkan | Belum |
+| Z3 | K-47 Menyeberang lewat mana? | Kelompokkan | Belum |
+| Z4 | K-44 Uang palsu dari pembeli | Pilih kalimat | Ditulis |
+| Z5 | K-45 Siapa yang menjaga kampung? | Dua pilihan (Benar atau salah) | Ditulis |
+| Z6 | K-48 Komunitas skateboard diusir | Pilih beberapa | Belum |
+| Z7 | K-46 Malu bertanya soal obat | Dua pilihan ("Siapa yang benar?") | Ditulis |
+| Z8 | K-54 Video tugas di warung | Pasangkan | Belum |
+
+## Pustaka rujukan tambahan kedua
+
+Teks mengikuti gaya KT-B4, dan nomor JR tetap (KT-B3). Baris ditambahkan per giliran.
+
+| JR | Teks rujukan | Dokumen sumber | Padanan Sehari | Dipakai di | Pra-pemeriksaan agen | Status |
+|---|---|---|---|---|---|---|
+| JR-44 | Pasal 23A UUD NRI 1945 | UUD Perubahan Ketiga | Baru | K-41 | 13 Des 2026 (K-41.md) | Perlu verifikasi |
+| JR-45 | UU No. 1 Tahun 2022, Pasal 1 angka 21 | UU 1/2022 | Baru | K-41 | 13 Des 2026 (K-41.md) | Perlu verifikasi |
+| JR-46 | UU No. 24 Tahun 2009, Pasal 62 dan Pasal 65 | UU 24/2009 | Baru | K-42 | 13 Des 2026, sumber sekunder (K-42.md) | Perlu verifikasi |
+| JR-47 | UU No. 7 Tahun 2011, Pasal 26 ayat (3) | UU 7/2011 | Baru | K-44 | 13 Des 2026 (K-44.md) | Perlu verifikasi |
+| JR-48 | Pasal 30 ayat (1) dan ayat (2) UUD NRI 1945 | UUD Perubahan Kedua | Baru | K-45 | 13 Des 2026 (K-45.md) | Perlu verifikasi |
+| JR-49 | UU No. 17 Tahun 2023, Pasal 276 huruf a dan huruf b serta Pasal 277 huruf b | UU 17/2023 | Baru | K-46 | 13 Des 2026, sumber sekunder (K-46.md) | Perlu verifikasi |
+
+Perubahan dari Plan: JR-49 dipersempit menjadi "Pasal 277 huruf b" (alasan di `K-46.md`). Teks JR-44 sampai JR-48 sama dengan Plan.
+
+### Rujukan yang dipakai ulang
+
+Rujukan ini sudah ada di pustaka konsol. Cukup pastikan isinya cocok dengan kejadian baru.
+
+| JR | Teks rujukan | Dipakai di kejadian baru |
+|---|---|---|
+| JR-04 | Pasal 28J ayat (1) UUD NRI 1945 | K-43 |
+| JR-05 | Pasal 28G ayat (1) UUD NRI 1945 | K-44 |
+| JR-07 | Pasal 28H ayat (2) UUD NRI 1945 | K-43 |
+| JR-11 | Pasal 28E ayat (3) UUD NRI 1945 | K-41 |
+| JR-13 | Pasal 28H ayat (1) UUD NRI 1945 | K-46 |
+
+### Sumber dan catatan untuk pustaka konsol
+
+Isian pustaka rujukan konsol (spesifikasi JS-12, P-18): sumber berisi 1–3 alamat `https://` dipisah " · " (paling banyak 400 karakter), dan catatan paling banyak 600 karakter, dengan bentuk "Yang dibutuhkan kejadian: …" seperti bank sebelumnya.
+
+| JR | Sumber | Catatan untuk Peninjau |
+|---|---|---|
+| JR-44 | https://jdih.jabarprov.go.id/page/eksekusi_download/1/uud3-2006.pdf · https://jdih.kemenkeu.go.id/download/9d9e91bd-e9f0-4e8c-86f1-c6841cf834f3/UUD1945dlmsatunaskah.pdf | Yang dibutuhkan kejadian: pajak dan pungutan lain yang bersifat memaksa untuk keperluan negara diatur dengan undang-undang, sebagai dasar kewajiban membayar pajak (K-41). Rujukan baru: baca pasalnya di naskah Perubahan Ketiga (2001). Naskah gabungan UUD di JDIH Kemenkeu hanya dipakai untuk melihat pasal mana yang diubah. |
+| JR-45 | https://peraturan.go.id/files/uu1-2022bt.pdf · https://jdih.kemenkeu.go.id/dok/uu-1-tahun-2022/view | Yang dibutuhkan kejadian: pajak daerah adalah kontribusi wajib yang bersifat memaksa berdasarkan undang-undang, tanpa imbalan secara langsung, dan dipakai untuk keperluan daerah (K-41). Rujukan baru: baca Pasal 1 angka 21 di naskah resmi. Pasal 4 ayat (2) (PBB-P2 termasuk pajak kabupaten/kota) hanya latar. |
+| JR-46 | https://peraturan.bpk.go.id/Details/38661/uu-no-24-tahun-2009 | Yang dibutuhkan kejadian: setiap orang yang hadir saat lagu kebangsaan diperdengarkan atau dinyanyikan wajib berdiri tegak dengan sikap hormat (Pasal 62), serta hak dan kewajiban warga negara memelihara dan menggunakan lagu kebangsaan (Pasal 65) (K-42). Rujukan baru: pra-pemeriksaan agen hanya memakai salinan teks, jadi baca kedua pasal langsung di naskah resmi. Pasal 66 sampai 71 dicabut UU 1/2023 (KUHP), jadi naskah tidak menyebut sanksi. |
+| JR-47 | https://peraturan.bpk.go.id/Details/39182/uu-no-7-tahun-2011 · https://jdih.kemenkeu.go.id/fulltext/2011/7TAHUN2011UU.htm | Yang dibutuhkan kejadian: larangan mengedarkan dan/atau membelanjakan rupiah yang diketahui palsu (K-44). Rujukan baru: baca pasalnya penuh di naskah resmi, dan pastikan Pasal 26 tidak diubah UU 4/2023 (P2SK). Ayat (2) (larangan menyimpan) dan panduan Bank Indonesia tentang melaporkan uang yang diragukan keasliannya hanya latar. |
+| JR-48 | https://peraturan.go.id/files/UUD+1945+Perubahan+Kedua.pdf | Yang dibutuhkan kejadian: setiap warga negara berhak dan wajib ikut serta dalam usaha pertahanan dan keamanan negara, dengan TNI dan Polri sebagai kekuatan utama dan rakyat sebagai kekuatan pendukung (K-45). Rujukan baru: baca kedua ayat di naskah Perubahan Kedua. Ronda di lingkungan adalah contoh wujud ayat (1), bukan bunyi pasal. |
+| JR-49 | https://peraturan.bpk.go.id/Details/258028/uu-no-17-tahun-2023 | Yang dibutuhkan kejadian: hak pasien mendapatkan informasi mengenai kesehatannya dan penjelasan yang memadai mengenai pelayanan yang diterimanya (Pasal 276 huruf a dan b), serta kewajiban pasien mematuhi nasihat dan petunjuk tenaga medis dan tenaga kesehatan (Pasal 277 huruf b) (K-46). Rujukan baru: pra-pemeriksaan agen memakai salinan teks, jadi baca kedua pasal langsung di naskah resmi. |
+
+### Dokumen sumber
+
+| Dokumen | Tautan |
+|---|---|
+| UUD Perubahan Ketiga | https://jdih.jabarprov.go.id/page/eksekusi_download/1/uud3-2006.pdf |
+| UUD Perubahan Kedua | https://peraturan.go.id/files/UUD+1945+Perubahan+Kedua.pdf |
+| UU 1/2022 | https://peraturan.go.id/files/uu1-2022bt.pdf · https://jdih.kemenkeu.go.id/dok/uu-1-tahun-2022/view |
+| UU 24/2009 | https://peraturan.bpk.go.id/Details/38661/uu-no-24-tahun-2009 |
+| UU 7/2011 | https://peraturan.bpk.go.id/Details/39182/uu-no-7-tahun-2011 · teks lengkap: https://jdih.kemenkeu.go.id/fulltext/2011/7TAHUN2011UU.htm |
+| UU 17/2023 | https://peraturan.bpk.go.id/Details/258028/uu-no-17-tahun-2023 |
+
+### RUU yang sedang dibahas
+
+Daftar di `NASKAH-TAMBAHAN.md` tetap berlaku untuk rujukan lama. Untuk JR-44 sampai JR-49, Sesi B belum memeriksa RUU yang sedang dibahas; pemeriksaan itu dilakukan sebelum Specify semai tambahan kedua, bersama rujukan giliran berikutnya.
+
+## Tangkapan layar pratinjau
+
+Diambil Sesi B pada 13 Desember 2026 dari halaman pratinjau sungguhan (`?pratinjau=1`, sama dengan bingkai pratinjau penyunting konsol) di salinan kerja `main` commit `4523af8`, dengan Chromium, gerak dikurangi, dan isi setiap naskah dikirim seperti konsol mengirimnya (bentuk "lembar"). Ukuran: HP 915 × 356 piksel layar, yang sama dengan dunia 610 × 343 (seperti uji JS-27), dengan sentuhan; dan laptop 1280 × 720. Gambar ada di folder [`pratinjau/`](pratinjau/).
+
+| Kode | HP 610 × 343: pilihan | HP 610 × 343: umpan balik jawaban benar | Laptop 1280 × 720: dialog Langkah 1 | Gulir tampilan pilihan di HP |
+|---|---|---|---|---|
+| K-41 | [gambar](pratinjau/K-41-hp-pilihan-610x343.png) | [gambar](pratinjau/K-41-hp-umpan-610x343.png) | [gambar](pratinjau/K-41-laptop-1280x720.png) | 0 px |
+| K-42 | [gambar](pratinjau/K-42-hp-pilihan-610x343.png) | [gambar](pratinjau/K-42-hp-umpan-610x343.png) | [gambar](pratinjau/K-42-laptop-1280x720.png) | 0 px |
+| K-43 | [gambar](pratinjau/K-43-hp-pilihan-610x343.png) | [gambar](pratinjau/K-43-hp-umpan-610x343.png) | [gambar](pratinjau/K-43-laptop-1280x720.png) | 0 px |
+| K-44 | [gambar](pratinjau/K-44-hp-pilihan-610x343.png) | [gambar](pratinjau/K-44-hp-umpan-610x343.png) | [gambar](pratinjau/K-44-laptop-1280x720.png) | 0 px |
+| K-45 | [gambar](pratinjau/K-45-hp-pilihan-610x343.png) | [gambar](pratinjau/K-45-hp-umpan-610x343.png) | [gambar](pratinjau/K-45-laptop-1280x720.png) | 0 px |
+| K-46 | [gambar](pratinjau/K-46-hp-pilihan-610x343.png) | [gambar](pratinjau/K-46-hp-umpan-610x343.png) | [gambar](pratinjau/K-46-laptop-1280x720.png) | 0 px |
+
+Di keenam naskah, tombol "Kunci jawaban" terlihat tanpa digulir, dan umpan balik serta dialog laptop juga tidak bergulir. Pratinjau tidak menampilkan baris arahan yang muncul saat siswa pertama kali bertemu sebuah bentuk dalam ronde (JS-27, P-20); menurut Plan JS-27, baris itu bisa menambah gulir sekitar 25 px di HP terkecil.

@@ -45,10 +45,12 @@ function harapan(n: NaskahTerurai, setTokoh: string[]) {
 }
 
 describe("daftar naskah tambahan (P-20)", () => {
+  // PB-2 (13 Des 2026): folder yang sama juga memuat naskah K-41 ke atas, yang dicocokkan uji semai tambahan kedua.
   it("folder naskah/tambahan/ berisi K-17 sampai K-40", () => {
     const berkas = readdirSync(jalurRepo(FOLDER_NASKAH_TAMBAHAN))
       .filter((n) => /^K-\d{2,3}\.md$/.test(n))
       .map((n) => n.slice(0, -3))
+      .filter((kode) => Number(kode.slice(2)) <= 40)
       .sort();
     expect(berkas).toEqual(KODE);
   });
