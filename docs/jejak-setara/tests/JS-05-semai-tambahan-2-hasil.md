@@ -6,7 +6,7 @@ Sebelum Build, pemilik proyek memeriksa kedua konsol (KT-B31 a, 14 Desember 2026
 
 Lingkungan: Linux, Node 22.23.5, dan wrangler 4.92.0. Semua perintah dijalankan sungguhan. Agen tidak pernah menjalankan `--remote` dan tidak menandai rujukan apa pun terverifikasi.
 
-**Keputusan: Lulus.** AC-1 sampai AC-11 dan AC-13 lulus. AC-12 menunggu push dan pemeriksaan pemilik proyek.
+**Keputusan: Lulus.** AC-1 sampai AC-13 lulus. AC-12 dikonfirmasi pemilik proyek 15 Desember 2026 dengan balasan "Diterima: semai tambahan kedua".
 
 | Kriteria | Hasil | Bukti |
 |---|---|---|
@@ -21,7 +21,7 @@ Lingkungan: Linux, Node 22.23.5, dan wrangler 4.92.0. Semua perintah dijalankan 
 | AC-9 Uji lama | Lulus | `naskah-cocok.test.ts`, `naskah-tambahan-cocok.test.ts`, `bank-tambahan.test.ts`, dan uji `bank-*` lain lulus tanpa diubah |
 | AC-10 Perintah resmi | Lulus | Lihat "Perintah yang dijalankan" |
 | AC-11 Semai lokal sungguhan | Lulus | Lihat "Semai lokal sungguhan" |
-| AC-12 Sesudah push | Menunggu | Pemilik proyek menjalankan daftar periksa manual di bawah sesudah push |
+| AC-12 Sesudah push | Lulus | Pemilik proyek mem-push Build sebagai commit `81f03b6` ("JS-05: semai tambahan kedua K-41 sampai K-56 (Sesi B)"), menjalankan daftar periksa manual di bawah, lalu membalas "Diterima: semai tambahan kedua" (15 Desember 2026). Artinya alur kerja hijau dan isi konsol uji sesuai. Sesi B memastikan kedelapan berkas di commit itu sama persis dengan berkas Build |
 | AC-13 Batas berkas | Lulus | Berkas yang berubah hanya yang ada di daftar berkas spesifikasi (lihat "Berkas yang diserahkan"). SHA-256 `bank-awal.json` dan `bank-tambahan-1.json` sama dengan commit `1e1d328`, dan uji memeriksanya |
 
 ## Perintah yang dijalankan

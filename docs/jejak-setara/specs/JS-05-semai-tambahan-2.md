@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Disetujui 14 Desember 2026 (Gerbang 2). **Dibangun dan diuji 14 Desember 2026** di atas `main` commit `751b813`, dengan keputusan Lulus ([tests/JS-05-semai-tambahan-2-hasil.md](../tests/JS-05-semai-tambahan-2-hasil.md)). Menunggu push dan "Diterima: semai tambahan kedua" (AC-12) |
+| Status | Disetujui 14 Desember 2026 (Gerbang 2). **Dibangun dan diuji 14 Desember 2026** di atas `main` commit `751b813`, dengan keputusan Lulus ([tests/JS-05-semai-tambahan-2-hasil.md](../tests/JS-05-semai-tambahan-2-hasil.md)). Di-push sebagai commit `81f03b6`. AC-12 dikonfirmasi pemilik proyek 15 Desember 2026 dengan balasan "Diterima: semai tambahan kedua". **Selesai** |
 | Keputusan Gerbang 2 | Balasan "Spesifikasi disetujui: semai tambahan kedua" dengan KT-B31 dijawab a (14 Des 2026): D-1 sampai D-4 diterima tanpa perubahan. Hasil pemeriksaan KT-B31: konsol uji dan konsol produksi sama-sama berisi 40 kejadian (kode terbesar K-40) dan 43 rujukan (id terbesar JR-43), jadi nomor tidak digeser dan Revisi 1 tidak diperlukan |
 | Sesi | B (Naskah dan rujukan). Rencana dan status ada di `docs/jejak-setara/naskah/STATUS.md`, bagian "Plan PB-2" dan "Keputusan Plan PB-2", bukan di `PLAN.md` (AGENTS bagian 4.1) |
 | Asal | Permintaan PB-2 di spesifikasi JS-27 (P-1 sampai P-9, Lampiran A dan B). Plan PB-2 disetujui 13 Des 2026 ("Setuju: PB-2", semua saran a); KT-B29a menetapkan cara semai ini. Naskah K-41 sampai K-56 disetujui per giliran: PB-2a dan PB-2b (14 Des 2026), PB-2c (14 Des 2026), dan PB-2d (14 Des 2026) |
