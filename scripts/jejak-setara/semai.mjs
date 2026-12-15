@@ -20,6 +20,11 @@
 // Dengan JEJAK_SEMAI_TANPA_TAMBAHAN=1, --jalankan hanya menyemai bank awal, persis seperti JS-05. Variabel ini
 // dipasang server-lokal.mjs (Permintaan A-18), agar uji server, uji ujung ke ujung, dan sim:beban tetap memakai
 // bank awal saja (Revisi 1 spesifikasi JS-05-semai-tambahan, P-17a). Deploy tidak memasangnya.
+//
+// Semai tambahan kedua (spesifikasi JS-05-semai-tambahan-2): bank tambahan kini sebuah daftar berurutan
+// (DAFTAR_TAMBAHAN). bank-tambahan-2.json memakai penanda 'semai_tambahan_2' dan hanya ditulis bila bank awal dan
+// bank tambahan pertama sudah disemai. SQL bank awal dan bank tambahan pertama tetap sama byte demi byte, dan
+// JEJAK_SEMAI_TANPA_TAMBAHAN=1 melewati semua bank tambahan.
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -148,6 +153,40 @@ export const JALUR_TAMBAHAN = "server/jejak-setara/seed/bank-tambahan-1.json";
 export const PENANDA_TAMBAHAN = "semai_tambahan_1";
 export const IZIN_TAMBAHAN = "semai_tambahan_1_izin";
 export const CATATAN_VERSI_TAMBAHAN = "Kejadian tambahan dari repositori (semai tambahan 1)";
+
+/**
+ * Daftar bank tambahan berurutan (spesifikasi JS-05-semai-tambahan-2, P-9). Entri ke-1 memakai nilai ekspor di atas,
+ * sehingga SQL dan pesannya sama dengan sebelum daftar ini ada.
+ * @typedef {{ ke: number, jalur: string, penanda: string, izin: string, catatanVersi: string, syarat: string[],
+ *   judul: string, nama: string, keterangan: string }} BankTambahan
+ * @type {readonly BankTambahan[]}
+ */
+export const DAFTAR_TAMBAHAN = Object.freeze([
+  Object.freeze({
+    ke: 1,
+    jalur: JALUR_TAMBAHAN,
+    penanda: PENANDA_TAMBAHAN,
+    izin: IZIN_TAMBAHAN,
+    catatanVersi: CATATAN_VERSI_TAMBAHAN,
+    syarat: Object.freeze([PENANDA]),
+    judul: "Semai tambahan",
+    nama: "tambahan",
+    keterangan: `-- Semai tambahan Jejak Setara (lanjutan JS-05), dibuat oleh scripts/jejak-setara/semai.mjs dari ${JALUR_TAMBAHAN}.`,
+  }),
+  Object.freeze({
+    ke: 2,
+    jalur: "server/jejak-setara/seed/bank-tambahan-2.json",
+    penanda: "semai_tambahan_2",
+    izin: "semai_tambahan_2_izin",
+    catatanVersi: "Kejadian tambahan dari repositori (semai tambahan 2)",
+    syarat: Object.freeze([PENANDA, PENANDA_TAMBAHAN]),
+    judul: "Semai tambahan kedua",
+    nama: "tambahan kedua",
+    keterangan:
+      "-- Semai tambahan kedua Jejak Setara (lanjutan JS-05), dibuat oleh scripts/jejak-setara/semai.mjs dari server/jejak-setara/seed/bank-tambahan-2.json.",
+  }),
+]);
+const PERTAMA = DAFTAR_TAMBAHAN[0];
 /** Variabel lingkungan server uji lokal: bila bernilai "1", semai tambahan dilewati (Revisi 1, P-17a). */
 export const VARIABEL_TANPA_TAMBAHAN = "JEJAK_SEMAI_TANPA_TAMBAHAN";
 export const PESAN_TAMBAHAN_DILEWATI = `Semai tambahan dilewati (${VARIABEL_TANPA_TAMBAHAN}=1).`;
@@ -168,17 +207,18 @@ const namaPaketTambahan = (bank) => bank.paket.map((p) => p.nama);
  * ada, dan tidak satu pun kode kejadian, id rujukan, atau nama paket bank ini sudah ada (P-10). Sisipan lain
  * hanya berlaku selama izin ada dan penanda belum ada (P-11).
  */
-export function sqlSemaiTambahan(bank) {
-  const belum = `NOT EXISTS (SELECT 1 FROM pengaturan WHERE kunci = ${kutip(PENANDA_TAMBAHAN)})`;
-  const izin = `EXISTS (SELECT 1 FROM pengaturan WHERE kunci = ${kutip(IZIN_TAMBAHAN)})`;
-  const awal = `EXISTS (SELECT 1 FROM pengaturan WHERE kunci = ${kutip(PENANDA)})`;
+export function sqlSemaiTambahan(bank, tambahan = PERTAMA) {
+  const belum = `NOT EXISTS (SELECT 1 FROM pengaturan WHERE kunci = ${kutip(tambahan.penanda)})`;
+  const izin = `EXISTS (SELECT 1 FROM pengaturan WHERE kunci = ${kutip(tambahan.izin)})`;
+  // Bank ke-1: hanya penanda bank awal (sama dengan sebelumnya). Bank ke-2: bank awal lalu tambahan pertama (P-12).
+  const awal = tambahan.syarat.map((kunci) => `EXISTS (SELECT 1 FROM pengaturan WHERE kunci = ${kutip(kunci)})`).join(" AND ");
   const bebas =
     `NOT EXISTS (SELECT 1 FROM kejadian WHERE kode IN (${daftarKutip(kodeTambahan(bank))})) ` +
     `AND NOT EXISTS (SELECT 1 FROM rujukan WHERE id IN (${daftarKutip(idRujukanTambahan(bank))})) ` +
     `AND NOT EXISTS (SELECT 1 FROM paket WHERE nama IN (${daftarKutip(namaPaketTambahan(bank))}))`;
   const syarat = `${belum} AND ${izin}`;
   const s = [
-    `INSERT INTO pengaturan (kunci, nilai_json) SELECT ${kutip(IZIN_TAMBAHAN)}, ${kutip("{}")} WHERE ${belum} AND ${awal} AND ${bebas} ON CONFLICT (kunci) DO NOTHING;`,
+    `INSERT INTO pengaturan (kunci, nilai_json) SELECT ${kutip(tambahan.izin)}, ${kutip("{}")} WHERE ${belum} AND ${awal} AND ${bebas} ON CONFLICT (kunci) DO NOTHING;`,
   ];
   for (const r of bank.rujukan) {
     s.push(
@@ -190,7 +230,7 @@ export function sqlSemaiTambahan(bank) {
       `INSERT INTO kejadian (id, kode, status, versi_terbit_id, pemilik_id, diubah_pada) SELECT ${kutip(idKejadian(k.kode))}, ${kutip(k.kode)}, 'tinjau', NULL, NULL, ${WAKTU} WHERE ${syarat} ON CONFLICT DO NOTHING;`,
     );
     s.push(
-      `INSERT INTO kejadian_versi (id, kejadian_id, nomor, isi_json, jenis, dibuat_oleh, dibuat_pada, catatan_perubahan) SELECT ${kutip(idVersiPertama(k.kode))}, k.id, 1, ${kutip(JSON.stringify(k))}, 'kerja', NULL, ${WAKTU}, ${kutip(CATATAN_VERSI_TAMBAHAN)} FROM kejadian k WHERE k.kode = ${kutip(k.kode)} AND ${syarat} AND NOT EXISTS (SELECT 1 FROM kejadian_versi v WHERE v.kejadian_id = k.id) ON CONFLICT DO NOTHING;`,
+      `INSERT INTO kejadian_versi (id, kejadian_id, nomor, isi_json, jenis, dibuat_oleh, dibuat_pada, catatan_perubahan) SELECT ${kutip(idVersiPertama(k.kode))}, k.id, 1, ${kutip(JSON.stringify(k))}, 'kerja', NULL, ${WAKTU}, ${kutip(tambahan.catatanVersi)} FROM kejadian k WHERE k.kode = ${kutip(k.kode)} AND ${syarat} AND NOT EXISTS (SELECT 1 FROM kejadian_versi v WHERE v.kejadian_id = k.id) ON CONFLICT DO NOTHING;`,
     );
   }
   for (const p of bank.paket) {
@@ -204,25 +244,29 @@ export function sqlSemaiTambahan(bank) {
     });
   }
   const ringkas = { versi: bank.versi, rujukan: bank.rujukan.length, kejadian: bank.kejadian.length, paket: bank.paket.length };
-  s.push(`INSERT INTO pengaturan (kunci, nilai_json) SELECT ${kutip(PENANDA_TAMBAHAN)}, ${kutip(JSON.stringify(ringkas))} WHERE ${izin} ON CONFLICT (kunci) DO NOTHING;`);
-  s.push(`DELETE FROM pengaturan WHERE kunci = ${kutip(IZIN_TAMBAHAN)};`);
+  s.push(`INSERT INTO pengaturan (kunci, nilai_json) SELECT ${kutip(tambahan.penanda)}, ${kutip(JSON.stringify(ringkas))} WHERE ${izin} ON CONFLICT (kunci) DO NOTHING;`);
+  s.push(`DELETE FROM pengaturan WHERE kunci = ${kutip(tambahan.izin)};`);
   return s;
 }
 
 /** Isi SQL semai tambahan: satu baris keterangan, lalu pernyataannya. */
-export function teksSqlTambahan(bank) {
-  return [
-    `-- Semai tambahan Jejak Setara (lanjutan JS-05), dibuat oleh scripts/jejak-setara/semai.mjs dari ${JALUR_TAMBAHAN}.`,
-    ...sqlSemaiTambahan(bank),
-    "",
-  ].join("\n");
+export function teksSqlTambahan(bank, tambahan = PERTAMA) {
+  return [tambahan.keterangan, ...sqlSemaiTambahan(bank, tambahan), ""].join("\n");
 }
 
-/** Kueri status (P-15): satu baris berkolom sudah, awal, dan ada. */
-export function sqlStatusTambahan(bank) {
+/**
+ * Kueri status (P-15): satu baris berkolom sudah, awal, dan ada. Bank ke-2 menambah kolom sebelum (penanda
+ * tambahan pertama) sesudah awal (spesifikasi JS-05-semai-tambahan-2, P-15).
+ */
+export function sqlStatusTambahan(bank, tambahan = PERTAMA) {
+  const sebelum = tambahan.syarat
+    .filter((kunci) => kunci !== PENANDA)
+    .map((kunci) => `(SELECT count(*) FROM pengaturan WHERE kunci = ${kutip(kunci)}) AS sebelum, `)
+    .join("");
   return (
-    `SELECT (SELECT count(*) FROM pengaturan WHERE kunci = ${kutip(PENANDA_TAMBAHAN)}) AS sudah, ` +
+    `SELECT (SELECT count(*) FROM pengaturan WHERE kunci = ${kutip(tambahan.penanda)}) AS sudah, ` +
     `(SELECT count(*) FROM pengaturan WHERE kunci = ${kutip(PENANDA)}) AS awal, ` +
+    sebelum +
     `(SELECT group_concat(x, ', ') FROM (SELECT kode AS x FROM kejadian WHERE kode IN (${daftarKutip(kodeTambahan(bank))}) ` +
     `UNION ALL SELECT id FROM rujukan WHERE id IN (${daftarKutip(idRujukanTambahan(bank))}) ` +
     `UNION ALL SELECT nama FROM paket WHERE nama IN (${daftarKutip(namaPaketTambahan(bank))}))) AS ada;`
@@ -249,8 +293,12 @@ export function barisStatus(keluaran) {
 
 const PESAN_TIDAK_TERBACA = "Status semai tambahan tidak terbaca. Lihat daftar kejadian di konsol untuk memastikan K-17 sampai K-40 sudah ada.";
 
-/** Pesan status semai tambahan (P-17, tabel teks): { teks, peringatan }. */
-export function pesanStatusTambahan(baris, bank) {
+/**
+ * Pesan status semai tambahan (P-17, tabel teks): { teks, peringatan }, ditambah judul peringatan untuk bank ke-2
+ * (spesifikasi JS-05-semai-tambahan-2, P-16). Pesan bank ke-1 sama persis dengan sebelumnya.
+ */
+export function pesanStatusTambahan(baris, bank, tambahan = PERTAMA) {
+  if (tambahan.ke !== 1) return pesanStatusLanjutan(baris, bank, tambahan);
   const tidakTerbaca = { teks: PESAN_TIDAK_TERBACA, peringatan: true };
   if (!rekaman(baris)) return tidakTerbaca;
   const sudah = Number(baris.sudah);
@@ -263,8 +311,7 @@ export function pesanStatusTambahan(baris, bank) {
     };
   }
   if (awal === 0) return { teks: "Semai tambahan ditunda: bank awal belum disemai di basis data ini.", peringatan: true };
-  const ada = new Set(teks(baris.ada) && baris.ada !== "" ? baris.ada.split(", ") : []);
-  const bentrok = [...kodeTambahan(bank), ...idRujukanTambahan(bank), ...namaPaketTambahan(bank)].filter((x) => ada.has(x));
+  const bentrok = kodeBentrok(baris, bank);
   if (bentrok.length === 0) return tidakTerbaca;
   return {
     teks: `Semai tambahan ditunda: ${bentrok.join(", ")} sudah ada di basis data ini. Hapus di konsol bila itu hanya percobaan; deploy berikutnya akan mencoba lagi.`,
@@ -272,13 +319,52 @@ export function pesanStatusTambahan(baris, bank) {
   };
 }
 
+/** Kode, id, dan nama paket bank yang disebut kolom ada, berurutan seperti di bank. */
+function kodeBentrok(baris, bank) {
+  const ada = new Set(teks(baris.ada) && baris.ada !== "" ? baris.ada.split(", ") : []);
+  return [...kodeTambahan(bank), ...idRujukanTambahan(bank), ...namaPaketTambahan(bank)].filter((x) => ada.has(x));
+}
+
+/** Pesan status bank tambahan ke-2 dan seterusnya (spesifikasi JS-05-semai-tambahan-2, P-16 dan tabel teks). */
+function pesanStatusLanjutan(baris, bank, tambahan) {
+  const judul = tambahan.judul;
+  const kode = kodeTambahan(bank);
+  const tidakTerbaca = {
+    teks: `Status semai ${tambahan.nama} tidak terbaca. Lihat daftar kejadian di konsol untuk memastikan ${kode[0]} sampai ${kode[kode.length - 1]} sudah ada.`,
+    peringatan: true,
+    judul,
+  };
+  if (!rekaman(baris)) return tidakTerbaca;
+  const [sudah, awal, sebelum] = [baris.sudah, baris.awal, baris.sebelum].map(Number);
+  if (![sudah, awal, sebelum].every(Number.isInteger)) return tidakTerbaca;
+  const Nama = `Semai ${tambahan.nama}`;
+  if (sudah > 0) {
+    return {
+      teks: `${Nama} selesai. Kejadian ${tambahan.nama} (${bank.rujukan.length} rujukan, ${bank.kejadian.length} kejadian, ${bank.paket.length} paket) sudah ada di basis data ini; baris yang sudah ada tidak pernah ditimpa.`,
+      peringatan: false,
+      judul,
+    };
+  }
+  if (awal === 0) return { teks: `${Nama} ditunda: bank awal belum disemai di basis data ini.`, peringatan: true, judul };
+  if (sebelum === 0) return { teks: `${Nama} ditunda: semai tambahan pertama belum ada di basis data ini.`, peringatan: true, judul };
+  const bentrok = kodeBentrok(baris, bank);
+  if (bentrok.length === 0) return tidakTerbaca;
+  return {
+    teks: `${Nama} ditunda: ${bentrok.join(", ")} sudah ada di basis data ini. Hapus di konsol bila itu hanya percobaan; bila tidak bisa dihapus, minta Sesi B menggeser nomornya. Deploy berikutnya akan mencoba lagi.`,
+    peringatan: true,
+    judul,
+  };
+}
+
 /**
- * Baris yang dicetak untuk sebuah pesan status; peringatan diberi awalan GitHub Actions bila perlu (P-18).
- * @param {{ teks: string, peringatan: boolean }} pesan
+ * Baris yang dicetak untuk sebuah pesan status; peringatan diberi awalan GitHub Actions bila perlu (P-18). Judulnya
+ * pesan.judul, atau "Semai tambahan" bila tidak ada (bank ke-1; spesifikasi JS-05-semai-tambahan-2, P-20).
+ * @param {{ teks: string, peringatan: boolean, judul?: string }} pesan
  * @param {Readonly<Record<string, string | undefined>>} [lingkungan]
  */
 export function barisCetakStatus(pesan, lingkungan = process.env) {
-  return pesan.peringatan && lingkungan.GITHUB_ACTIONS === "true" ? `::warning title=Semai tambahan::${pesan.teks}` : pesan.teks;
+  const judul = pesan.judul ?? PERTAMA.judul;
+  return pesan.peringatan && lingkungan.GITHUB_ACTIONS === "true" ? `::warning title=${judul}::${pesan.teks}` : pesan.teks;
 }
 
 /** Teks JSONC tanpa komentar // dan /* … *\/ (isi teks berkutip dibiarkan utuh). */
@@ -332,15 +418,23 @@ function muatBank() {
   }
 }
 
-/** Bank tambahan bila berkasnya ada, atau null; melempar Error berisi pesan "Bank tambahan tidak sah" (P-17 langkah 2). */
+/**
+ * Bank tambahan yang berkasnya ada, berurutan menurut DAFTAR_TAMBAHAN, sebagai { tambahan, bank }. Melempar Error
+ * berisi pesan "Bank tambahan tidak sah" atau "Bank tambahan kedua tidak sah" (P-17 langkah 2; spesifikasi
+ * JS-05-semai-tambahan-2, P-18 langkah 2).
+ */
 function muatTambahan() {
-  const jalur = join(AKAR, JALUR_TAMBAHAN);
-  if (!existsSync(jalur)) return null;
-  try {
-    return bacaBank(readFileSync(jalur, "utf8"));
-  } catch (galat) {
-    throw new Error(`Bank tambahan tidak sah: ${galat.message}. Jalankan content:check:jejak untuk rinciannya.`, { cause: galat });
+  const hasil = [];
+  for (const tambahan of DAFTAR_TAMBAHAN) {
+    const jalur = join(AKAR, tambahan.jalur);
+    if (!existsSync(jalur)) continue;
+    try {
+      hasil.push({ tambahan, bank: bacaBank(readFileSync(jalur, "utf8")) });
+    } catch (galat) {
+      throw new Error(`Bank ${tambahan.nama} tidak sah: ${galat.message}. Jalankan content:check:jejak untuk rinciannya.`, { cause: galat });
+    }
   }
+  return hasil;
 }
 
 function jalankan(bendera) {
@@ -354,32 +448,32 @@ function jalankan(bendera) {
     console.error("wrangler belum terpasang. Pasang dependensi lebih dulu (npx pnpm@11.25.0 install).");
     return 1;
   }
-  // P-17a: bila dilewati, bank tambahan tidak dibaca sama sekali, jadi perintahnya sama dengan JS-05.
+  // P-17a: bila dilewati, tidak ada bank tambahan yang dibaca sama sekali, jadi perintahnya sama dengan JS-05.
   const lewati = tambahanDilewati();
-  const tambahan = lewati ? null : muatTambahan();
+  const daftar = lewati ? [] : muatTambahan();
   const folder = mkdtempSync(join(tmpdir(), "jejak-semai-"));
   try {
     const berkas = join(folder, "semai.sql");
-    writeFileSync(berkas, teksSql(bank) + (tambahan ? teksSqlTambahan(tambahan) : ""), "utf8");
+    writeFileSync(berkas, teksSql(bank) + daftar.map((x) => teksSqlTambahan(x.bank, x.tambahan)).join(""), "utf8");
     const hasil = spawnSync(process.execPath, [wrangler, ...argumenWrangler(berkas, bendera)], { cwd: AKAR, stdio: "inherit" });
     if (hasil.status !== 0) {
       console.error(`Semai gagal (kode keluar ${hasil.status ?? "tidak ada"}). Lihat pesan wrangler di atas.`);
       return hasil.status || 1;
     }
     console.log(`Semai selesai. Bank awal (${bank.rujukan.length} rujukan, ${bank.kejadian.length} kejadian, ${bank.paket.length} paket) hanya ditulis bila basis data ini belum pernah disemai.`);
-    if (tambahan) {
-      // Status hanya diberitakan; kode keluar tetap 0 apa pun hasilnya (P-17 langkah 5, KT-B16a).
-      const status = spawnSync(process.execPath, [wrangler, ...argumenStatusWrangler(sqlStatusTambahan(tambahan), bendera)], {
+    // Status hanya diberitakan, satu kueri per bank tambahan; kode keluar tetap 0 apa pun hasilnya (P-17 langkah 5,
+    // KT-B16a; spesifikasi JS-05-semai-tambahan-2, P-18 langkah 5).
+    for (const { tambahan, bank: bankTambahan } of daftar) {
+      const status = spawnSync(process.execPath, [wrangler, ...argumenStatusWrangler(sqlStatusTambahan(bankTambahan, tambahan), bendera)], {
         cwd: AKAR,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
         maxBuffer: 16 * 1024 * 1024,
       });
       const baris = status.status === 0 ? barisStatus(status.stdout) : null;
-      console.log(barisCetakStatus(pesanStatusTambahan(baris, tambahan)));
-    } else if (lewati && existsSync(join(AKAR, JALUR_TAMBAHAN))) {
-      console.log(PESAN_TAMBAHAN_DILEWATI);
+      console.log(barisCetakStatus(pesanStatusTambahan(baris, bankTambahan, tambahan)));
     }
+    if (lewati && DAFTAR_TAMBAHAN.some((t) => existsSync(join(AKAR, t.jalur)))) console.log(PESAN_TAMBAHAN_DILEWATI);
     return 0;
   } finally {
     rmSync(folder, { recursive: true, force: true });

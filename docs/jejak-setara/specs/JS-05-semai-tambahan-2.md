@@ -2,12 +2,13 @@
 
 | | |
 |---|---|
-| Status | **Draf (14 Desember 2026)**, menunggu "Spesifikasi disetujui: semai tambahan kedua" (Gerbang 2) beserta jawaban KT-B31 |
+| Status | Disetujui 14 Desember 2026 (Gerbang 2). **Dibangun dan diuji 14 Desember 2026** di atas `main` commit `751b813`, dengan keputusan Lulus ([tests/JS-05-semai-tambahan-2-hasil.md](../tests/JS-05-semai-tambahan-2-hasil.md)). Menunggu push dan "Diterima: semai tambahan kedua" (AC-12) |
+| Keputusan Gerbang 2 | Balasan "Spesifikasi disetujui: semai tambahan kedua" dengan KT-B31 dijawab a (14 Des 2026): D-1 sampai D-4 diterima tanpa perubahan. Hasil pemeriksaan KT-B31: konsol uji dan konsol produksi sama-sama berisi 40 kejadian (kode terbesar K-40) dan 43 rujukan (id terbesar JR-43), jadi nomor tidak digeser dan Revisi 1 tidak diperlukan |
 | Sesi | B (Naskah dan rujukan). Rencana dan status ada di `docs/jejak-setara/naskah/STATUS.md`, bagian "Plan PB-2" dan "Keputusan Plan PB-2", bukan di `PLAN.md` (AGENTS bagian 4.1) |
 | Asal | Permintaan PB-2 di spesifikasi JS-27 (P-1 sampai P-9, Lampiran A dan B). Plan PB-2 disetujui 13 Des 2026 ("Setuju: PB-2", semua saran a); KT-B29a menetapkan cara semai ini. Naskah K-41 sampai K-56 disetujui per giliran: PB-2a dan PB-2b (14 Des 2026), PB-2c (14 Des 2026), dan PB-2d (14 Des 2026) |
 | Acuan | Salinan `main` dari GitHub, commit `1e1d328` ("PB-2d: naskah K-55 dan K-56 (Sesi B)") |
 | Batas berkas | `docs/jejak-setara/naskah/`, `server/jejak-setara/seed/`, `scripts/jejak-setara/semai.mjs`, berkas berawalan `naskah-` atau `bank-` di `app/jejak-setara/__tests__/konten/`, serta spesifikasi ini dan laporan ujinya. Perubahan berkas lain ditulis sebagai Permintaan untuk Sesi A di `STATUS.md` |
-| Syarat sebelum Build | Jawaban KT-B31 (kode di konsol uji). Bila ada kode yang bentrok dan tidak bisa dihapus, nomor naskah digeser lebih dulu (KT-B31 a), dan spesifikasi ini mendapat Revisi 1 yang hanya mengganti nomor |
+| Syarat sebelum Build | Jawaban KT-B31 (kode di konsol uji). Bila ada kode yang bentrok dan tidak bisa dihapus, nomor naskah digeser lebih dulu (KT-B31 a), dan spesifikasi ini mendapat Revisi 1 yang hanya mengganti nomor. **Terpenuhi 14 Des 2026**: tidak ada kode yang bentrok |
 
 ## Ringkasan
 
@@ -280,6 +281,13 @@ Teks di tabel "Teks yang tampil", butir 3. Pesan ini terbaca di log dan ringkasa
 - **(a, saran)** Pemilik proyek memeriksa sekarang, di konsol uji dan konsol produksi: kode kejadian terbesar di daftar kejadian, dan id rujukan terbesar di pustaka rujukan. Bila tidak ada K-41 ke atas dan JR-44 ke atas, Build memakai nomor sekarang. Bila ada dan semuanya bisa dihapus (draf yang belum pernah terbit), pemilik proyek menghapusnya sebelum push Build. Bila ada yang tidak bisa dihapus, Sesi B menggeser ke-16 kejadian (dan rujukan bila perlu) ke blok bebas sesudah kode terbesar itu, misalnya K-61 sampai K-76, sebelum Build. Yang berubah hanya kode, nama berkas naskah dan gambar, serta tautan; isi naskah tidak berubah, dan pergeseran itu dicatat sebagai Revisi 1 spesifikasi ini.
 - **(b)** Nomor tetap K-41 sampai K-56. Lingkungan uji menampilkan peringatan "ditunda" di setiap deploy dan tidak pernah mendapat bank ke-2, sehingga ke-16 kejadian baru bisa dicoba di lingkungan uji hanya bila dibuat ulang manual. Produksi tetap mendapat bank ke-2 bila di sana tidak ada bentrokan.
 - **(c)** Langsung menggeser ke K-61 sampai K-76 dan JR-61 sampai JR-74 tanpa memeriksa. Aman bila konsol uji belum sampai K-61, tetapi nomor menyimpang dari PB-2, dan kode buatan konsol berikutnya menjadi K-77.
+
+## Catatan Build (14 Desember 2026)
+
+- SHA-256 yang dicatat dari commit `1e1d328` sebelum `semai.mjs` diubah (P-10): SQL bank awal `aef83746…`, SQL bank tambahan pertama `7027835d…`, dan kueri status bank pertama `b193084b…`. Ketiganya tetap sama sesudah Build.
+- Pembantu baru di `naskah-urai.ts` (P-23): `uraiNaskahBentuk`, `uraiNaskahTambahan2Md`, `bacaBankTambahan2`, `nilaiBagianPanjangBentuk`, dan `BENTUK_NASKAH`. Pembantu lama tidak berubah.
+- Pesan status bank kedua membawa isian `judul`; pesan bank pertama tidak, sehingga hasil `pesanStatusTambahan` lama tetap sama persis (P-16).
+- Uji perintah memakai wrangler tiruan yang menjawab kueri status bank kedua dan bank pertama secara terpisah.
 
 ## Kriteria penerimaan
 
