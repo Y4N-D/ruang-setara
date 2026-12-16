@@ -1,0 +1,620 @@
+# JS-28 — Mode solo ("Latihan sendiri")
+
+Status: **Spesifikasi ditulis (14 Des 2026)**. Menunggu `Spesifikasi disetujui: JS-28` beserta pilihan DRAF D-1 sampai D-8. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis.
+
+## Ringkasan
+
+Siswa bisa berlatih sendiri di luar sesi kelas, misalnya di rumah sebelum atau sesudah pelajaran, atau saat tidak masuk dan tertinggal. Di layar, mode ini disebut **"Latihan sendiri"**; di kode dan dokumen disebut **latihan**.
+
+- Guru atau admin membuat **kode latihan** 6 huruf atau angka di halaman konsol baru "Latihan": label, paket, masa berlaku, dan batas sesi per hari. Guru membagikan kodenya, tautannya (`{alamat}/?latihan={KODE}`), atau kode QR-nya.
+- Siswa membuka tautan atau mengetik kode di layar Kode lewat "Latihan sendiri", memilih lama latihan (5 atau 10 menit) dan avatar, lalu mengetuk "Mulai latihan". Siswa tidak perlu akun dan tidak memilih nama.
+- Satu sesi latihan adalah satu Durable Object `RuangJejak` dalam **mode latihan**: satu pemain, peta, kejadian, ketujuh bentuk Langkah 1, skill, kotak, dan aturan skor yang sama dengan ruang kelas, tanpa pemain lain, peringkat, layar kelas, atau pembahasan kelas. Server tetap berwenang atas waktu, kunci jawaban, skor, skill, dan kotak (aturan wajib 2).
+- Siswa bisa menjeda dan melanjutkan. Latihan dijeda otomatis bila sambungan putus. Total jeda paling lama 5 menit.
+- Di akhir, rekap latihan menampilkan skor tanpa peringkat, pembahasan setiap kejadian yang dijawab beserta kartu dampak, daftar kejadian yang belum dijawab tanpa kunci, refleksi, dan "Latihan lagi".
+- **Hasil latihan tidak disimpan** dan tidak masuk statistik. D1 hanya menyimpan baris kode latihan dan satu baris per sesi tanpa data pemain, untuk batas biaya dan hitungan sesi yang dilihat guru.
+- Pengaman biaya: batas sesi per kode per hari, batas sesi latihan per hari dan serentak per lingkungan (terpisah dari batas ruang kelas), pembatas per alamat, dan masa hidup sesi.
+- Migrasi `0003_latihan.sql`. `PROTOKOL_VERSI` tetap 6; `PROTOKOL_TAMBAHAN` naik ke 3, dan hanya rute latihan yang memerlukannya.
+- Dibangun dalam dua bagian berurutan yang dirilis bersama sebagai v1.4: **JS-28a** (server, migrasi, konsol, pengaman) lalu **JS-28b** (layar pemain).
+
+## Kaitan PRD
+
+- Kebutuhan baru JFR-58 sampai JFR-62 (P1, v1.4), ditulis di PRD 7 bagian K.
+- PRD 4 (pemakaian di luar kelas), 6 (alur latihan), 13 (privasi), 14 (biaya), 16 (catatan ukuran ketepatan Langkah 1), 17 (v1.4), 19 (M5 tanpa tautan galeri), dan 20 (KT-08 dan KT-21).
+- Architecture 4.2 dan 4.5 (variabel dan pembatas), 5.2 dan 5.3 (data), 6.1 sampai 6.3 dan 6.7 (protokol), 7 (siklus sesi latihan), 10.2 (API), 12.1 dan 12.3 (keamanan dan data), 13 (biaya), dan 16 (integrasi).
+- Design System 3.3 dan 10 (layar latihan, jeda, rekap, halaman Latihan konsol).
+- Spesifikasi yang dipakai ulang: JS-03 (sambungan, halo, sambung ulang), JS-08 (kejadian), JS-09 dan JS-18 (skill dan kotak), JS-11 (rekap), JS-14 (Menu dan Privasi), JS-22 (pengaman biaya dan penghitung pemakaian), JS-25 (tambahan protokol), dan JS-27 (bentuk Langkah 1).
+
+## Berkas
+
+| Berkas | Jenis | Isi | Bagian |
+|---|---|---|---|
+| `server/jejak-setara/migrations/0003_latihan.sql` | Baru | Tabel `latihan` dan `latihan_sesi` (bagian "Data, protokol, API, dan migrasi") | a |
+| `app/jejak-setara/inti/latihan.ts` | Baru | Konstanta, pola kode, skema isi API, kode galat, `hariWita`, dan aturan batas murni (P-1 sampai P-12) | a |
+| `app/jejak-setara/inti/protokol.ts`, `versi.ts`, `ruang.ts`, `tipe.ts` | Diubah | Pesan `latihan`, isian latihan di `selamat_datang`, `status_ruang`, dan `selesai`; `PROTOKOL_TAMBAHAN` 3; `tambahanDiperlukan` untuk latihan | a |
+| `server/jejak-setara/src/api/latihan.ts` | Baru | Rute konsol dan publik latihan, serta sambungan `/ws/latihan/{sesiId}` | a |
+| `server/jejak-setara/src/db/latihan.ts` | Baru | Kueri D1 latihan, termasuk sisipan sesi yang atomik | a |
+| `server/jejak-setara/src/index.ts`, `env.ts`, `auth/izin.ts` | Diubah | Rute baru, variabel dan pembatas baru, izin `latihan.kelola`, pembersihan harian | a |
+| `server/jejak-setara/wrangler.jsonc` | Diubah | `LATIHAN_HARIAN_MAKS`, `LATIHAN_AKTIF_MAKS`, dan pembatas `BATAS_LATIHAN` di ketiga lingkungan | a |
+| `server/jejak-setara/src/ruang/inti-ruang.ts`, `RuangJejak.ts`, `rekap-ruang.ts`, `pengaman.ts` | Diubah | Mode latihan (P-20 sampai P-38) | a |
+| `app/jejak-setara/admin/halaman/Latihan.tsx`, `admin/rute.ts`, `admin/Kerangka.tsx`, `admin/api.ts`, `teks-konsol.ts` | Baru dan diubah | Halaman Latihan di konsol (P-50 sampai P-58) | a |
+| `app/jejak-setara/pemain/LayarLatihan.tsx` | Baru, dimuat dinamis | Isian kode latihan, layar masuk latihan, dan rekap latihan (P-60 sampai P-75) | b |
+| `app/jejak-setara/pemain/App.tsx`, `Gabung.tsx`, `BilahAtas.tsx`, `PanelPengaturan.tsx`, `LayarRonde.tsx`, `jaringan.ts`, `teks.ts`, `styles/jejak.css` | Diubah | Tautan "Latihan sendiri", jeda latihan, bilah atas tanpa peringkat, dan panel Privasi latihan | b |
+| `scripts/jejak-setara/simulasi-beban.mjs` | Diubah | Pilihan `--latihan {n}` (P-90) | a |
+| Uji unit, server, dan ujung ke ujung (`e2e/jejak-setara/latihan.uji.ts`) | Baru dan diubah | Rencana uji | a dan b |
+| `docs/jejak-setara/tests/JS-28a-hasil.md`, `JS-28b-hasil.md`, `rilis/v1.4.md` | Baru | Laporan uji dan catatan rilis | a dan b |
+
+Tidak disentuh: berkas Sesi B dan Sesi C, Sehari Setara, galeri, `deploy-pages.yml`, dan alur kerja GitHub. Alur kerja "Jejak: uji" dan "Jejak: produksi" sudah menjalankan migrasi D1 baru, jadi tidak perlu diubah.
+
+## Perilaku
+
+### A. Kode latihan (konsol dan D1) — bagian a
+
+- **P-1. Bentuk kode.** Kode latihan terdiri dari 6 karakter dari `ABJAD_KODE` yang sama dengan kode ruang (31 huruf dan angka tanpa huruf dan angka yang mirip). Pola: `POLA_KODE_LATIHAN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/`. Isian siswa dinormalkan dengan cara yang sama dengan kode ruang (spasi dibuang, huruf kecil menjadi kapital) sebelum diperiksa.
+- **P-2. Membuat kode.** Diberikan guru atau admin yang sudah masuk, ketika ia mengirim `POST /api/latihan` dengan label, paket, masa berlaku, dan batas harian yang sah, maka server membuat kode acak yang belum dipakai kode latihan lain yang belum dicabut (paling banyak 5 kali mencoba), menyimpan barisnya dengan `berlaku_sampai` = waktu buat + masa berlaku, lalu menjawab 201.
+- **P-3. Isian.**
+  - Label: 1–40 karakter (titik kode) sesudah dipangkas, tanpa karakter kendali.
+  - Paket: paket aktif yang **siap untuk ruang biasa** (`paketSiapRuangBiasa`, sama dengan JS-10): semua kejadiannya terbit dengan semua rujukan terverifikasi.
+  - Masa berlaku: 1, 3, 7, atau 14 hari (bawaan 7; D-8).
+  - Batas sesi per hari: bilangan bulat 10–200 (bawaan 60).
+- **P-4. Batas kode aktif.** Guru paling banyak punya 5 kode aktif (belum dicabut dan belum lewat `berlaku_sampai`). Kode keenam ditolak `LATIHAN_TERLALU_BANYAK` (409). Admin tidak dibatasi.
+- **P-5. Melihat kode.** `GET /api/latihan` menjawab kode milik guru itu, atau semua kode untuk admin (dengan nama tampilan guru pemiliknya), yang masih aktif atau berakhir dan dicabut kurang dari 30 hari lalu. Urutannya: aktif dulu, lalu yang terbaru dibuat. Setiap kode membawa hitungan hari ini dan 7 hari terakhir (P-10).
+- **P-6. Mencabut kode.** Guru pemilik atau admin mengirim `POST /api/latihan/{id}/cabut`. Server mengisi `dicabut_pada`. Sesudah itu kode itu ditolak untuk sesi baru (`LATIHAN_TIDAK_ADA`), sedangkan sesi yang sedang berjalan tetap sampai selesai. Mencabut kode yang sudah dicabut menjawab 200 tanpa mengubah apa pun. Kode milik guru lain menjawab 404 bagi guru.
+- **P-7. Kode berakhir.** Kode dengan `berlaku_sampai` yang sudah lewat diperlakukan seperti kode yang dicabut untuk siswa, dan tampil "Berakhir" di konsol.
+- **P-8. Hari (D-3).** Hitungan harian memakai tanggal WITA (UTC+8). `hariWita(ms)` mengembalikan `YYYY-MM-DD` dari `ms + 8 jam` dalam UTC. Hari baru mulai pukul 00.00 WITA.
+- **P-9. Baris sesi.** Setiap sesi latihan yang berhasil dibuat punya satu baris `latihan_sesi`: id sesi (UUID), id kode latihan, id Durable Object, lama latihan, `dibuat_pada`, `hari`, lalu `selesai_pada`, `ditutup_pada`, dan `pemakaian_json` yang diisi Durable Object (P-37). Tidak ada nama, avatar, skor, jawaban, alamat IP, atau token.
+- **P-10. Hitungan untuk guru.** Untuk setiap kode: `hariIni` = jumlah sesi dengan `hari` hari ini; `tujuhHari` = jumlah sesi dimulai dan jumlah sesi selesai (`selesai_pada` terisi) dengan `hari` dalam 7 hari terakhir, termasuk hari ini.
+- **P-11. Ringkasan admin (D-4).** Untuk admin, `GET /api/latihan` juga menjawab `ringkasan`: jumlah sesi 30 hari terakhir, jumlah perkiraan permintaan Durable Object dan GB-detik dari `pemakaian_json` (P-37), jumlah sesi hari ini di seluruh lingkungan, dan `harianMaks` dari variabel lingkungan.
+- **P-12. Pembersihan harian.** Pemicu harian 03.00 WITA yang sudah ada:
+  - menandai sesi dengan `ditutup_pada` kosong yang dibuat lebih dari 1 jam lalu sebagai ditutup (jaring pengaman bila Durable Object gagal melapor);
+  - menghapus kode latihan yang berakhir atau dicabut lebih dari 30 hari lalu (D-7), beserta baris sesinya.
+
+### B. Memulai sesi latihan (API publik dan Worker) — bagian a
+
+- **P-13. Memeriksa kode.** `GET /api/publik/latihan/{KODE}` (pembatas `BATAS_PUBLIK` yang sudah ada):
+  - kode tidak berbentuk sah, tidak ada, dicabut, atau berakhir: 404 `LATIHAN_TIDAK_ADA`;
+  - `LATIHAN_HARIAN_MAKS` bernilai 0: 503 `LATIHAN_MATI`;
+  - paket tidak lagi siap atau tidak ada satu pun kejadian yang sah (P-15): 409 `LATIHAN_BELUM_SIAP`;
+  - selain itu 200 `{ ada: true, label, paket: { nama, jumlahKejadian }, durasi: [5, 10] }`.
+- **P-14. Memulai.** `POST /api/publik/latihan/{KODE}/mulai` dengan isi `{ durasiMenit: 5 | 10, avatar: 0–7 }` (lebih dari 200 byte ditolak):
+  1. Tajuk `Origin` harus alamat Jejak Setara sendiri (`asalDiizinkan`, sama dengan sambungan WebSocket). Selain itu 403 `ASAL_DITOLAK`.
+  2. Pembatas `BATAS_LATIHAN` per alamat (30 per 60 detik). Bila habis: 429 `TERLALU_SERING`.
+  3. Kode dan paket diperiksa seperti P-13.
+  4. Isi kejadian dimuat (P-15).
+  5. Baris sesi disisipkan secara atomik (P-16). Bila ditolak, jawabannya menurut urutan pemeriksaan P-17.
+  6. Durable Object baru dibuat dengan `newUniqueId()` dan petunjuk lokasi `apac`, lalu `/inisialisasi` dipanggil dengan data ruang mode latihan (P-20). Bila gagal: baris sesi ditandai ditutup dan jawabannya 503 `LATIHAN_GAGAL`.
+  7. Jawaban 201 `{ sesiId, tambahan: 3 }`.
+- **P-15. Isi kejadian.** Diambil saat sesi dimulai dengan aturan ruang biasa (`muatKejadian` dengan `uji = false`): versi terbit terbaru setiap kejadian paket yang semua rujukannya terverifikasi. Kejadian yang diarsipkan atau rujukannya tidak lagi terverifikasi dilewati. Penempatan memakai satu titik per kejadian (batas pemain 1). Bila tidak ada kejadian yang tersisa: `LATIHAN_BELUM_SIAP`.
+- **P-16. Sisipan atomik.** Satu pernyataan `INSERT … SELECT … WHERE` menyisipkan baris sesi hanya bila ketiga syarat ini benar pada saat yang sama:
+  - jumlah sesi kode itu dengan `hari` hari ini < `batas_harian` kode;
+  - jumlah semua sesi dengan `hari` hari ini < `LATIHAN_HARIAN_MAKS`;
+  - jumlah sesi aktif (`ditutup_pada` kosong dan `dibuat_pada` ≥ sekarang − 30 menit) < `LATIHAN_AKTIF_MAKS`.
+  
+  Dua permintaan yang datang bersamaan saat sisa kuota tinggal satu tidak bisa sama-sama berhasil.
+- **P-17. Galat batas.** Bila sisipan ditolak, server membaca ulang hitungan lalu menjawab yang pertama cocok: 503 `LATIHAN_PENUH` (harian lingkungan), 429 `LATIHAN_KODE_PENUH` (harian kode), atau 503 `LATIHAN_SIBUK` (serentak).
+- **P-18. Variabel.** `LATIHAN_HARIAN_MAKS` dan `LATIHAN_AKTIF_MAKS` adalah bilangan bulat 0–10.000. Bila kosong atau tidak sah, bawaannya 30 dan 10. Nilai di `wrangler.jsonc`: lokal 1.000 dan 1.000; uji 30 dan 10; produksi 120 dan 40. Keduanya tidak terkait `RUANG_AKTIF_MAKS`, sehingga sesi latihan tidak pernah mengurangi jatah ruang kelas, dan sebaliknya.
+- **P-19. Sambungan.** `wss://{host}/ws/latihan/{sesiId}?tambahan={n}`: Worker memeriksa `Origin` dan `BATAS_WS` seperti `/ws/ruang/`, mencari baris sesi yang `ditutup_pada`-nya kosong, lalu meneruskan permintaan ke Durable Object dengan `X-Jejak-Peran: pemain`. Sesi yang tidak ada atau sudah ditutup: 404 `LATIHAN_BERAKHIR`.
+
+### C. Durable Object dalam mode latihan — bagian a
+
+- **P-20. Data ruang latihan.** `DataRuang` mendapat isian pilihan `latihan`:
+
+  ```ts
+  { sesiId: string; latihanId: string; judulPaket: string; avatar: number }
+  ```
+
+  Pengaturan latihan:
+  - `durasiMenit` 5 atau 10;
+  - `batasPemain` 1, `batasTerlambatMenit` 0;
+  - kelima skill aktif;
+  - `modeNomorAbsen` false, `uji` false, `modeNama` `daftar`.
+  
+  Tidak ada kode ruang dan tidak ada baris `ruang` di D1.
+- **P-21. Halo pertama.** Diberikan ruang latihan berstatus `lobi` tanpa pemain, ketika `halo` tanpa `token` diterima, maka server langsung membuat pemain berkeidentitas tanpa `pilih_identitas`:
+  - nama internal tetap `Kamu`, yang tidak pernah tampil;
+  - avatar dari `DataRuang.latihan.avatar`;
+  - warna tas `sun`.
+  
+  Lalu server mengirim `selamat_datang` dengan isian `latihan` (P-40), dan status langsung berpindah ke `hitung_mundur` (3 detik), lalu `main`, seperti tombol Mulai layar kelas.
+- **P-22. Hanya satu pemain.**
+  - `halo` tanpa token sesudah pemain dibuat dijawab `galat` `RUANG_PENUH`, lalu sambungan ditutup 4003.
+  - `halo` dengan token yang cocok menyambung ulang seperti JS-03.
+  - `kodeMasukUlang` dan `nomorAbsen` diabaikan di ruang latihan.
+- **P-23. Tanpa layar kelas.** `/ws-kelas` dan semua aksi `kelola` (kunci, keluarkan, ganti nama, kode masuk ulang, dan tutup dari konsol) dijawab 404 untuk ruang latihan. `GET /kelola` tetap menjawab keadaan, untuk uji.
+- **P-24. Jeda oleh pemain.** Diberikan status `main`, ketika pesan `latihan` `{ aksi: "jeda" }` diterima, maka status menjadi `jeda` seperti jeda guru (jam ronde dan jam cerita berhenti, putaran berhenti), dengan `alasanJeda` `pemain`.
+- **P-25. Lanjut.** Diberikan status `jeda` dan pemain tersambung, ketika `latihan` `{ aksi: "lanjut" }` diterima, maka status kembali `main`, `berakhirPada` digeser sebesar lama jeda, dan lama jeda ditambahkan ke `jedaTerpakaiMs`.
+- **P-26. Jeda otomatis.** Diberikan status `main`, ketika sambungan pemain satu-satunya putus (`sambunganPutus`), maka ruang dijeda dengan `alasanJeda` `putus`. Saat pemain tersambung lagi, status tetap `jeda`, dan pemain harus mengirim `lanjut` sendiri.
+- **P-27. Batas jeda.** Total jeda satu sesi paling lama 5 menit (`JEDA_LATIHAN_MAKS_MS = 300_000`), dijumlahkan dari semua jeda, baik karena tombol maupun karena putus. Selama jeda, `sisaJedaMs` = 300.000 − `jedaTerpakaiMs` − (sekarang − `jedaSejak`), paling kecil 0. Tenggat "jeda habis" ikut dihitung dalam satu alarm ruang (Architecture 7). Saat sisa mencapai 0, ronde berakhir dengan `akhir` `jeda` (P-30).
+- **P-28. Jeda yang ditolak.**
+  - `jeda` saat sisa jeda 0 diabaikan.
+  - `jeda` selain di status `main`, dan `lanjut` selain di status `jeda`, diabaikan tanpa dihitung pelanggaran.
+  - `latihan` di ruang kelas biasa juga diabaikan tanpa dihitung pelanggaran.
+- **P-29. Mengakhiri.** Diberikan status `main` atau `jeda`, ketika `latihan` `{ aksi: "akhiri" }` diterima, maka dialog yang terbuka ditutup dan ronde berakhir dengan `akhir` `pemain`.
+- **P-30. Akhir ronde.** Ronde latihan berakhir karena waktu habis (`akhir` `waktu`), pemain (`pemain`), atau jeda habis (`jeda`). Server lalu:
+  1. menghitung skor akhir (peringkat 1 dari 1);
+  2. mengirim `selesai` dengan rekap latihan (P-41);
+  3. mengubah status menjadi `selesai`.
+  
+  Tidak ada `ringkasan_json`, `peserta`, atau `jawaban` yang dikirim ke D1.
+- **P-31. Ditutup.** Ruang latihan berstatus `ditutup` (sambungan pemain ditutup 4000):
+  - 5 menit sesudah `selesai` (D-5);
+  - 2 menit sesudah dibuat bila belum pernah ada `halo` yang diterima;
+  - saat **masa hidup** habis: `dibuatPada` + 2 menit + lama latihan + 5 menit jeda + 5 menit. Bila ronde belum berakhir saat itu, ronde diakhiri lebih dulu dengan `akhir` `waktu`.
+  
+  Tutup otomatis 3 jam tanpa sambungan dan 6 jam sejak dibuat (ruang kelas) tidak dipakai di ruang latihan.
+- **P-32. Menyambung ulang sesudah selesai.** Pemain yang menyambung ulang saat status `selesai` menerima `selesai` yang sama lagi.
+- **P-33. Tanpa kiriman jawaban.** Di mode latihan, inti ruang tidak mengantrekan baris `peserta` atau `jawaban`. Statistik per kejadian (JFR-50), hasil ruang (JFR-49), riwayat ruang, dasbor, dan CSV tidak pernah memuat latihan.
+- **P-34. Penyimpanan.** Sesudah status `ditutup`, satu baris kiriman `latihan_sesi` (P-37) dikirim lewat antrean kiriman dan percobaan ulang JS-22. Penyimpanan Durable Object dihapus begitu kiriman itu berhasil, atau paling lambat 24 jam sesudah kegagalan pertama (`KIRIMAN_BERHENTI_MS`). Batas 7 hari (`HAPUS_PAKSA_MS`) dan anggaran 200 alarm tetap berlaku.
+- **P-35. Aturan permainan sama.** Gerak, kejadian, Langkah 1 dalam kedelapan bentuk, Langkah 2, Petunjuk, Lari cepat, Kompas, Teropong, Angkot, kotak, skor, dan batas pesan bekerja persis seperti ruang kelas (JS-07 sampai JS-27). Tidak ada `dunia_kelas`, `papan`, `kemajuan`, `pemain_baru`, atau `pemain_pergi`.
+- **P-36. Peringkat.** `pribadi.peringkat` dan `selesai.peringkat` selalu 1, dan `selesai.jumlahPemain` 1. Layar pemain latihan tidak menampilkan peringkat (P-66).
+- **P-37. Baris akhir sesi.** Kiriman `latihan_sesi` mengisi:
+  - `selesai_pada` (waktu `selesai`, atau kosong bila ronde tidak pernah berakhir);
+  - `ditutup_pada`;
+  - `pemakaian_json`, berisi penghitung pemakaian JS-22 (sambungan, pesan masuk, alarm, baris SQLite ruang, dan perkiraan permintaan) ditambah `aktifMs`, yaitu jumlah waktu status `hitung_mundur`, `main`, `jeda`, dan `selesai` sampai ditutup. `aktifMs` dipakai untuk perkiraan GB-detik di ringkasan admin (`aktifMs` ÷ 1.000 × 0,125).
+  
+  Median dan sampel waktu pulang-pergi tidak disimpan.
+- **P-38. Tambahan protokol.** `tambahanDiperlukan` bernilai 3 untuk ruang latihan. Sambungan dengan `?tambahan` di bawah 3 menerima `galat` `VERSI_BERBEDA` lalu ditutup 4005 sebelum `halo` (JS-25). Aturan ruang kelas tidak berubah: 2, 1, atau 0.
+
+### D. Protokol — bagian a
+
+- **P-40. `selamat_datang` latihan.** Isian pilihan `latihan: { judulPaket, jumlahKejadian, jedaMaksDetik: 300 }`. `saranNama` kosong, dan `pengaturan.batasPemain` 1. Isian ini hanya dikirim di ruang latihan.
+- **P-41. `selesai` latihan.** Isian pilihan tingkat atas:
+  - `akhir`: `waktu`, `pemain`, atau `jeda`;
+  - `belum`: judul kejadian yang Langkah 1-nya belum dikunci, menurut urutan ruang, paling banyak 64.
+  
+  Setiap butir `rekap` latihan juga membawa:
+  - `terjadi2`: teks "yang terjadi" untuk pilihan Langkah 2 pemain, atau `null` bila Langkah 2 belum dikunci;
+  - `hak` dan `kewajiban` dari kartu dampak.
+  
+  Ruang kelas tidak mengirim isian ini, jadi pesannya sama persis dengan v1.3.
+- **P-42. `status_ruang` latihan.** Selama `jeda` di ruang latihan, pesan ini membawa `sisaJedaMs` dan `alasanJeda` (`pemain` atau `putus`). Pesan dikirim saat jeda dimulai, saat pemain tersambung lagi, dan saat lanjut.
+- **P-43. Pesan pemain `latihan`.** `{ aksi: "jeda" | "lanjut" | "akhiri" }`, dihitung dalam batas pesan per sambungan yang sudah ada.
+- **P-44. `/api/sehat`.** Menjawab `"tambahan":3`. `PROTOKOL_VERSI` tetap 6.
+
+### E. Halaman Latihan di konsol — bagian a
+
+- **P-50. Menu.** Rute `#/latihan` dengan butir menu "Latihan" sesudah "Ruang", untuk guru dan admin.
+- **P-51. Isi halaman.** Judul, kalimat pengantar, tombol "Kode latihan baru", lalu tabel kode (P-5) dengan kolom Kode, Label, Paket, Guru (hanya admin), Berlaku sampai, Hari ini, 7 hari terakhir, Status, dan Aksi. Bila belum ada kode: "Belum ada kode latihan.".
+- **P-52. Dialog kode baru.**
+  - Label: isian teks dengan penghitung "n/40".
+  - Paket: pilihan dari `GET /api/ruang/pilihan` (sudah ada). Paket yang belum siap tampil nonaktif dengan "(belum siap)".
+  - Berlaku: kelompok tombol 1, 3, 7, dan 14 hari, dengan 7 terpilih.
+  - Batas sesi per hari: isian angka, bawaan 60.
+  - Tombol "Buat kode" dan "Batal".
+  
+  Galat isian tampil di bawah isiannya. Sesudah berhasil, dialog tertutup, pita "Kode latihan {kode} dibuat." tampil, dan tabel dimuat ulang.
+- **P-53. Salin tautan.** Menyalin `{asal}/?latihan={KODE}` ke papan klip, lalu menampilkan pita "Tautan disalin.". Bila papan klip tidak bisa dipakai, sebuah kotak teks berisi tautan yang sudah terpilih tampil dengan "Tautan belum tersalin. Salin dari kotak ini.".
+- **P-54. Tampilkan QR.** Dialog berisi kode QR tautan (pembuat QR JS-16b, dimuat dinamis dari potongan layar kelas), kode dalam huruf judul besar, tautan, dan tombol "Tutup".
+- **P-55. Cabut.** Dialog konfirmasi, lalu `POST …/cabut`, lalu pita "Kode latihan {kode} dicabut.". Tombol Salin, QR, dan Cabut hanya tampil untuk kode yang aktif.
+- **P-56. Ringkasan admin (D-4).** Untuk admin, sebuah kotak di bawah tabel menampilkan ringkasan P-11.
+- **P-57. Status.** Aktif (`leaf`), Berakhir (`mist`), dan Dicabut (`mist`), selalu bertulisan.
+- **P-58. Akses.** Rute API latihan konsol memakai izin baru `latihan.kelola` (admin dan guru) dan pemeriksaan CSRF yang sama dengan rute ruang. Guru hanya melihat dan mencabut kodenya sendiri.
+
+### F. Layar pemain — bagian b
+
+- **P-60. Tautan di layar Kode.** Di bawah tombol "Masuk" dan di samping "Masuk dengan kode dari guru" ada tautan "Latihan sendiri". Mengetuknya membuka layar kode latihan.
+- **P-61. Layar kode latihan.** Judul "Latihan sendiri", isian "Kode latihan" (6 karakter, huruf kapital otomatis, `inputmode="text"`, `autocapitalize="characters"`), petunjuk, tombol "Lanjut", dan tautan "Kembali". Isian yang tidak 6 karakter dari `ABJAD_KODE` menampilkan galat format tanpa menghubungi server.
+- **P-62. Tautan langsung.** Halaman yang dibuka dengan `?latihan={KODE}` langsung memeriksa kode itu (P-13) tanpa layar Kode. Bila kodenya tidak sah, layar kode latihan tampil berisi kode itu beserta galatnya. Parameter itu dihapus dari alamat dengan `history.replaceState` begitu terbaca, agar memuat ulang tidak memeriksa ulang dengan diam-diam.
+- **P-63. Layar masuk latihan (maket Plan JS-28).** Judul, nama paket dan jumlah kejadian, label dari guru, kelompok "Lama latihan" (5 menit terpilih; D-2), kelompok Avatar (8 avatar, belum ada yang terpilih), kalimat privasi, lalu baris kaki berisi Menu, suara, dan "Mulai latihan". "Mulai latihan" `aria-disabled` sampai avatar dipilih. Di layar setinggi 500 px atau kurang, keterangan paket dan label menjadi satu baris.
+- **P-64. Memulai.** Mengetuk "Mulai latihan" menampilkan "Memulai latihan…", mengirim P-14, lalu menyambung ke `/ws/latihan/{sesiId}?tambahan=3` dengan `halo`. Token dari `selamat_datang` disimpan di `sessionStorage` tab itu di kunci khusus latihan, seperti token ruang. Galat P-13, P-14, dan P-17 tampil di layar masuk latihan dengan pita galat; pilihan siswa tetap.
+- **P-65. Hitung mundur dan bermain.** Sama dengan ruang kelas, tanpa lobi. Peta mini, peta besar, dialog, skill, Kompas, dan pita bekerja seperti di kelas.
+- **P-66. Bilah atas.** Skor tampil tanpa peringkat, dengan label pembaca layar "Skor {skor}".
+- **P-67. Menu.** Panel Menu latihan menambah dua tombol di baris kaki, di kiri "Tutup": "Jeda latihan" (di laptop dengan tanda `P`) dan "Akhiri latihan". Tombol `P` di laptop menjeda dari dunia saat tidak ada dialog atau panel yang terbuka.
+- **P-68. Akhiri.** "Akhiri latihan" membuka dialog konfirmasi. "Akhiri latihan" mengirim `latihan` `akhiri`, sedangkan "Lanjut berlatih" menutup dialog.
+- **P-69. Lapisan jeda.** Saat `status_ruang` `jeda` diterima di latihan, lapisan `ink` 70% menampilkan:
+  - judul "Latihan dijeda";
+  - kalimat menurut `alasanJeda`;
+  - "Sisa waktu jeda {m:ss}", berkurang setiap detik dari `sisaJedaMs` dan jam server;
+  - kalimat akibat jeda habis;
+  - tombol "Lanjutkan" (fokus awal) dan "Akhiri latihan".
+  
+  Pembaca layar mengumumkan judul dan kalimat alasan sekali saat jeda dimulai, bukan setiap detik. Menu dan suara tetap di atas lapisan seperti jeda guru.
+- **P-70. Menyambung ulang.** Lapisan "Menyambung ulang…" yang sudah ada tampil di atas lapisan jeda. Sesudah tersambung lagi, lapisan jeda tampil dengan alasan `putus`.
+- **P-71. Rekap latihan (maket Plan JS-28).**
+  - Judul "Latihan selesai", lalu satu kalimat menurut `akhir`.
+  - "Skormu {skor}", lalu "Dijawab {n} dari {jumlah} kejadian" dan "Langkah 1 tepat: {n}". Tanpa peringkat.
+  - Tautan "Langsung ke refleksi".
+  - Bagian "Pembahasan kejadian yang kamu jawab ({n})": setiap butir memakai susunan rekap JS-11 dan JS-27 (Langkah 1, Pilihanmu atau baris per butir, Jawaban tepat, Langkah 2, Pilihanmu, Pilihan yang tepat), ditambah "Yang terjadi" (bila Langkah 2 dikunci), "Hak yang terdampak", dan "Kewajiban terkait" sebelum "Rujukan".
+  - Bagian "Belum kamu jawab ({n})" dengan kalimat ajakan dan daftar judul bernomor (dua kolom bila muat), tanpa kunci. Bagian ini tidak tampil bila `belum` kosong.
+  - Refleksi JS-11.
+  - Tombol "Latihan lagi" dan "Selesai".
+  
+  Menu dan suara berada di kanan judul seperti rekap kelas.
+- **P-72. Latihan lagi.** Memeriksa ulang kode yang sama (P-13), lalu menampilkan layar masuk latihan dengan pilihan lama latihan dan avatar sebelumnya sudah terpilih (D-6). Siswa tetap mengetuk "Mulai latihan", dan sesi baru dihitung sebagai sesi baru (P-16).
+- **P-73. Selesai.** Kembali ke layar Kode. Rekap dibuang dari memori.
+- **P-74. Berakhir.** Bila sambungan ke sesi berakhir (404 `LATIHAN_BERAKHIR`, kode tutup 4000, atau gagal menyambung lebih dari 2 menit):
+  - sebelum rekap: layar "Latihan sudah berakhir" dengan tombol "Kembali" ke layar Kode;
+  - sesudah rekap: rekap tetap tampil dengan pita `mist` "Latihan sudah berakhir. Rekapmu tetap tampil sampai halaman ini ditutup.".
+- **P-75. Privasi.** Panel Privasi dari Menu memakai teks latihan selama latihan berlangsung atau saat rekap latihan tampil.
+- **P-76. Muatan dinamis.** Layar kode latihan, layar masuk latihan, dan rekap latihan berada di satu potongan `LayarLatihan` yang dimuat saat tautan "Latihan sendiri" diketuk, saat halaman dibuka dengan `?latihan=`, atau saat ronde latihan berakhir. Bila potongan gagal dimuat, layar Kode menampilkan galat jaringan yang sudah ada.
+
+### G. Simulasi — bagian a
+
+- **P-90.** `simulasi-beban.mjs --latihan {n} --detik {d}` membuat satu kode latihan lewat API konsol lokal, lalu menjalankan `n` bot yang masing-masing memulai sesi latihannya sendiri dengan jeda 0,5–1,5 detik dan bermain seperti bot ruang. Ringkasan mencatat:
+  - pesan naik per pemain per detik;
+  - perkiraan permintaan Durable Object per sesi 10 menit;
+  - sesi yang ditolak per kode galat;
+  - pemakaian dari `latihan_sesi.pemakaian_json`.
+  
+  Dengan `--latihan-jeda`, setiap bot menjeda 20 detik sekali.
+
+## Beberapa pemain sekaligus
+
+- Banyak siswa dengan satu kode latihan masing-masing mendapat sesi dan Durable Object sendiri. Mereka tidak saling melihat dan tidak saling memengaruhi, selain lewat batas P-16.
+- Satu siswa yang membuka dua tab mendapat dua sesi terpisah, yang dihitung dua kali dalam batas.
+- Sesi latihan dan ruang kelas berjalan bersamaan tanpa saling mengurangi batas (P-18). Satu siswa bisa berada di ruang kelas di satu tab dan latihan di tab lain.
+- Dua permintaan mulai yang bersamaan pada sisa kuota terakhir: hanya satu yang berhasil (P-16).
+
+## Status antarmuka
+
+| Layar | Status |
+|---|---|
+| Layar Kode | Biasa dengan tautan baru "Latihan sendiri"; fokus mengikuti urutan Tab (isian kode ruang, Masuk, Masuk dengan kode dari guru, Latihan sendiri) |
+| Kode latihan | Kosong (Lanjut nonaktif), terisi, galat format, memeriksa ("Memeriksa kode…", tombol nonaktif), galat server (P-13), galat jaringan, terlalu sering |
+| Masuk latihan | Biasa, avatar belum dipilih (Mulai latihan `aria-disabled`), siap, memulai ("Memulai latihan…"), galat (P-14, P-17) dengan pilihan tetap, layanan berhenti (JS-22) |
+| Menghubungkan | "Menghubungkan ke latihan…", lalu hitung mundur "Bersiap" |
+| Bermain | Seperti ruang kelas; bilah atas tanpa peringkat; Menu dengan "Jeda latihan" dan "Akhiri latihan" |
+| Dijeda | Lapisan jeda (P-69) dengan alasan `pemain` atau `putus`; sisa jeda berkurang; pada 0:00 rekap menyusul dari server |
+| Terputus | "Menyambung ulang…" di atas dunia; server menjeda (P-26) |
+| Menyambung ulang berhasil | Lapisan jeda dengan alasan `putus` |
+| Konfirmasi akhiri | Dialog dengan dua tombol; fokus awal "Lanjut berlatih" |
+| Rekap | Biasa; tanpa jawaban (`rekap` kosong): "Belum ada kejadian yang kamu jawab di latihan ini.", lalu bagian belum dijawab dan refleksi; berakhir (pita `mist`) |
+| Berakhir sebelum rekap | Layar "Latihan sudah berakhir" dengan tombol "Kembali" |
+| Versi lama | "Ada pembaruan. Muat ulang halaman." (JS-25) |
+| Konsol: halaman Latihan | Memuat, kosong, daftar, galat muat ("Daftar kode latihan gagal dimuat. Coba lagi." dengan tombol "Coba lagi") |
+| Konsol: dialog kode baru | Biasa, galat isian, menyimpan (tombol nonaktif), galat server (pita di dialog) |
+| Konsol: QR dan cabut | Dialog terbuka; mencabut (tombol nonaktif); galat |
+
+## Teks yang tampil (final)
+
+**Layar pemain (`teks.ts`)**
+
+| Kunci | Teks |
+|---|---|
+| `kode.latihan` | Latihan sendiri |
+| `latihan.judul` | Latihan sendiri |
+| `latihan.labelKode` | Kode latihan |
+| `latihan.petunjukKode` | Ketik 6 huruf atau angka dari gurumu. |
+| `latihan.lanjut` | Lanjut |
+| `latihan.kembali` | Kembali |
+| `latihan.memeriksa` | Memeriksa kode… |
+| `latihan.galatFormat` | Kode latihan berisi 6 huruf atau angka. |
+| `latihan.infoPaket` | {paket} · {n} kejadian |
+| `latihan.dariGuru` | Dari gurumu: {label} |
+| `latihan.kelompokLama` | Lama latihan |
+| `latihan.lama` | {n} menit |
+| `latihan.privasiSingkat` | Latihan tidak menyimpan nama, skor, atau jawabanmu. |
+| `latihan.mulai` | Mulai latihan |
+| `latihan.memulai` | Memulai latihan… |
+| `latihan.menghubungkan` | Menghubungkan ke latihan… |
+| `latihan.skor` | Skor {skor} |
+| `latihan.menuJeda` | Jeda latihan |
+| `latihan.menuAkhiri` | Akhiri latihan |
+| `latihan.akhiriJudul` | Akhiri latihan? |
+| `latihan.akhiriIsi` | Kejadian yang belum kamu jawab tidak dihitung. Rekap langsung tampil. |
+| `latihan.akhiriYa` | Akhiri latihan |
+| `latihan.akhiriTidak` | Lanjut berlatih |
+| `latihan.jedaJudul` | Latihan dijeda |
+| `latihan.jedaPemain` | Jam latihan berhenti. |
+| `latihan.jedaPutus` | Latihan dijeda karena sambungan terputus. |
+| `latihan.jedaSisa` | Sisa waktu jeda {waktu} |
+| `latihan.jedaHabisKet` | Bila waktu jeda habis, latihan berakhir dan rekap tampil. |
+| `latihan.lanjutkan` | Lanjutkan |
+| `latihan.selesaiJudul` | Latihan selesai |
+| `latihan.akhirWaktu` | Waktu latihan habis. |
+| `latihan.akhirPemain` | Kamu mengakhiri latihan. |
+| `latihan.akhirJeda` | Waktu jeda habis, jadi latihan berakhir. |
+| `latihan.ringkasJawab` | Dijawab {n} dari {jumlah} kejadian |
+| `latihan.ringkasTepat` | Langkah 1 tepat: {n} |
+| `latihan.pembahasanJudul` | Pembahasan kejadian yang kamu jawab ({n}) |
+| `latihan.belumJudul` | Belum kamu jawab ({n}) |
+| `latihan.belumIsi` | Coba di latihan berikutnya. Letaknya diacak lagi. |
+| `latihan.tanpaJawaban` | Belum ada kejadian yang kamu jawab di latihan ini. |
+| `latihan.lagi` | Latihan lagi |
+| `latihan.selesai` | Selesai |
+| `latihan.pitaBerakhir` | Latihan sudah berakhir. Rekapmu tetap tampil sampai halaman ini ditutup. |
+| `latihan.berakhirJudul` | Latihan sudah berakhir |
+| `latihan.berakhirIsi` | Mulai latihan baru dengan kode dari gurumu. |
+
+Rekap latihan memakai ulang `kartu.terjadi` ("Yang terjadi"), `kartu.hak` ("Hak yang terdampak"), dan `kartu.kewajiban` ("Kewajiban terkait"). Label Avatar, tombol Kembali, refleksi, dan "Langsung ke refleksi" memakai teks yang sudah ada.
+
+**Galat latihan untuk pemain (`teks.ts`, `latihan.galat`)**
+
+| Kode | Teks |
+|---|---|
+| `LATIHAN_TIDAK_ADA` | Kode latihan tidak ditemukan atau sudah tidak berlaku. Tanyakan kepada gurumu. |
+| `LATIHAN_BELUM_SIAP` | Latihan ini belum bisa dipakai. Beri tahu gurumu. |
+| `LATIHAN_KODE_PENUH` | Kode latihan ini sudah mencapai batas hari ini. Coba lagi besok. |
+| `LATIHAN_PENUH` | Latihan sedang penuh hari ini. Coba lagi besok. |
+| `LATIHAN_SIBUK` | Sedang banyak yang berlatih. Coba lagi beberapa menit lagi. |
+| `LATIHAN_MATI` | Latihan sendiri sedang tidak tersedia. Coba lagi nanti. |
+| `LATIHAN_GAGAL` | Latihan gagal dimulai. Coba lagi. |
+| `LATIHAN_BERAKHIR` | Latihan ini sudah berakhir. |
+| `TERLALU_SERING` | Terlalu banyak percobaan. Tunggu sebentar. (sudah ada) |
+| Galat jaringan | Tidak bisa menghubungi server. Periksa wifi atau data selulermu. (sudah ada) |
+
+**Panel Privasi selama latihan (`teks.ts`, `privasiLatihan`)**
+
+| Bagian | Teks |
+|---|---|
+| Yang disimpan | Tidak ada. Nama, skor, dan jawabanmu tidak disimpan. |
+| Untuk apa | Rekap untukmu sendiri. Gurumu hanya melihat berapa kali kode latihannya dipakai. |
+| Siapa yang melihat | Hanya kamu, di layar ini. |
+| Berapa lama | Rekap hilang saat halaman ditutup. |
+| Yang tidak disimpan | Foto, lokasi, obrolan, dan alamat IP. Nama lengkap juga tidak diminta. |
+| Di perangkat ini | Hanya tanda masuk dan pengaturan di tab ini. Keduanya hilang saat tab ditutup. (sudah ada) |
+
+**Konsol (`teks-konsol.ts`)**
+
+| Kunci | Teks |
+|---|---|
+| `menu.latihan` | Latihan |
+| `latihan.judul` | Latihan sendiri |
+| `latihan.pengantar` | Bagikan kode atau tautan latihan kepada siswa untuk berlatih sendiri di luar kelas. Hasil latihan tidak disimpan; di sini hanya tampil berapa kali kode dipakai. |
+| `latihan.baru` | Kode latihan baru |
+| `latihan.kosong` | Belum ada kode latihan. |
+| `latihan.gagalMuat` | Daftar kode latihan gagal dimuat. Coba lagi. |
+| `latihan.cobaLagi` | Coba lagi |
+| Kolom | Kode · Label · Paket · Guru · Berlaku sampai · Hari ini · 7 hari terakhir · Status · Aksi |
+| `latihan.hariIni` | {n} dari {batas} sesi |
+| `latihan.tujuhHari` | {mulai} dimulai, {selesai} selesai |
+| `latihan.status` | Aktif · Berakhir · Dicabut |
+| `latihan.salin` | Salin tautan |
+| `latihan.disalin` | Tautan disalin. |
+| `latihan.gagalSalin` | Tautan belum tersalin. Salin dari kotak ini. |
+| `latihan.qr` | Tampilkan QR |
+| `latihan.cabut` | Cabut |
+| `latihan.dialogJudul` | Kode latihan baru |
+| `latihan.label` | Label |
+| `latihan.labelKet` | Contoh: IX B, latihan minggu ini. Paling banyak 40 karakter. |
+| `latihan.paket` | Paket |
+| `latihan.paketBelum` | {nama} (belum siap) |
+| `latihan.berlaku` | Berlaku |
+| `latihan.hari` | {n} hari |
+| `latihan.batas` | Batas sesi per hari |
+| `latihan.batasKet` | 10 sampai 200. Satu siswa yang berlatih dua kali dihitung dua sesi. |
+| `latihan.buat` | Buat kode |
+| `latihan.dibuat` | Kode latihan {kode} dibuat. |
+| `latihan.qrJudul` | Kode latihan {kode} |
+| `latihan.qrIsi` | Pindai untuk membuka latihan, atau ketik kodenya lewat "Latihan sendiri" di halaman Jejak Setara. |
+| `latihan.tutup` | Tutup |
+| `latihan.cabutJudul` | Cabut kode {kode}? |
+| `latihan.cabutIsi` | Siswa tidak bisa memulai latihan baru dengan kode ini. Latihan yang sedang berjalan tetap sampai selesai. |
+| `latihan.cabutYa` | Cabut kode |
+| `latihan.dicabut` | Kode latihan {kode} dicabut. |
+| `latihan.ringkasanJudul` | Pemakaian latihan 30 hari |
+| `latihan.ringkasanSesi` | {n} sesi |
+| `latihan.ringkasanPermintaan` | Perkiraan permintaan Durable Object: {n} |
+| `latihan.ringkasanDurasi` | Perkiraan durasi: {n} GB-detik |
+| `latihan.ringkasanHariIni` | Hari ini: {n} dari {maks} sesi untuk seluruh lingkungan. |
+
+**Galat konsol (`teks-konsol.ts`, `latihan.galat`)**
+
+| Kode | Teks |
+|---|---|
+| `LABEL` (isian) | Label harus 1 sampai 40 karakter. |
+| `BATAS` (isian) | Batas sesi per hari harus 10 sampai 200. |
+| `PAKET_BELUM_SIAP` | Paket ini belum siap: semua kejadiannya harus terbit dengan rujukan terverifikasi. |
+| `LATIHAN_TERLALU_BANYAK` | Kamu sudah punya 5 kode latihan aktif. Cabut salah satu dulu. |
+| `KODE_HABIS` | Gagal membuat kode latihan. Coba lagi. |
+| `LATIHAN_TIDAK_ADA` | Kode latihan tidak ditemukan. |
+
+## Data, protokol, API, dan migrasi
+
+### Migrasi `0003_latihan.sql`
+
+```sql
+-- JS-28: kode latihan dan sesi latihan, tanpa data pemain.
+CREATE TABLE latihan (
+  id TEXT PRIMARY KEY,
+  kode TEXT NOT NULL,
+  pemilik_id TEXT NOT NULL REFERENCES pengguna(id),
+  label TEXT NOT NULL,
+  paket_id TEXT NOT NULL REFERENCES paket(id),
+  batas_harian INTEGER NOT NULL,
+  dibuat_pada INTEGER NOT NULL,
+  berlaku_sampai INTEGER NOT NULL,
+  dicabut_pada INTEGER
+);
+CREATE UNIQUE INDEX latihan_kode_belum_dicabut ON latihan(kode) WHERE dicabut_pada IS NULL;
+CREATE INDEX latihan_pemilik ON latihan(pemilik_id, berlaku_sampai);
+
+CREATE TABLE latihan_sesi (
+  id TEXT PRIMARY KEY,
+  latihan_id TEXT NOT NULL REFERENCES latihan(id) ON DELETE CASCADE,
+  do_id TEXT NOT NULL,
+  durasi_menit INTEGER NOT NULL,
+  dibuat_pada INTEGER NOT NULL,
+  hari TEXT NOT NULL,
+  selesai_pada INTEGER,
+  ditutup_pada INTEGER,
+  pemakaian_json TEXT
+);
+CREATE INDEX latihan_sesi_hari ON latihan_sesi(hari);
+CREATE INDEX latihan_sesi_kode_hari ON latihan_sesi(latihan_id, hari);
+CREATE INDEX latihan_sesi_aktif ON latihan_sesi(ditutup_pada, dibuat_pada);
+```
+
+Migrasi hanya menambah tabel, jadi v1.3 tetap berjalan di atasnya bila rilis dikembalikan. Kode latihan yang berakhir tetap mencegah kode yang sama dibuat ulang sampai dicabut atau dihapus (31⁶ ≈ 887 juta kemungkinan, sehingga bentrokan sangat jarang).
+
+### Skema `zod` baru (`inti/latihan.ts` dan `inti/protokol.ts`)
+
+```ts
+export const POLA_KODE_LATIHAN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
+export const LABEL_LATIHAN_MAKS = 40;
+export const MASA_LATIHAN_HARI = [1, 3, 7, 14] as const; // bawaan 7
+export const BATAS_HARIAN_LATIHAN = { min: 10, maks: 200, bawaan: 60 } as const;
+export const KODE_AKTIF_GURU_MAKS = 5;
+export const DURASI_LATIHAN = [5, 10] as const;
+export const JEDA_LATIHAN_MAKS_MS = 300_000;
+export const LATIHAN_AKTIF_DIHITUNG_MS = 30 * 60_000;
+export const KODE_GALAT_LATIHAN = [
+  "LATIHAN_TIDAK_ADA", "LATIHAN_BELUM_SIAP", "LATIHAN_KODE_PENUH", "LATIHAN_PENUH",
+  "LATIHAN_SIBUK", "LATIHAN_MATI", "LATIHAN_GAGAL", "LATIHAN_BERAKHIR", "LATIHAN_TERLALU_BANYAK",
+] as const;
+
+export const skemaLatihanBaru = z.object({
+  label: z.string().max(200),          // dipangkas, lalu 1–40 titik kode tanpa karakter kendali
+  paketId: z.string().uuid(),
+  masaHari: z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(14)]),
+  batasHarian: z.number().int().min(10).max(200),
+}).strict();
+
+export const skemaMulaiLatihan = z.object({
+  durasiMenit: z.union([z.literal(5), z.literal(10)]),
+  avatar: z.number().int().min(0).max(7),
+}).strict();
+
+// Pemain → server (tambahan 3)
+const pLatihan = pesan("latihan", () => ({ aksi: z.enum(["jeda", "lanjut", "akhiri"]) }));
+
+// Server → pemain (isian pilihan, hanya di ruang latihan)
+// selamat_datang:
+latihan: z.object({
+  judulPaket: teks(40),
+  jumlahKejadian: angkaBulat(1, BATAS_PESAN.kejadianMaks),
+  jedaMaksDetik: angkaBulat(0, 600),
+}).strict().optional(),
+// pengaturan.batasPemain: angkaBulat(1, BATAS_PESAN.pemainMaks)   (semula min 2; 1 hanya di latihan)
+// status_ruang:
+sisaJedaMs: angkaBulat(0, 600_000).optional(),
+alasanJeda: z.enum(["pemain", "putus"]).optional(),
+// selesai (tingkat atas):
+akhir: z.enum(["waktu", "pemain", "jeda"]).optional(),
+belum: z.array(teks(PANJANG_TEKS.judul)).max(BATAS_PESAN.kejadianMaks).optional(),
+// selesai.rekap[] (per butir):
+terjadi2: teks(PANJANG_TEKS.terjadi).nullable().optional(),
+hak: teks(PANJANG_TEKS.hak).optional(),
+kewajiban: teks(PANJANG_TEKS.kewajiban).optional(),
+```
+
+`PROTOKOL_TAMBAHAN` = 3, dengan komentar di `versi.ts`: "Tambahan 3 sejak JS-28: rute latihan, pesan `latihan`, dan isian latihan di `selamat_datang`, `status_ruang`, dan `selesai`. Hanya ruang latihan yang memerlukan tambahan 3."
+
+### Rute API
+
+| Metode dan jalur | Siapa | Isi dan jawaban |
+|---|---|---|
+| `GET /api/latihan` | Guru dan admin (`latihan.kelola`) | `{ latihan: [{ id, kode, label, paket: { id, nama }, guru?, batasHarian, dibuatPada, berlakuSampai, dicabutPada, status, hariIni, tujuhHari: { mulai, selesai } }], ringkasan? }`; `ringkasan` hanya untuk admin (P-11) |
+| `POST /api/latihan` | Guru dan admin; CSRF | `skemaLatihanBaru` → 201 `{ latihan }`; 400 `ISI_SALAH` (dengan `isian`), 409 `PAKET_BELUM_SIAP`, 409 `LATIHAN_TERLALU_BANYAK`, 503 `KODE_HABIS` |
+| `POST /api/latihan/{id}/cabut` | Pemilik atau admin; CSRF | 200 `{ latihan }`; 404 `LATIHAN_TIDAK_ADA` |
+| `GET /api/publik/latihan/{KODE}` | Siapa saja; `BATAS_PUBLIK` | P-13 |
+| `POST /api/publik/latihan/{KODE}/mulai` | Siapa saja; `Origin` dan `BATAS_LATIHAN` | `skemaMulaiLatihan` → P-14 |
+| `wss://{host}/ws/latihan/{sesiId}?tambahan=3` | Pemain | P-19 |
+
+Semua jawaban API membawa tajuk keamanan yang sudah ada (Architecture 12.2). Jalur `/api/latihan*` dan `/ws/latihan/*` dijawab 503 saat `DARURAT` (JS-22).
+
+### `wrangler.jsonc`
+
+- `vars`: `LATIHAN_HARIAN_MAKS` dan `LATIHAN_AKTIF_MAKS` (P-18).
+- `ratelimits`: `{ "name": "BATAS_LATIHAN", "namespace_id": "3004" | "3104" | "3204", "simple": { "limit": 300 | 30 | 30, "period": 60 } }` untuk lokal, uji, dan produksi.
+
+## Aset
+
+Tidak ada aset baru. Yang dipakai ulang: ikon avatar A-09, `ikon_suara_*`, ikon emosi rekap, dan pembuat QR JS-16b. `manifest.ts` dan `CREDITS.md` tidak berubah, dan tidak ada permintaan untuk Sesi B (PB-3) atau Sesi C (PC-3).
+
+## Keamanan dan privasi
+
+- **Tidak ada data pemain yang disimpan** (KT-21, jawaban 6a). Durable Object latihan menyimpan keadaan permainan di SQLite-nya sendiri hanya sampai ditutup (P-34). D1 hanya menyimpan kode latihan (milik akun guru) dan baris sesi tanpa nama, avatar, skor, jawaban, alamat IP, atau token (P-9). Baris itu dihapus 30 hari sesudah kodenya berakhir atau dicabut (P-12).
+- **Tanpa nama.** Siswa tidak memilih atau mengetik nama, jadi penyaring nama tidak dipakai.
+- **Server tetap berwenang** atas waktu, kunci jawaban, skor, skill, dan kotak. Kunci dan umpan balik tetap dikirim sesudah jawaban dikunci (JA-05), sehingga kejadian buatan guru tidak terbaca dari lalu lintas latihan.
+- **Kode latihan yang bocor.** Siapa pun yang memegang tautan bisa berlatih sampai batas kodenya (P-3, P-16) dan batas lingkungan. Guru mencabutnya dari konsol (P-6). Kebocoran tidak membuka data siswa, karena tidak ada yang disimpan.
+- **Menebak kode.** 31⁶ kemungkinan, ditambah pembatas `BATAS_PUBLIK` dan `BATAS_LATIHAN`.
+- **Membanjiri server.** `Origin`, pembatas per alamat, batas harian dan serentak, masa hidup sesi, dan anggaran alarm JS-22. `LATIHAN_HARIAN_MAKS` 0 mematikan latihan tanpa deploy kode, cukup dengan deploy variabel lewat "Jejak: produksi".
+- **Alamat IP** hanya dipakai sesaat oleh pembatas laju Cloudflare dan tidak disimpan.
+- **Biaya.** Hitungan terburuk dengan batas produksi 120 per hari: tambahan sekitar US$0,5 per bulan (Plan JS-28). Peringatan anggaran 3 USD dan batas pakai 5 USD tetap terpasang.
+- **Anak di bawah umur.** Pemberitahuan privasi latihan (P-75) menyebut apa yang tidak disimpan. Guru tidak perlu meminta izin tambahan dari sekolah untuk latihan, karena tidak ada data siswa yang dikumpulkan. Kalimat ini masuk PRD 13.
+
+## Di luar cakupan
+
+- Hasil atau skor latihan yang dilihat guru, statistik latihan per kejadian, dan riwayat latihan siswa (KT-21, jawaban 6a).
+- Papan peringkat latihan antarsiswa, rekor pribadi, dan penyimpanan apa pun di HP selain `sessionStorage` tab (jawaban 5a).
+- Latihan tanpa kode guru atau tautan bebas untuk umum (jawaban 2b).
+- Kejadian berstatus draf atau rujukan yang belum terverifikasi di latihan. Kebutuhan itu tetap ruang uji JFR-47 (JS-19).
+- Lama latihan selain 5 dan 10 menit, mematikan skill per kode, dan memilih kejadian per kode di luar paket.
+- Bantuan gerak dan daftar "Kejadian terdekat" (JS-26), juga di latihan.
+- Latihan berkelompok di satu HP, mode tim, dan latihan tanpa jaringan.
+- Mengubah ruang kelas, layar kelas, statistik, hasil, CSV, dan dasbor, selain pengecualian ruang latihan dari semuanya.
+- Tautan galeri (JS-16d dibatalkan).
+
+## DRAF untuk ditinjau pemilik proyek
+
+| Kode | Pertanyaan | (a, saran) | Alternatif |
+|---|---|---|---|
+| D-1 | Nama di layar | "Latihan sendiri" | (b) "Latihan mandiri"; (c) "Main sendiri" |
+| D-2 | Lama latihan di layar masuk | 5 menit sudah terpilih, seperti maket | (b) Belum ada yang terpilih; siswa wajib memilih |
+| D-3 | Batas hari untuk hitungan | 00.00 WITA (P-8), cocok dengan tanggal yang dilihat guru | (b) 00.00 UTC (08.00 WITA), sama dengan pergantian kuota harian Cloudflare |
+| D-4 | Ringkasan pemakaian latihan untuk admin | Ada (P-11, P-56), agar biaya latihan bisa dipantau dari konsol | (b) Tidak ada; pemakaian dilihat di dasbor Cloudflare saja |
+| D-5 | Kapan ruang latihan ditutup sesudah rekap | 5 menit sesudah `selesai`, agar HP yang menyambung ulang masih menerima rekap | (b) 1 menit; (c) segera sesudah `selesai` terkirim |
+| D-6 | "Latihan lagi" | Pilihan lama latihan dan avatar sebelumnya sudah terpilih | (b) Siswa memilih ulang dari awal |
+| D-7 | Masa simpan baris kode dan sesi | 30 hari sesudah kode berakhir atau dicabut | (b) 7 hari; (c) 12 bulan, sama dengan data ruang |
+| D-8 | Pilihan masa berlaku | Tombol 1, 3, 7, dan 14 hari | (b) Isian angka 1–14 |
+
+## Kriteria penerimaan
+
+Tanda [a] atau [b] menunjukkan bagian yang membuktikannya.
+
+- [ ] AC-1 [a] **Migrasi.** `0003_latihan.sql` membuat kedua tabel dan kelima indeks di D1 lokal. Migrasi `0001` dan `0002` tidak berubah. `db:migrasi:lokal` dan "Jejak: uji" menjalankan migrasi itu tanpa galat.
+- [ ] AC-2 [a] **Membuat kode.** Uji server: isian sah menghasilkan 201 dengan kode yang cocok dengan `POLA_KODE_LATIHAN` dan `berlaku_sampai` sesuai masa; setiap isian tidak sah di P-3 menghasilkan 400 dengan `isian` yang tepat; paket belum siap menghasilkan 409; kode keenam guru menghasilkan 409 `LATIHAN_TERLALU_BANYAK`; admin tidak dibatasi.
+- [ ] AC-3 [a] **Daftar dan cabut.** Guru hanya melihat dan mencabut kodenya sendiri (kode guru lain: 404); admin melihat semua dengan nama guru dan `ringkasan`; mencabut dua kali menjawab 200; kode yang dicabut atau berakhir ditolak `LATIHAN_TIDAK_ADA` oleh P-13 dan P-14.
+- [ ] AC-4 [a] **Memeriksa dan memulai.** P-13 dan P-14 menjawab sesuai setiap cabangnya, termasuk `Origin` asing (403), `LATIHAN_MATI` saat harian 0, dan kejadian yang dilewati (P-15).
+- [ ] AC-5 [a] **Batas atomik.** Uji server: dengan batas kode, batas harian lingkungan, dan batas aktif masing-masing disetel 2, permintaan ketiga ditolak dengan kode P-17 yang tepat. Dua puluh permintaan serentak dengan sisa kuota 1 menghasilkan tepat satu sesi.
+- [ ] AC-6 [a] **Hari WITA.** `hariWita` mengembalikan tanggal yang benar di sekitar 15.59, 16.00, dan 16.01 UTC (23.59, 00.00, dan 00.01 WITA), dan hitungan `hariIni` berganti pada 00.00 WITA.
+- [ ] AC-7 [a] **Halo dan mulai otomatis.** Uji inti ruang dengan jam tiruan: `halo` pertama membuat pemain berkeidentitas dengan avatar dari data ruang, `selamat_datang` membawa `latihan` dan `saranNama` kosong, lalu status `hitung_mundur` dan 3 detik kemudian `main`; `halo` kedua tanpa token ditolak 4003; token yang benar menyambung ulang.
+- [ ] AC-8 [a] **Jeda.** `jeda`, `lanjut`, jeda otomatis saat putus, jeda yang tetap sesudah tersambung lagi, `sisaJedaMs` dan `alasanJeda` di `status_ruang`, `berakhirPada` yang bergeser, jeda total 5 menit yang mengakhiri ronde dengan `akhir` `jeda`, serta pesan yang diabaikan di P-28 (tanpa pelanggaran).
+- [ ] AC-9 [a] **Akhir dan rekap.** Waktu habis, `akhiri`, dan jeda habis masing-masing menghasilkan `selesai` dengan `akhir` yang benar, `peringkat` 1, `jumlahPemain` 1, `belum` sesuai urutan ruang, dan setiap butir dengan `terjadi2`, `hak`, dan `kewajiban` yang cocok dengan isi kejadian, untuk Pilih satu dan sedikitnya satu kejadian dari setiap bentuk JS-27 (memakai kejadian uji K-901 sampai K-907).
+- [ ] AC-10 [a] **Tanpa kiriman jawaban.** Sesudah satu sesi latihan dengan jawaban, tabel `ruang`, `peserta`, dan `jawaban` di D1 tidak bertambah; statistik, riwayat, dasbor, dan hasil tidak berubah; baris `latihan_sesi` terisi `selesai_pada`, `ditutup_pada`, dan `pemakaian_json` dengan `aktifMs`.
+- [ ] AC-11 [a] **Penutupan dan penyimpanan.** Ruang latihan ditutup pada setiap tenggat P-31 (jam tiruan), dan penyimpanannya dihapus sesudah kiriman P-34 berhasil. `/ws-kelas` dan aksi kelola ruang latihan menjawab 404.
+- [ ] AC-12 [a] **Protokol.** Skema menerima semua isian baru hanya dalam bentuk P-40 sampai P-43; pesan ruang kelas di uji yang sudah ada tetap lolos dan sama persis; sambungan latihan dengan `?tambahan=2` ditolak 4005; ruang kelas tetap menerima tambahan 0, 1, dan 2 menurut isinya; `/api/sehat` menjawab `"tambahan":3` dan protokol 6.
+- [ ] AC-13 [a] **Konsol.** Uji ujung ke ujung: guru membuat kode, menyalin tautan, membuka QR, dan mencabut; tabel menampilkan hitungan hari ini dan 7 hari sesudah dua sesi bot; admin melihat kolom Guru dan ringkasan 30 hari; semua teks konsol sesuai bagian "Teks yang tampil (final)".
+- [ ] AC-14 [a] **Pembersihan harian.** Uji server: pemicu harian menandai sesi yang lebih tua dari 1 jam sebagai ditutup, dan menghapus kode beserta sesinya 30 hari sesudah berakhir atau dicabut.
+- [ ] AC-15 [a] **Regresi ruang kelas.** `content:check:jejak`, `test:jejak`, `test:jejak:server`, `build:jejak`, dan `test:e2e:jejak` lulus. `sim:beban` 1 ruang × 50 bot lulus dengan angka yang sebanding dengan laporan JS-27d.
+- [ ] AC-16 [a] **Simulasi latihan.** `sim:beban --latihan 20 --detik 120` lokal: semua sesi berhasil, tanpa sambungan yang gagal pulih; perkiraan permintaan Durable Object per sesi 10 menit ≤ 300; data turun per pemain per 15 menit ≤ 0,2 MB. `--latihan-jeda` menunjukkan jeda dan lanjut tanpa koreksi gerak. Batas lokal yang disetel kecil menghasilkan galat P-17 yang dihitung di ringkasan.
+- [ ] AC-17 [b] **Masuk latihan.** Uji ujung ke ujung di HP 640 × 360 dan laptop 1280 × 720: layar Kode → "Latihan sendiri" → kode → layar masuk (avatar wajib) → mulai → hitung mundur → bermain; tautan `?latihan=` langsung membuka layar masuk dan parameternya hilang dari alamat; setiap galat P-13 dan P-17 tampil dengan teks final.
+- [ ] AC-18 [b] **Bermain, jeda, dan akhir.** Bilah atas tanpa peringkat; Menu memuat "Jeda latihan" dan "Akhiri latihan"; `P` menjeda di laptop; lapisan jeda menampilkan sisa waktu yang berkurang; wifi dimatikan 10 detik (proksi uji) lalu kembali menampilkan jeda dengan alasan putus; "Lanjutkan" melanjutkan; konfirmasi akhiri; jeda habis menghasilkan rekap.
+- [ ] AC-19 [b] **Rekap.** Rekap sesuai P-71 untuk ketiga `akhir`, dengan kartu dampak dan bagian belum dijawab; "Latihan lagi" kembali ke layar masuk dengan pilihan sebelumnya; "Selesai" kembali ke layar Kode; pita berakhir tampil sesudah ruang ditutup.
+- [ ] AC-20 [b] **Tampilan.** Tangkapan layar layar masuk, lapisan jeda, dan rekap di HP 731 × 411, 640 × 360, 610 × 343, laptop 1280 × 720, dan 1024 × 768: tanpa gulir mendatar; layar masuk bergulir paling banyak 8 px lebih banyak daripada layar identitas ruang kelas di ukuran yang sama; semua tombol ≥ 44 px; huruf dan warna sesuai Design System.
+- [ ] AC-21 [b] **Aksesibilitas.** Seluruh latihan bisa dijalankan dengan papan ketik di laptop; fokus terlihat; lapisan jeda dan dialog akhiri menjebak fokus dan mengembalikannya; pengumuman jeda hanya sekali; semua tombol punya nama yang terbaca pembaca layar, dan makna status tidak hanya lewat warna.
+- [ ] AC-22 [b] **Privasi.** Panel Privasi di latihan memakai teks latihan; `sessionStorage` hanya memuat token latihan dan pengaturan; `localStorage` tidak dipakai; tidak ada permintaan jaringan selain ke asal Jejak Setara.
+- [ ] AC-23 [a, b] **Ukuran.** Muatan awal layar pemain naik ≤ 1,5 KB gzip dibanding v1.3; potongan `LayarLatihan` ≤ 3 KB gzip; konsol naik ≤ 5 KB gzip; layar kelas tidak naik. Semua butir `anggaran.mjs` lulus.
+- [ ] AC-24 [a, b] **Dokumen.** Laporan `tests/JS-28a-hasil.md` dan `tests/JS-28b-hasil.md` (templat 12.3); `rilis/v1.4.md` (templat 12.4) dengan migrasi `0003`, variabel dan pembatas baru, `PROTOKOL_TAMBAHAN` 3, dan cara kembali ke v1.3 (P-18: `LATIHAN_HARIAN_MAKS` 0, tabel tidak dihapus).
+- [ ] AC-25 [b] **Manual di lingkungan uji.** Butir "Manual di lingkungan uji" diperiksa pemilik proyek di HP sungguhan sesudah "Jejak: uji" hijau, dengan merek, tipe, dan peramban HP dicatat.
+
+## Rencana uji
+
+### Unit (`test:jejak`)
+
+- `inti/latihan.test.ts`: pola kode, normalisasi, skema isian (semua batas P-3), `hariWita` (AC-6), dan perhitungan sisa jeda.
+- `inti/protokol.test.ts`: isian latihan diterima dan ditolak sesuai P-40 sampai P-43; pesan ruang kelas lama tetap lolos.
+- `inti/ruang.test.ts`: `tambahanDiperlukan` 3 untuk ruang latihan dan tetap untuk ruang kelas.
+- Inti ruang mode latihan dengan jam tiruan (`inti-ruang.latihan.test.ts`): AC-7, AC-8, AC-9, P-31, P-33, dan P-36.
+- `kerangka.test.ts`: teks final JS-28, `/api/sehat`, variabel dan pembatas di `wrangler.jsonc`, dan rute konsol.
+
+### Server (`test:jejak:server`)
+
+- Rute konsol dan publik latihan: AC-2 sampai AC-5, `DARURAT`, dan tajuk keamanan.
+- Sisipan atomik dengan 20 permintaan serentak (AC-5).
+- Durable Object latihan lewat `/ws/latihan/`: sambungan, `halo`, jeda, akhir, penutupan, kiriman `latihan_sesi`, dan penghapusan penyimpanan (AC-10, AC-11).
+- Pemicu harian (AC-14).
+
+### Ujung ke ujung (`test:e2e:jejak`), berkas `latihan.uji.ts` dan uji konsol
+
+- Konsol: AC-13.
+- Pemain: AC-17 sampai AC-22, dengan proksi jaringan yang sudah ada untuk putus 10 detik.
+- Uji yang sudah ada dijalankan seluruhnya (AC-15).
+
+### Beban
+
+- `sim:beban` 1 ruang × 50 bot (regresi, wajib karena inti ruang berubah) dan `sim:beban --latihan 20` serta `--latihan-jeda` (AC-16). Uji beban jarak jauh tidak dijalankan kecuali pemilik proyek memintanya lewat "Jejak: uji beban".
+
+### Manual di lingkungan uji
+
+Sesudah "Jejak: uji" hijau untuk ZIP JS-28b:
+
+1. Di konsol uji, buat kode latihan dengan paket yang siap, lalu salin tautannya dan kirim ke HP (misalnya lewat pesan ke diri sendiri).
+2. Buka tautan di HP. Layar masuk latihan tampil. Pilih avatar dan 5 menit, lalu ketuk "Mulai latihan".
+3. Jawab sedikitnya dua kejadian, satu di antaranya berbentuk baru JS-27. Pakai Petunjuk dan satu skill lain.
+4. Ketuk Menu → "Jeda latihan", tunggu sisa jeda berkurang, lalu "Lanjutkan".
+5. Matikan wifi HP sekitar 10 detik, lalu nyalakan lagi. Latihan tampil dijeda karena sambungan terputus. Ketuk "Lanjutkan".
+6. Ketuk Menu → "Akhiri latihan" → "Akhiri latihan". Rekap tampil dengan kartu dampak dan daftar yang belum dijawab.
+7. Ketuk "Latihan lagi", lalu mulai lagi dan biarkan waktu habis.
+8. Di konsol, hitungan kode itu menunjukkan 2 sesi dimulai dan 2 selesai. Cabut kodenya, lalu buka tautan lagi di HP: tampil "Kode latihan tidak ditemukan atau sudah tidak berlaku. Tanyakan kepada gurumu."
+9. Catat merek, tipe, dan peramban HP.

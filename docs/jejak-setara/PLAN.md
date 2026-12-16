@@ -27,7 +27,7 @@ Status fitur dari backlog di `docs/jejak-setara/AGENTS.md` bagian 5. Setiap fitu
 | JS-24 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 berhasil di HP sungguhan pemilik proyek (iQOO 15R, Google Chrome; dilaporkan 13 Des 2026). Temuan 1 (lapisan jeda) diterima pemilik proyek (28 Nov 2026, pilihan a). Masuk rilis v1.2, terpasang di produksi 28 Nov 2026 (dilaporkan 13 Des 2026; `/api/sehat` produksi menjawab `"tambahan":1` pada 12 Des 2026) | [JS-24-kontrol-sentuh.md](specs/JS-24-kontrol-sentuh.md) | [JS-24-hasil.md](tests/JS-24-hasil.md), lulus; Temuan 1 (lapisan jeda) diterima pemilik proyek (pilihan a), Temuan 2 (uji waktu di mesin agen) dicatat |
 | JS-25 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 (ronde 5 menit dari konsol sampai rekap) berhasil. Temuan 1 (rekap sekitar 1 detik sesudah 00:00) dicatat sebagai pilihan a, karena JS-25 diterima tanpa permintaan perubahan. Masuk rilis v1.2, terpasang di produksi 28 Nov 2026 (dilaporkan 13 Des 2026), dan dipakai di uji coba kelas 4 Des 2026 | [JS-25-ronde-5-menit.md](specs/JS-25-ronde-5-menit.md) | [JS-25-hasil.md](tests/JS-25-hasil.md), lulus |
 | JS-27 | **Selesai (13 Des 2026; `Diterima: JS-27`)**: "Jejak: uji" hijau untuk commit `4523af8`, dan AC-19 untuk ketujuh bentuk serta T-1 berhasil di HP iQOO 15R dengan Google Chrome (dilaporkan pemilik proyek 13 Des 2026). Rilis v1.3 kini menunggu naskah K-41 sampai K-56 dan semai tambahan kedua dari Sesi B (PB-2); syarat uji coba kelas sudah terpenuhi (uji coba 4 Des 2026). Sebelumnya: Disetujui (12 Des 2026, `Setuju: JS-27` dengan semua usulan a dan KT-20 a); dua perubahan Plan disetujui 12 Des 2026 (`Setuju: perubahan JS-27`, usulan 16–19 dan 22–28 = a: tujuh bentuk, dibangun sebagai JS-27a sampai JS-27d). Spesifikasi [`specs/JS-27-variasi-jawaban.md`](specs/JS-27-variasi-jawaban.md) disetujui 12 Des 2026 (`Spesifikasi disetujui: JS-27`, D-1 sampai D-4 = a). JS-27a (Dua pilihan dan Pilih kalimat) dibangun dan diuji 12 Des 2026; JS-27b (Pilih beberapa dan Kelompokkan) dan JS-27c (Urutkan dan Pasangkan) dibangun dan diuji 13 Des 2026. Temuan ketiganya diterima 13 Des 2026 (`Diterima: JS-27a, JS-27b, JS-27c`, semua saran a). Ketiganya menunggu "Jejak: uji" dan AC-19. Tambahan T-1 (teks urutan pilihan untuk bentuk yang tidak diacak) disetujui 13 Des 2026 (D-5 = a). JS-27d (Susun kata) dibangun dan diuji bersama T-1 pada 13 Des 2026; temuannya diterima 13 Des 2026 (`Diterima: JS-27d`, semua saran a). Keempat bagian menunggu "Jejak: uji" dan AC-19. Keempat bagian kini sudah dibangun; rilis v1.3 sesudah uji coba kelas ([`rilis/v1.3.md`](rilis/v1.3.md)). Rencana di bagian "Plan JS-27", "Build dan Test JS-27a" sampai "Build dan Test JS-27d" di akhir dokumen ini | [JS-27-variasi-jawaban.md](specs/JS-27-variasi-jawaban.md) | [JS-27a-hasil.md](tests/JS-27a-hasil.md), [JS-27b-hasil.md](tests/JS-27b-hasil.md), [JS-27c-hasil.md](tests/JS-27c-hasil.md), dan [JS-27d-hasil.md](tests/JS-27d-hasil.md), lulus dengan catatan; AC-19 lulus 13 Des 2026 |
-| JS-28 | Direncanakan (14 Des 2026): Plan JS-28 (mode solo, di layar disebut "Latihan sendiri") menunggu `Setuju: JS-28`. Keputusan awal pemilik proyek: 1a, 2b, 3a, 4a, 5a, 6a. Build dimulai sesudah v1.3 dirilis. Rencana di bagian "Plan JS-28" di akhir dokumen ini | Belum (`specs/JS-28-mode-solo.md` ditulis sesudah Gerbang 1) | Belum |
+| JS-28 | Disetujui (14 Des 2026, `Setuju: JS-28`, usulan 1 sampai 14 = a; KT-21 dijawab `1a 2b 3a 4a 5a 6a`). Spesifikasi ditulis 14 Des 2026 dan menunggu `Spesifikasi disetujui: JS-28` beserta D-1 sampai D-8. Build JS-28a lalu JS-28b dimulai sesudah v1.3 dirilis; rilis v1.4. Rencana di bagian "Plan JS-28" dan "Specify JS-28" di akhir dokumen ini | [JS-28-mode-solo.md](specs/JS-28-mode-solo.md) | Belum |
 
 ## Backlog
 
@@ -53,11 +53,13 @@ Salinan backlog AGENTS bagian 5 (versi 0.1, 4 November 2026), ditambah kolom ses
 | JS-16 | Tautan dari galeri, panduan guru satu halaman, uji coba kelas, rilis 1.0; sejak Gerbang 1 JS-16 juga lingkungan produksi, huruf VT323, kode QR, dan kode masuk ulang, dipecah JS-16a, JS-16b, JS-16c, dan JS-16d; JS-16d (panduan guru, tautan galeri, catatan uji coba) dibatalkan 13 Des 2026 | KT-06, KT-07, KT-08; PRD bagian 16 dan 17; JFR-03, JFR-07 | L | JS-13, JS-14, JS-15 | Sesi A (jalur utama) |
 | JS-22 | Pengaman biaya: pengaman alarm dan percobaan ulang, alur kerja "Jejak: hentikan", penghitung pemakaian per ruang, serta peringatan anggaran dan batas biaya (ditambahkan 14 Nov 2026, usulan 14a JS-10) | Architecture 12.1 dan 13 | M | JS-10 | Sesi A (sesudah JS-10) |
 | JS-27 | Variasi cara menjawab di Langkah 1: Dua pilihan (termasuk Benar atau salah dan "Siapa yang benar?"), Pilih kalimat, Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, dan Susun kata (Gerbang 1, perubahannya, dan spesifikasi disetujui 12 Des 2026; dibangun sebagai JS-27a sampai JS-27d; rilis v1.3) | JFR-16, 17, 19, 21, 31, 32, 42, 50 (diubah) | L | JS-24 dan JS-25 (Selesai 12 Des 2026) | Sesi A (jalur utama) |
-| JS-28 | Mode solo ("Latihan sendiri"): siswa berlatih sendiri di luar sesi kelas dengan kode latihan dari guru, tanpa akun, tanpa nama, tanpa peringkat, dan tanpa hasil yang disimpan; rekap berisi pembahasan per kejadian. Plan JS-28 ditulis 14 Des 2026 dan menunggu Gerbang 1; Plan dan spesifikasi dikerjakan di chat terpisah (keputusan pemilik proyek, 13 Des 2026); Build sesudah v1.3 dirilis | Usulan JFR-58 sampai JFR-62 (baru); PRD 4, 6, 13, 14, 17, dan 20 (diubah) | L (usulan 11a: JS-28a M dan JS-28b M) | JS-27 (rilis v1.3) | Sesi A (Plan dan spesifikasi: chat JS-28) |
+| JS-28 | Mode solo ("Latihan sendiri"): siswa berlatih sendiri di luar sesi kelas dengan kode latihan dari guru, tanpa akun, tanpa nama, tanpa peringkat, dan tanpa hasil yang disimpan; rekap berisi pembahasan per kejadian. Plan JS-28 disetujui 14 Des 2026 (`Setuju: JS-28`, semua usulan a) dan spesifikasinya ditulis hari itu; Plan dan spesifikasi dikerjakan di chat terpisah (keputusan pemilik proyek, 13 Des 2026); Build sesudah v1.3 dirilis | JFR-58 sampai JFR-62 (baru); PRD 4, 6, 13, 14, 16, 17, 19, dan 20 (diubah) | L (usulan 11a: JS-28a M dan JS-28b M) | JS-27 (rilis v1.3) | Sesi A (Plan dan spesifikasi: chat JS-28) |
 
 **Versi 1.1 (P1):** ~~JS-17 kode QR dan kode masuk ulang (JFR-03, 07)~~, dikerjakan di JS-16b untuk rilis 1.0 (Gerbang 1 JS-16, 24 Nov 2026); JS-18 Teropong, Angkot, dan bantuan gerak (JFR-13, 25); JS-19 log audit, pengaturan umum, ruang uji, impor dan ekspor bank (JFR-39, 40, 47, 48); JS-20 statistik kelas dan per siswa serta cetak ringkasan (JFR-51, 52, 54); JS-21 musik latar (berkas M-01 `app/jejak-setara/assets/sfx/musik_kelas.wav` sudah Disetujui 21 Nov 2026; JS-21 memutarnya di layar kelas dan menghentikannya saat jeda, hitung mundur, dan jingle akhir; Permintaan C-16). **Rencana v1.1 (disetujui 25 Nov 2026, `Setuju: JS-21`):** atas permintaan pemilik proyek, v1.1 berisi JS-21, fitur baru JS-23 (peta bermedan), dan JS-18 (Teropong dan Angkot), dan dirilis sebelum uji coba kelas; bantuan gerak pindah ke JS-24 di v1.2 bersama JS-19 dan JS-20 (KT-15 a) (entri "Rencana v1.1" di akhir dokumen ini).
 
 **Rencana v1.2 (disetujui 28 Nov 2026, `Setuju: JS-24, JS-25` dengan semua usulan a dan KT-19 a):** atas permintaan pemilik proyek sesudah rilis v1.1, v1.2 berisi fitur baru JS-24 (kontrol sentuh dan tombol layar penuh) dan JS-25 (waktu main 5 menit), dan dirilis sebelum uji coba kelas. Bantuan gerak dan daftar "Kejadian terdekat" (JFR-13) mendapat nomor **JS-26** di v1.3 bersama JS-19 dan JS-20 (KT-19 a; entri "Rencana v1.2" di akhir dokumen ini).
+
+**Rencana v1.4 (disetujui 14 Des 2026, `Setuju: JS-28`, usulan 12a):** v1.4 hanya berisi JS-28 (latihan sendiri), dibangun sebagai JS-28a lalu JS-28b dan dirilis sesudah v1.3. JS-26, JS-19, dan JS-20 bergeser ke v1.5 (entri "Plan JS-28" di akhir dokumen ini).
 
 **Rencana v1.3 (disetujui 12 Des 2026, `Setuju: JS-27` dengan semua usulan a dan KT-20 a):** v1.3 hanya berisi JS-27 (variasi cara menjawab), dibangun dalam dua bagian, JS-27a (Benar atau salah) lalu JS-27b (Pilih beberapa), dan dirilis **sesudah** uji coba kelas; uji coba memakai v1.2. JS-26, JS-19, dan JS-20 bergeser ke v1.4. Tempat JS-28 (mode solo) ditetapkan di Plan JS-28, yang Build-nya menunggu rilis JS-27 (entri "Plan JS-27" di akhir dokumen ini).
 
@@ -3508,7 +3510,7 @@ Ditulis Sesi A di chat JS-28 (Bagian 1, sebelum Plan JS-28), dari salinan `main`
 
 ## Plan JS-28 — Mode solo ("Latihan sendiri")
 
-- Status: Direncanakan (14 Des 2026). Menunggu `Setuju: JS-28`.
+- Status: Disetujui (14 Des 2026, `Setuju: JS-28`, usulan 1 sampai 14 = a). Spesifikasi ditulis 14 Des 2026 dan menunggu `Spesifikasi disetujui: JS-28` (bagian "Specify JS-28" di bawah). Sebelumnya: Direncanakan (14 Des 2026).
 - Memenuhi: PRD 17 "Nanti (P2): mode latihan mandiri tanpa ruang", diusulkan menjadi kebutuhan baru JFR-58 sampai JFR-62 (P1, rilis v1.4; usulan 12). Mengubah PRD 4, 6, 13, 14, 17, dan 20 (KT-21) di Specify.
 - Bergantung pada: JS-27 (rilis v1.3). Plan dan Specify boleh berjalan sekarang; Build dimulai sesudah v1.3 dirilis (keputusan pemilik proyek, 13 Des 2026).
 - File yang dibuat/diubah: lihat "Berkas" di bawah.
@@ -3692,7 +3694,7 @@ Perubahan PRD lain di Specify: 4 (pemakaian di luar kelas), 6 (alur latihan), 13
 ### Risiko
 
 1. **Kode latihan bocor ke luar kelas.** Siapa pun yang memegang tautan bisa berlatih. Dibatasi usulan 3 (per kode) dan 4 (per lingkungan dan per alamat); guru mencabut kode dari konsol. Tidak ada data pemain yang bisa bocor, karena tidak ada yang disimpan.
-2. **Batas harian lingkungan tercapai.** Bila 120 sesi tercapai, siswa lain melihat "Latihan sedang penuh hari ini. Coba lagi besok." sampai pergantian hari pukul 08.00 WITA. Ruang kelas tidak terpengaruh.
+2. **Batas harian lingkungan tercapai.** Bila 120 sesi tercapai, siswa lain melihat "Latihan sedang penuh hari ini. Coba lagi besok." sampai pergantian hari (00.00 WITA menurut spesifikasi P-8 dan D-3a; 08.00 WITA bila D-3b dipilih). Ruang kelas tidak terpengaruh.
 3. **Perubahan inti ruang bisa memengaruhi ruang kelas.** Mode latihan menyentuh inti ruang, jadi uji ruang kelas yang sudah ada dan `sim:beban` (wajib, AGENTS 4.4) dijalankan lagi di kedua bagian.
 4. **Latihan dipakai untuk menghafal jawaban sebelum sesi kelas.** Penempatan kejadian dan urutan pilihan diacak per sesi, dan guru bisa memilih paket latihan yang berbeda dari paket kelas. Ukuran PRD 16 "ketepatan Langkah 1 naik dari sesi pertama ke sesi kedua" bisa ikut terpengaruh latihan; ini dicatat di Specify.
 5. **Data seluler di rumah.** Sekitar 0,5 MB per 15 menit (turun 0,06 MB dan naik ±0,46 MB), ditambah aset ±0,25 MB sekali muat. Lebih hemat daripada ruang kelas.
@@ -3714,3 +3716,26 @@ Perubahan PRD lain di Specify: 4 (pemakaian di luar kelas), 6 (alur latihan), 13
 1. Pemilik proyek meninjau usulan 1 sampai 14 dan maket di balasan Gerbang 1, lalu membalas `Setuju: JS-28` (boleh dengan pilihan lain untuk usulan tertentu, misalnya `Setuju: JS-28, 7b`).
 2. Sesi A menulis `specs/JS-28-mode-solo.md` (templat 12.2) beserta perubahan PRD, Architecture, Design System, dan AGENTS, lalu berhenti di Gerbang 2.
 3. Build menunggu rilis v1.3.
+
+### Specify JS-28 (14 Des 2026)
+
+- Pemilik proyek membalas `Setuju: JS-28` (14 Des 2026): usulan 1 sampai 14 memakai saran (a).
+- Spesifikasi: [`specs/JS-28-mode-solo.md`](specs/JS-28-mode-solo.md) (templat 12.2). Isinya:
+  - perilaku P-1 sampai P-90 untuk kode latihan, API publik, mode latihan Durable Object, protokol, halaman Latihan konsol, layar pemain, dan simulasi;
+  - status antarmuka dan semua teks final layar pemain, galat, panel Privasi latihan, dan konsol;
+  - migrasi `0003_latihan.sql`, skema `zod` baru, rute API, dan perubahan `wrangler.jsonc`;
+  - keamanan dan privasi, "Di luar cakupan", DRAF D-1 sampai D-8, kriteria AC-1 sampai AC-25 (bertanda bagian a atau b), dan rencana uji.
+- Perubahan dokumen utama bersama spesifikasi:
+  - PRD: bagian 4, 6, 7 K (JFR-58 sampai JFR-62), 13, 14, 16, 17 (v1.4 dan v1.5), 19 (M5), 20 (KT-08 dan KT-21), dan catatan keputusan 13 dan 14 Des 2026;
+  - Architecture: 4.2, 4.5, 5.2, 5.3, 6.1, 6.2, 6.3, 7, 10.2, 12.1, 12.3, 13.6 (baru), dan 16;
+  - Design System: 3.3 (latihan sendiri) dan 10 (rekap latihan, halaman Latihan);
+  - AGENTS 0.15: bagian 5 (v1.4 dan v1.5) dan bagian 7 butir 14 (tambahan 3).
+- Penafsiran saat menulis spesifikasi:
+  1. Sesi latihan tidak punya baris `ruang`. Batas dihitung dari tabel baru `latihan_sesi`, sehingga riwayat, hasil, statistik, dan dasbor tidak perlu disaring.
+  2. Siswa tidak memilih nama. Pemain latihan dibuat langsung saat `halo` pertama dengan avatar yang dipilih di layar masuk, lalu hitung mundur mulai sendiri.
+  3. Kartu dampak dan daftar kejadian yang belum dijawab dikirim lewat isian baru `selesai`, hanya di ruang latihan. Isian ini, `pengaturan.batasPemain` 1, dan pesan `latihan` menjadi isi tambahan protokol 3.
+  4. Ruang latihan ditutup 5 menit sesudah rekap (D-5), dan penyimpanannya dihapus sesudah baris akhir `latihan_sesi` terkirim.
+- Tidak ada aset, naskah, atau dependensi baru, dan tidak ada permintaan untuk Sesi B atau C.
+- Langkah berikutnya:
+  1. Pemilik proyek meninjau spesifikasi dan D-1 sampai D-8, lalu membalas `Spesifikasi disetujui: JS-28` (boleh dengan pilihan lain, misalnya `Spesifikasi disetujui: JS-28, D-3b`).
+  2. Build JS-28a dimulai di chat ini sesudah v1.3 dirilis, dari ZIP atau folder repositori terbaru.

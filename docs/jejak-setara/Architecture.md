@@ -190,6 +190,7 @@ JS-04 (spesifikasi JS-04, P-33): variabel `ITERASI_SANDI` (`4000` di `lokal` dan
 - Plugin Vite mengabaikan `assets.directory`; folder aset adalah hasil build halaman (`dist-jejak/client/`).
 - Permintaan `/api/*` dan `/ws/*` selalu ditangani Worker. Selain itu, aset statis disajikan langsung (gratis dan tidak dihitung kuota).
 - Stub ruang diambil dengan `env.RUANG.get(id, { locationHint: "apac" })` (JA-13; dikoreksi di Build JS-03).
+- JS-28 (spesifikasi JS-28, P-18): variabel `LATIHAN_HARIAN_MAKS` dan `LATIHAN_AKTIF_MAKS` (lokal 1.000 dan 1.000, `uji` 30 dan 10, `produksi` 120 dan 40), dan pembatas `BATAS_LATIHAN` (namespace 3004, 3104, dan 3204; 300 per menit di lokal, 30 per menit di `uji` dan `produksi`).
 
 ### 4.3 Skrip `package.json` (tambahan)
 
@@ -235,6 +236,7 @@ Uji Jejak Setara yang memerlukan runtime Workers **tidak** masuk `pnpm test`, ag
 | `KUNCI_ADMIN` | Rahasia Worker | Kunci sekali pakai untuk `POST /api/admin-awal`, dibuat lalu diganti nilai acak baru setiap "Jejak: admin awal" dijalankan (JS-04) |
 | `RUANG_AKTIF_MAKS` | Variabel Worker | Batas ruang aktif sekaligus di lingkungan itu: `lokal` 1000 (agar uji dan simulasi beban bisa membuat banyak ruang), `uji` 3, `produksi` 20; nilai tidak sah dianggap 3 (JS-10, P-4). `KUNCI_COBA` (JS-03) tidak dipakai lagi sejak JS-10 Sejak JS-15: `uji` 12, agar uji beban 10 ruang serentak muat (P-1). |
 | `DARURAT` | Rahasia Worker | Hanya ada selama "Jejak: hentikan" aktif. Worker menjawab 503 `LAYANAN_BERHENTI` untuk semua `/api/*` (kecuali `/api/sehat`) dan `/ws/*`, dan setiap Durable Object yang bangun menjalankan berhenti paksa (JS-22) |
+| `LATIHAN_HARIAN_MAKS`, `LATIHAN_AKTIF_MAKS` | Variabel Worker | Batas sesi latihan sendiri per hari (tanggal WITA) dan serentak di lingkungan itu, terpisah dari `RUANG_AKTIF_MAKS`: `lokal` 1.000 dan 1.000, `uji` 30 dan 10, `produksi` 120 dan 40; kosong atau tidak sah berarti 30 dan 10; `LATIHAN_HARIAN_MAKS` 0 mematikan latihan (JS-28, P-18) |
 | `LINGKUNGAN` | Variabel Worker | `lokal` (pengembangan dan uji di mesin agen), `uji`, atau `produksi` |
 | `ITERASI_SANDI` | Variabel Worker | Jumlah iterasi PBKDF2 untuk hash baru: 4.000 selama paket gratis (diturunkan dari 15.000 di penutupan JS-04, bagian 10.3), 100.000 sesudah paket berbayar aktif (JS-04) Sejak JS-15: `uji` 100.000, karena Workers Paid aktif (P-1). Sejak JS-16a: `produksi` 100.000. |
 
@@ -347,6 +349,8 @@ Tipe tambahan ditetapkan di JS-02 (spesifikasi JS-02, bagian "Data, protokol, AP
 | `jawaban` | `id`, `ruang_id`, `peserta_id`, `kejadian_versi_id`, `urutan_opsi_json`, `langkah1_opsi`, `langkah1_benar`, `petunjuk_dipakai`, `langkah2_opsi`, `tingkat`, `poin`, `dibuka_pada`, `langkah1_pada`, `langkah2_pada` | Satu baris per pemain per kejadian |
 | `pengaturan` | `kunci`, `nilai_json` | Nilai bawaan ruang, daftar nama samaran, masa simpan data, mode pemeliharaan |
 | `log_audit` | `id`, `pengguna_id`, `aksi`, `sasaran`, `rincian_json`, `waktu` | Tanpa sandi dan tanpa token |
+| `latihan` | `id`, `kode` (6 karakter, unik di antara yang belum dicabut), `pemilik_id`, `label`, `paket_id`, `batas_harian`, `dibuat_pada`, `berlaku_sampai`, `dicabut_pada` | Kode latihan sendiri (JS-28) |
+| `latihan_sesi` | `id` (juga di alamat `/ws/latihan/{id}`), `latihan_id`, `do_id`, `durasi_menit`, `dibuat_pada`, `hari` (tanggal WITA), `selesai_pada`, `ditutup_pada`, `pemakaian_json` | Satu baris per sesi latihan, tanpa data pemain (JS-28, P-9); dihapus bersama kodenya 30 hari sesudah kode berakhir atau dicabut |
 
 ```mermaid
 erDiagram
@@ -361,7 +365,7 @@ erDiagram
   KEJADIAN_VERSI ||--o{ JAWABAN : dijawab
 ```
 
-Migrasi `0001_awal.sql` (JS-03) membuat ketiga belas tabel ini sekaligus, dengan kolom, kunci, dan indeks seperti spesifikasi JS-03. Migrasi `0002_peserta_dikeluarkan.sql` (JS-11) menambah kolom `peserta.dikeluarkan` (bawaan 0). Waktu disimpan sebagai bilangan bulat milidetik UTC. Migrasi berikutnya hanya ditulis Sesi A; sesi lain yang membutuhkan perubahan skema menulis permintaan di berkas statusnya (Gerbang 1 JS-03, usulan 4a).
+Migrasi `0001_awal.sql` (JS-03) membuat ketiga belas tabel ini sekaligus, dengan kolom, kunci, dan indeks seperti spesifikasi JS-03. Migrasi `0002_peserta_dikeluarkan.sql` (JS-11) menambah kolom `peserta.dikeluarkan` (bawaan 0). Migrasi `0003_latihan.sql` (JS-28) menambah tabel `latihan` dan `latihan_sesi` beserta indeksnya, tanpa mengubah tabel lain. Waktu disimpan sebagai bilangan bulat milidetik UTC. Migrasi berikutnya hanya ditulis Sesi A; sesi lain yang membutuhkan perubahan skema menulis permintaan di berkas statusnya (Gerbang 1 JS-03, usulan 4a).
 
 ### 5.3 Status di Durable Object ruang
 
@@ -381,6 +385,8 @@ Disimpan di SQLite milik Durable Object, sehingga tetap ada bila objek dikeluark
 | `tiket_terpakai` | Tiket layar kelas yang sudah dipakai (dibersihkan sesudah kedaluwarsa) |
 
 Isi kejadian **disalin saat ruang dibuat**, sehingga penyuntingan di konsol tidak mengubah ruang yang sedang berjalan.
+
+**Mode latihan (JS-28).** Satu sesi latihan sendiri adalah satu Durable Object `RuangJejak` dengan `DataRuang.latihan` (`sesiId`, `latihanId`, `judulPaket`, `avatar`). Tabelnya sama, tetapi `antrean` tidak pernah memuat baris `peserta` atau `jawaban`; satu-satunya kiriman ke D1 adalah baris akhir `latihan_sesi` (P-34, P-37). Meta `waktu` menyimpan juga `jedaTerpakaiMs` dan `alasanJeda`.
 
 JS-03 membuat tabel `meta`, `pemain`, dan `kiriman`; tabel lain ditambahkan fitur yang memakainya. JS-08 menambah `kejadian`, `jawaban`, `terlihat`, dan `antrean`; keadaan dialog yang terbuka disimpan di lampiran sambungan (`serializeAttachment`), bukan di SQLite. Posisi pemain tidak ditulis pada setiap `gerak` (bagian 13.4).
 
@@ -424,6 +430,7 @@ Skema dan aturan ini ada di `inti/konten/skema.ts` dan `inti/konten/periksa.ts` 
 |---|---|---|
 | `wss://{host}/ws/ruang/{KODE}` | Pemain | Kode ruang aktif; pesan pertama harus `halo` |
 | `wss://{host}/ws/kelas/{ruangId}?tiket={tiket}` | Layar kelas | Tiket dari `POST /api/ruang/{id}/tiket`: HMAC, berlaku 60 detik, sekali pakai |
+| `wss://{host}/ws/latihan/{sesiId}?tambahan=3` | Pemain latihan sendiri (JS-28) | Sesi dari `POST /api/publik/latihan/{KODE}/mulai` yang belum ditutup; pesan pertama harus `halo` |
 
 Worker memeriksa tajuk `Origin` (hanya domain Jejak Setara sendiri dan `localhost` saat pengembangan), mencari ruang lewat D1, lalu meneruskan permintaan ke Durable Object dengan tajuk internal `X-Jejak-Peran` (`pemain` atau `guru`) dan `X-Jejak-Pengguna`. Tajuk `X-Jejak-*` yang dikirim klien dibuang lebih dulu. Kode penutupan sambungan (JS-03): 1008 pelanggaran, 4000 ruang ditutup, 4001 diganti sambungan baru, 4002 tanpa `halo`, 4003 ditolak masuk, 4004 dikeluarkan, dan 4005 versi berbeda.
 
@@ -434,6 +441,8 @@ Setiap pesan adalah objek JSON `{ "v": 6, "t": "<tipe>", ...isi }`. `v` adalah `
 **Tambahan protokol (JS-25).** `PROTOKOL_TAMBAHAN` di `inti/versi.ts` (1 sejak JS-25, 2 sejak JS-27) naik bila pesan yang sudah ada mendapat nilai baru yang tidak dikenal kode lama, tetapi kode lama tetap sah untuk ruang yang tidak memakai nilai itu. Tambahan 1: `durasiMenit` 5 di `selamat_datang` dan `info_kelas`. Layar pemain menyambung ke `/ws/ruang/{KODE}?tambahan=1`. Ruang yang memerlukan tambahan lebih tinggi daripada angka di alamat (ruang 5 menit memerlukan 1) menerima soket, mengirim `galat` `VERSI_BERBEDA` dengan `v` 6, lalu menutup 4005 sebelum `halo`, tanpa mengubah pemain, batas halo, atau alarm ruang (hanya hitungan sambungan). Worker meneruskan alamat lengkap ke Durable Object, dan Worker v1.1 mengabaikan parameter itu. `/api/sehat` memuat `"tambahan"`.
 
 **Tambahan 2 (JS-27).** Bentuk Langkah 1 baru: isian pilihan `bentuk` di `kejadian_terbuka` dan `hasil_1`, `opsi1` berisi 2 sampai 4 pilihan dengan teks sampai 160 karakter (jumlah dan panjangnya diperiksa menurut bentuk; tanpa `bentuk` tetap tepat 4 dan ≤ 90), `opsiDicoret` di `petunjuk` menjadi pilihan, `bentuk1` dan `poin1` di butir `selesai.rekap`, serta `bentuk1`, `menjawab1`, dan `tepatSemua1` di `data_pembahasan`. JS-27b menambah `kelompok1` (label Kelompokkan) di `kejadian_terbuka`, `pilihanIds` dan `kelompokIsi` di `kunci_1`, `jumlahBenar` dan `tetap` di `petunjuk`, `rincian1` (per butir menurut urutan tampil) di `hasil_1`, `baris1` di butir `selesai.rekap`, dan `tepat` (label benar) di pilihan `data_pembahasan`. JS-27c menambah `kanan1` (butir kanan Pasangkan) di `kejadian_terbuka` dan `data_pembahasan`, dan `pasanganIsi` di `kunci_1`; Urutkan memakai `pilihanIds` (urutan jawaban) dan `tetap`. JS-27d menambah `awalan1` (awalan Susun kata) di `kejadian_terbuka` dan `data_pembahasan`; `opsi1` Susun kata berisi 4–6 kepingan (≤ 15 karakter), dan `pilihanIds` serta `rincian1` sampai 6 butir. Isian baru hanya dikirim untuk kejadian berbentuk baru, sehingga pesan kejadian Pilih satu sama persis dengan v1.2. Layar pemain menyambung dengan `?tambahan=2`. `tambahanDiperlukan` (`inti/ruang.ts`) bernilai 2 bila sedikitnya satu kejadian ruang berbentuk baru, 1 untuk ruang 5 menit, dan 0 selain itu, sehingga HP dengan kode v1.1 atau v1.2 tetap bisa masuk ruang yang hanya berisi Pilih satu.
+
+**Tambahan 3 (JS-28).** Latihan sendiri: rute `/ws/latihan/`, pesan pemain `latihan` (`aksi`: `jeda`, `lanjut`, atau `akhiri`), isian `latihan` (`judulPaket`, `jumlahKejadian`, `jedaMaksDetik`) dan `pengaturan.batasPemain` 1 di `selamat_datang`, `sisaJedaMs` dan `alasanJeda` di `status_ruang`, serta `akhir`, `belum`, dan per butir rekap `terjadi2`, `hak`, dan `kewajiban` di `selesai`. Isian ini hanya dikirim di ruang latihan, jadi pesan ruang kelas sama persis dengan v1.3. `tambahanDiperlukan` bernilai 3 untuk ruang latihan; aturan ruang kelas tidak berubah. Layar pemain menyambung dengan `?tambahan=3`.
 
 ### 6.3 Pesan pemain
 
@@ -451,6 +460,7 @@ Setiap pesan adalah objek JSON `{ "v": 6, "t": "<tipe>", ...isi }`. `v` adalah `
 | `tutup_dialog` | `kejadianId` | Menutup dialog |
 | `pakai_skill` | `skill`, `kejadianId?`, `halteId?` | `kejadianId` hanya untuk Petunjuk; `halteId` hanya untuk Angkot, sejak versi 6 (JS-18) |
 | `ambil_kotak` | `kotakId` | Tidak dikirim layar pemain sejak JS-09: server mengambil kotak dari ruas gerak (bagian 8.5) dan mengabaikan pesan ini tanpa mencatat pelanggaran |
+| `latihan` | `aksi`: `jeda`, `lanjut`, atau `akhiri` | Hanya di ruang latihan sendiri (JS-28, P-24 sampai P-29); di ruang kelas diabaikan tanpa dihitung pelanggaran |
 | `ping` | `tKlien`; `rttMs` pilihan, waktu pulang-pergi terakhir yang diukur HP (bilangan bulat 0–60.000, sejak JS-15) | Setiap 5 detik |
 
 **Dari server ke pemain**
@@ -590,6 +600,7 @@ stateDiagram-v2
 - **Sejak JS-03:** siklus ini dijalankan inti ruang. Sejak JS-10, pesan layar kelas sampai ke ruang lewat rute `/ws/kelas/` bertiket, dan konsol mengelola ruang lewat rute internal `kelola`. Ruang di `lobi` juga bisa ditutup, dan pesan `pembahasan` mengubah status `selesai` menjadi `pembahasan` sambil menjawab `data_pembahasan`. Ruang coba, kait `kelas`, dan kedua alur kerjanya dipensiunkan; kait uji lokal pindah ke `/api/uji/ruang/{KODE}/…`.
 - **Pengaman biaya (JS-22):** alarm paling cepat 1 detik dari sekarang; tenggat yang sama lewat lima kali berturut-turut digeser 60 detik; anggaran 200 alarm per ruang; kiriman ke D1 dicoba ulang dengan jeda sampai 60 menit dan berhenti sesudah 24 jam; penyimpanan dihapus paling lambat 7 hari sesudah ruang dibuat; `getAlarm()` dibaca sesudah bangun. "Berhenti paksa" (anggaran habis atau `DARURAT`) menutup ruang, mengirim antrean sekali, lalu menghapus alarm dan seluruh penyimpanan. Durable Object menghitung pemakaian ronde dan menulisnya ke `ruang.ringkasan_json` saat ruang ditutup.
 - **Ruang uji dari konsol (JS-08, JS-10):** ruang uji membaca paket dari D1 lingkungannya dengan versi `kerja` setiap kejadian (lalu versi terbit bila tidak ada versi kerja), mengisi `ruang.paket_id`, lalu menyalin isi dan teks rujukannya ke Durable Object. Ruang biasa hanya boleh bila setiap kejadian paket terbit dengan semua rujukannya terverifikasi. Sebelum JS-10, ruang coba JS-03 memakai jalur yang sama.
+- **Sesi latihan sendiri (JS-28, P-20 sampai P-38):** dibuat oleh `POST /api/publik/latihan/{KODE}/mulai` sesudah sisipan atomik baris `latihan_sesi` (batas kode, batas harian lingkungan, dan batas serentak sekaligus), tanpa baris `ruang`. `halo` pertama membuat satu-satunya pemain dengan avatar dari data ruang, lalu `lobi` → `hitung_mundur` → `main` langsung. Pemain menjeda dan melanjutkan sendiri; sambungan yang putus selama `main` menjeda ruang; total jeda paling lama 5 menit, lalu ronde berakhir. Ronde berakhir karena waktu, pemain, atau jeda habis, dengan `selesai` berisi rekap latihan dan tanpa kiriman `peserta` atau `jawaban` ke D1. Ruang ditutup 5 menit sesudah `selesai`, 2 menit sesudah dibuat bila belum ada `halo`, atau saat masa hidup (dibuat + 2 menit + lama latihan + 10 menit) habis; tutup otomatis 3 dan 6 jam tidak dipakai. Sesudah ditutup, baris akhir `latihan_sesi` dikirim lewat antrean JS-22, lalu penyimpanan dihapus. Layar kelas dan aksi kelola tidak tersedia.
 - **Satu alarm:** inti ruang menghitung tenggat terdekat dari semua jadwal (hitung mundur, akhir ronde, tutup otomatis, hapus penyimpanan, dan kiriman yang gagal), lalu pembungkus memasang alarm itu.
 
 ## 8. Aturan permainan di server
@@ -715,6 +726,8 @@ Semua API memakai JSON. Galat berbentuk `{ "galat": { "kode": "...", "pesan": ".
 | `GET` · `PUT /api/pengaturan` | Pengaturan umum | Admin |
 | `GET /api/log` | Log audit | Admin |
 | `GET /api/bank/ekspor`; `POST /api/bank/impor` | Ekspor dan impor JSON bank | Admin |
+| `GET` · `POST /api/latihan`; `POST /api/latihan/{id}/cabut` | Daftar kode latihan dengan hitungan hari ini dan 7 hari (admin juga ringkasan 30 hari), buat, dan cabut (JS-28, P-2 sampai P-11) | Admin (semua), guru (miliknya); izin `latihan.kelola` |
+| `GET /api/publik/latihan/{KODE}`; `POST /api/publik/latihan/{KODE}/mulai` | Periksa kode latihan; mulai sesi latihan (`Origin`, `BATAS_LATIHAN`, sisipan atomik; JS-28, P-13 sampai P-17) | Umum, dibatasi frekuensinya |
 | `GET /api/publik/ruang/{KODE}` | Apakah kode ada, apakah mode nomor absen aktif, dan mode nama awal ruang (JS-14); dibaca dari D1 tanpa memanggil ruang (JS-03) | Umum, dibatasi frekuensinya |
 | `GET /api/ruang/pilihan`; `POST /api/ruang/{id}/kelola` | Paket aktif untuk dialog ruang baru; kunci, buka kunci, keluarkan, dan tutup dari konsol (JS-10), kode masuk ulang (JS-16b; jawaban `kode` dan `berlakuSampai`, log audit `ruang.kode_masuk_ulang` tanpa kode), serta ganti nama dan ganti semua nama (JS-14) | Admin, guru (miliknya) |
 | `/api/uji/ruang/{KODE}/statistik` · `/putuskan` · `/kejadian` · `/pindahkan` · `/pengaman` | Kait uji lokal (JS-07, JS-08); hanya di `lokal`, 404 di lingkungan lain. Pengganti kait ruang coba sejak JS-10 | Uji |
@@ -872,6 +885,7 @@ Sejak JS-22, lingkungan uji menetapkan `observability` di `wrangler.jsonc`: Work
 | CSRF | `SameSite=Lax`, tajuk `X-Jejak`, dan pemeriksaan `Origin` |
 | Menebak sandi | Pembatas percobaan, sandi minimal 12 karakter, hash berkunci tambahan |
 | Kebocoran basis data | Hanya hash sandi dan hash token yang tersimpan; nama lengkap siswa tidak diminta |
+| Kode latihan bocor atau dipakai untuk membanjiri server (JS-28) | Batas sesi per kode per hari, batas harian dan serentak per lingkungan, `Origin`, pembatas `BATAS_LATIHAN`, masa hidup sesi, dan anggaran alarm JS-22; guru mencabut kode dari konsol; tidak ada data siswa yang tersimpan sehingga kebocoran tidak membuka data |
 | Nama tidak pantas atau nama asli di ruang nama buatan siswa | Penyaring di server dengan daftar kata yang tidak dikirim ke HP, jawaban galat yang umum, batas lima penolakan, sidik nama yang diganti guru, Ganti nama dan Ganti semua nama dari konsol dan layar kelas, pemberitahuan privasi, dan penghapusan otomatis sesudah 365 hari (JS-14) |
 
 ### 12.2 Tajuk keamanan
@@ -890,6 +904,7 @@ Rincian di PRD bagian 13. Ketentuan teknisnya:
 - Rekap pribadi (JS-11) hanya dikirim lewat sambungan pemain itu dan hanya disimpan di memori tab; HP tidak menyimpannya di `localStorage`. Kalimat refleksi ditulis siswa di buku, tidak di HP. CSV dibuat saat diminta dan tidak disimpan di server.
 - Pemicu harian menghapus ruang, peserta, dan jawaban yang melewati masa simpan (365 hari, dibangun di JS-14; bisa diatur di JS-19), juga sesi dan catatan pembatas yang kedaluwarsa.
 - Pengaturan pemain di `sessionStorage` (JS-14) tidak memuat data pribadi dan hilang saat tab ditutup.
+- Latihan sendiri (JS-28) tidak menyimpan hasil, nama, atau avatar. D1 hanya menyimpan kode latihan dan satu baris per sesi tanpa data pemain, yang dihapus pemicu harian 30 hari sesudah kodenya berakhir atau dicabut. Pemicu yang sama menandai sesi yang lebih tua dari 1 jam dan belum ditutup sebagai ditutup.
 
 ## 13. Kinerja, kapasitas, dan biaya
 
@@ -969,6 +984,20 @@ Diperiksa terhadap dokumentasi resmi Cloudflare (halaman *Pricing* Workers 18 No
 - Uji beban jarak jauh berjalan di mesin GitHub lewat alur kerja "Jejak: uji beban" (gratis untuk repositori publik), dengan perkiraan biaya dari `scripts/jejak-setara/biaya-beban.mjs`: satu putaran lengkap (uji singkat, 1 × 50, 10 × 50 serentak, dan 1 × 100 bot, masing-masing 15 menit) sekitar 25% kuota permintaan Durable Object sebulan, tanpa biaya di luar langganan selama kuota belum habis. Hasil 23 November 2026 ([laporan JS-15](tests/JS-15-hasil.md)): satu ruang 50 pemain sekitar 21.500 permintaan per sesi 15 menit, satu ruang 100 pemain sekitar 29.000, dan 10 ruang × 50 pemain sekitar 214.000–219.000; Errors 0, CPU tertinggi sekitar 48 ms dari batas 1.000 ms, dan Billable usage US$0,00 sesudah sekitar 57% kuota permintaan Durable Object bulan itu terpakai.
 - Cadangan lonjakan pesan per sambungan 200 (D-7 a): jaringan yang tersendat bisa mengirim belasan detik gerak sekaligus, dan cadangan 40 memutus HP yang jujur dengan kode 1008.
 
+### 13.6 Latihan sendiri (JS-28)
+
+Diukur di Plan JS-28 (14 Desember 2026) dengan satu bot di Worker lokal: 8,48 pesan naik per detik, 0,06 MB turun per 15 menit, dan Durable Object aktif selama ronde ditambah sekitar 20 detik.
+
+| Sesi | Permintaan Durable Object | Durasi |
+|---|---|---|
+| 5 menit | ±132 | ±40 GB-detik |
+| 10 menit | ±259 | ±78 GB-detik |
+| 10 menit dengan jeda terpanjang 5 menit | ±262 | ±115 GB-detik (jeda dengan HP tersambung ikut dihitung karena `ping` setiap 5 detik) |
+
+- Di luar kuota, satu sesi 10 menit sekitar US$0,001 (±Rp 18). Sesudah perkiraan 100 sesi kelas, kuota durasi bulanan masih cukup untuk sekitar 4.900 latihan 10 menit.
+- Hitungan terburuk dengan `LATIHAN_HARIAN_MAKS` produksi 120: 3.600 sesi sebulan, semuanya 10 menit dengan jeda terpanjang, menambah sekitar US$0,5. Di atas sekitar 180 sesi per hari, hitungan terburuk melewati peringatan anggaran 3 USD.
+- Ringkasan admin di halaman Latihan (JS-28, P-11) menjumlahkan `pemakaian_json` sesi 30 hari terakhir untuk memantau angka ini.
+
 ## 14. Pengujian
 
 | Lapisan | Alat | Cakupan |
@@ -997,9 +1026,9 @@ Ambang kinerja otomatis sejak JS-08 (AC-19), dari histogram waktu gambar di ukur
 
 ## 16. Integrasi dengan Ruang Setara
 
-- Galeri mendapat satu tautan "Main Jejak Setara" ke alamat Jejak Setara. Ini satu-satunya perubahan pada kode galeri dan memerlukan persetujuan pemilik proyek (keputusan terbuka KT-08 PRD).
-- Karena alamatnya berbeda situs, tautan ini menjadi pengecualian dari aturan "path relatif" Sehari Setara. Alamatnya disimpan di satu konstanta.
-- Sejak JS-16c, layar judul Sehari Setara punya tautan "Main bersama kelas di Jejak Setara" di bawah kalimat pengantar, dengan alamat dari konstanta `ALAMAT_JEJAK_SETARA` di `app/tautan-jejak-setara.ts` (Architecture Sehari Setara 11). Tautan galeri menyusul di JS-16d dan memakai konstanta yang sama.
+- Rencana awal: galeri mendapat satu tautan "Main Jejak Setara" ke alamat Jejak Setara (KT-08 PRD). Rencana ini tidak dikerjakan, karena JS-16d dibatalkan pemilik proyek pada 13 Desember 2026; kode galeri tidak berubah.
+- Karena alamat Jejak Setara berbeda situs, tautan dari Sehari Setara menjadi pengecualian dari aturan "path relatif" Sehari Setara. Alamatnya disimpan di satu konstanta.
+- Sejak JS-16c, layar judul Sehari Setara punya tautan "Main bersama kelas di Jejak Setara" di bawah kalimat pengantar, dengan alamat dari konstanta `ALAMAT_JEJAK_SETARA` di `app/tautan-jejak-setara.ts` (Architecture Sehari Setara 11). Tautan galeri semula direncanakan di JS-16d dan memakai konstanta yang sama, tetapi JS-16d dibatalkan pemilik proyek pada 13 Desember 2026, sehingga galeri tidak diubah.
 
 ## 17. Konvensi kode
 
