@@ -1653,6 +1653,19 @@ body {
   justify-content: center;
 }
 
+/* JS-27 T-2: jarak 8 px antara teks pernyataan dan dua tombol kelompoknya, agar bingkai fokus (4 px dengan jarak 2 px)
+   tidak menutup teks. Di tampilan ringkas, jarak "Pernyataan {i} dari 4" ke pernyataan berkurang 6 px sebagai
+   penyeimbang, sehingga tinggi isi hanya bertambah 2 px. */
+.js-baris-kelompok {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.js-dialog[data-ringkas="ya"] .js-kelompok-ke + .js-baris-kelompok {
+  margin-top: -6px;
+}
+
 .js-tanda-petunjuk {
   margin-left: 6px;
   padding: 0 4px;
