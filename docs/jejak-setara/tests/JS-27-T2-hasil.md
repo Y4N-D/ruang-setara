@@ -4,7 +4,7 @@ Spesifikasi: [`specs/JS-27-variasi-jawaban.md`](../specs/JS-27-variasi-jawaban.m
 
 Lingkungan: Linux, dua inti CPU, Node 22.23.5, pnpm 11.25.0, wrangler 4.92.0, dan Google Chrome sebagai Chromium Playwright (`JEJAK_CHROMIUM`).
 
-**Keputusan: Lulus.** AC-22 sampai AC-25 lulus di mesin agen. AC-26 menunggu pemeriksaan pemilik proyek di konsol uji.
+**Keputusan: Lulus.** AC-22 sampai AC-25 lulus di mesin agen. AC-26 diperiksa pemilik proyek di konsol uji, yang lalu membalas `Diterima: JS-27 T-2` (16 Desember 2026, commit `8da1690`).
 
 | Kriteria | Hasil | Bukti |
 |---|---|---|
@@ -12,7 +12,7 @@ Lingkungan: Linux, dua inti CPU, Node 22.23.5, pnpm 11.25.0, wrangler 4.92.0, da
 | AC-23 Tanpa gulir baru | Lulus | Gulir 0 px di kelima ukuran untuk isi sebenarnya dan isi terpanjang. Uji JS-27b: `GULIR_JS27B_SEMUA` sama dengan sebelum T-2 (Kelompokkan 0 px di semua ukuran, termasuk 610 × 343 dengan baris arahan; Pilih beberapa isi terpanjang tetap 2 px di 640 × 360 dan 610 × 343) |
 | AC-24 Yang lain tidak berubah | Lulus | Di tampilan ringkas, jarak "Pernyataan {i} dari 4" ke pernyataan 2 px. `git diff` hanya menambah dua aturan CSS T-2; aturan bingkai fokus yang ada tidak berubah. Uji ujung ke ujung JS-27a sampai JS-27d (`variasi-jawaban*.uji.ts`) lulus tanpa diubah |
 | AC-25 Perintah dan anggaran | Lulus | Lihat "Perintah yang dijalankan" dan "Anggaran ukuran". Galeri `build:pages` identik byte (178 berkas) |
-| AC-26 Pemeriksaan pemilik proyek | Menunggu pemilik proyek | Sesudah "Jejak: uji" hijau: pratinjau K-47 atau K-49 di konsol uji di laptop, Tab sampai tombol kelompok pertama berbingkai kuning, dan teks pernyataan A terbaca utuh |
+| AC-26 Pemeriksaan pemilik proyek | Lulus | Dikonfirmasi pemilik proyek dengan `Diterima: JS-27 T-2` (16 Des 2026). Sesudah "Jejak: uji" hijau: pratinjau K-47 atau K-49 di konsol uji di laptop, Tab sampai tombol kelompok pertama berbingkai kuning, dan teks pernyataan A terbaca utuh |
 
 ## Perintah yang dijalankan dan hasilnya
 
@@ -83,4 +83,4 @@ Tidak ada temuan baru. Catatan:
 
 ## Keputusan: Lulus
 
-AC-26 diperiksa pemilik proyek sesudah "Jejak: uji" hijau, lalu dibalas `Diterima: JS-27 T-2`.
+Semua kriteria lulus. Pemilik proyek mem-push hasil Build sebagai commit `8da1690`, memeriksa AC-26, lalu membalas `Diterima: JS-27 T-2` (16 Desember 2026).
