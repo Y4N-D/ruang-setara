@@ -27,7 +27,7 @@ Status fitur dari backlog di `docs/jejak-setara/AGENTS.md` bagian 5. Setiap fitu
 | JS-24 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 berhasil di HP sungguhan pemilik proyek (iQOO 15R, Google Chrome; dilaporkan 13 Des 2026). Temuan 1 (lapisan jeda) diterima pemilik proyek (28 Nov 2026, pilihan a). Masuk rilis v1.2, terpasang di produksi 28 Nov 2026 (dilaporkan 13 Des 2026; `/api/sehat` produksi menjawab `"tambahan":1` pada 12 Des 2026) | [JS-24-kontrol-sentuh.md](specs/JS-24-kontrol-sentuh.md) | [JS-24-hasil.md](tests/JS-24-hasil.md), lulus; Temuan 1 (lapisan jeda) diterima pemilik proyek (pilihan a), Temuan 2 (uji waktu di mesin agen) dicatat |
 | JS-25 | Selesai (12 Des 2026). "Jejak: uji" hijau untuk commit `77f083d` dan `2c19ebf`; AC-15 (ronde 5 menit dari konsol sampai rekap) berhasil. Temuan 1 (rekap sekitar 1 detik sesudah 00:00) dicatat sebagai pilihan a, karena JS-25 diterima tanpa permintaan perubahan. Masuk rilis v1.2, terpasang di produksi 28 Nov 2026 (dilaporkan 13 Des 2026), dan dipakai di uji coba kelas 4 Des 2026 | [JS-25-ronde-5-menit.md](specs/JS-25-ronde-5-menit.md) | [JS-25-hasil.md](tests/JS-25-hasil.md), lulus |
 | JS-27 | **Selesai (13 Des 2026; `Diterima: JS-27`)**: "Jejak: uji" hijau untuk commit `4523af8`, dan AC-19 untuk ketujuh bentuk serta T-1 berhasil di HP iQOO 15R dengan Google Chrome (dilaporkan pemilik proyek 13 Des 2026). Rilis v1.3 kini menunggu naskah K-41 sampai K-56 dan semai tambahan kedua dari Sesi B (PB-2); syarat uji coba kelas sudah terpenuhi (uji coba 4 Des 2026). Sebelumnya: Disetujui (12 Des 2026, `Setuju: JS-27` dengan semua usulan a dan KT-20 a); dua perubahan Plan disetujui 12 Des 2026 (`Setuju: perubahan JS-27`, usulan 16–19 dan 22–28 = a: tujuh bentuk, dibangun sebagai JS-27a sampai JS-27d). Spesifikasi [`specs/JS-27-variasi-jawaban.md`](specs/JS-27-variasi-jawaban.md) disetujui 12 Des 2026 (`Spesifikasi disetujui: JS-27`, D-1 sampai D-4 = a). JS-27a (Dua pilihan dan Pilih kalimat) dibangun dan diuji 12 Des 2026; JS-27b (Pilih beberapa dan Kelompokkan) dan JS-27c (Urutkan dan Pasangkan) dibangun dan diuji 13 Des 2026. Temuan ketiganya diterima 13 Des 2026 (`Diterima: JS-27a, JS-27b, JS-27c`, semua saran a). Ketiganya menunggu "Jejak: uji" dan AC-19. Tambahan T-1 (teks urutan pilihan untuk bentuk yang tidak diacak) disetujui 13 Des 2026 (D-5 = a). JS-27d (Susun kata) dibangun dan diuji bersama T-1 pada 13 Des 2026; temuannya diterima 13 Des 2026 (`Diterima: JS-27d`, semua saran a). Keempat bagian menunggu "Jejak: uji" dan AC-19. Keempat bagian kini sudah dibangun; rilis v1.3 sesudah uji coba kelas ([`rilis/v1.3.md`](rilis/v1.3.md)). Rencana di bagian "Plan JS-27", "Build dan Test JS-27a" sampai "Build dan Test JS-27d" di akhir dokumen ini | [JS-27-variasi-jawaban.md](specs/JS-27-variasi-jawaban.md) | [JS-27a-hasil.md](tests/JS-27a-hasil.md), [JS-27b-hasil.md](tests/JS-27b-hasil.md), [JS-27c-hasil.md](tests/JS-27c-hasil.md), dan [JS-27d-hasil.md](tests/JS-27d-hasil.md), lulus dengan catatan; AC-19 lulus 13 Des 2026 |
-| JS-28 | Disetujui (14 Des 2026, `Setuju: JS-28`, usulan 1 sampai 14 = a; KT-21 dijawab `1a 2b 3a 4a 5a 6a`). Spesifikasi ditulis 14 Des 2026 dan menunggu `Spesifikasi disetujui: JS-28` beserta D-1 sampai D-8. Build JS-28a lalu JS-28b dimulai sesudah v1.3 dirilis; rilis v1.4. Rencana di bagian "Plan JS-28" dan "Specify JS-28" di akhir dokumen ini | [JS-28-mode-solo.md](specs/JS-28-mode-solo.md) | Belum |
+| JS-28 | Disetujui (14 Des 2026, `Setuju: JS-28`, usulan 1 sampai 14 = a; KT-21 dijawab `1a 2b 3a 4a 5a 6a`). Spesifikasi disetujui 16 Des 2026 (`Spesifikasi disetujui: JS-28`, D-1 sampai D-8 = a). Build JS-28a lalu JS-28b dimulai sesudah v1.3 dirilis; rilis v1.4. Rencana di bagian "Plan JS-28" dan "Specify JS-28" di akhir dokumen ini | [JS-28-mode-solo.md](specs/JS-28-mode-solo.md) | Belum |
 
 ## Backlog
 
@@ -3510,7 +3510,7 @@ Ditulis Sesi A di chat JS-28 (Bagian 1, sebelum Plan JS-28), dari salinan `main`
 
 ## Plan JS-28 — Mode solo ("Latihan sendiri")
 
-- Status: Disetujui (14 Des 2026, `Setuju: JS-28`, usulan 1 sampai 14 = a). Spesifikasi ditulis 14 Des 2026 dan menunggu `Spesifikasi disetujui: JS-28` (bagian "Specify JS-28" di bawah). Sebelumnya: Direncanakan (14 Des 2026).
+- Status: Disetujui (14 Des 2026, `Setuju: JS-28`, usulan 1 sampai 14 = a). Spesifikasi disetujui 16 Des 2026 (`Spesifikasi disetujui: JS-28`, D-1 sampai D-8 = a; bagian "Specify JS-28" di bawah). Build menunggu rilis v1.3. Sebelumnya: Direncanakan (14 Des 2026).
 - Memenuhi: PRD 17 "Nanti (P2): mode latihan mandiri tanpa ruang", diusulkan menjadi kebutuhan baru JFR-58 sampai JFR-62 (P1, rilis v1.4; usulan 12). Mengubah PRD 4, 6, 13, 14, 17, dan 20 (KT-21) di Specify.
 - Bergantung pada: JS-27 (rilis v1.3). Plan dan Specify boleh berjalan sekarang; Build dimulai sesudah v1.3 dirilis (keputusan pemilik proyek, 13 Des 2026).
 - File yang dibuat/diubah: lihat "Berkas" di bawah.
@@ -3739,3 +3739,20 @@ Perubahan PRD lain di Specify: 4 (pemakaian di luar kelas), 6 (alur latihan), 13
 - Langkah berikutnya:
   1. Pemilik proyek meninjau spesifikasi dan D-1 sampai D-8, lalu membalas `Spesifikasi disetujui: JS-28` (boleh dengan pilihan lain, misalnya `Spesifikasi disetujui: JS-28, D-3b`).
   2. Build JS-28a dimulai di chat ini sesudah v1.3 dirilis, dari ZIP atau folder repositori terbaru.
+
+### Gerbang 2 JS-28 (16 Des 2026)
+
+- Pemilik proyek membalas `Spesifikasi disetujui: JS-28` (16 Des 2026). Semua DRAF memakai saran (a):
+  - D-1 "Latihan sendiri";
+  - D-2 5 menit sudah terpilih;
+  - D-3 hari berganti pukul 00.00 WITA;
+  - D-4 ringkasan pemakaian 30 hari untuk admin;
+  - D-5 ruang latihan ditutup 5 menit sesudah rekap;
+  - D-6 "Latihan lagi" mempertahankan pilihan;
+  - D-7 baris kode dan sesi dihapus 30 hari sesudah kode berakhir atau dicabut;
+  - D-8 tombol masa berlaku 1, 3, 7, dan 14 hari.
+- Spesifikasi `specs/JS-28-mode-solo.md` berstatus disetujui dan menjadi acuan Build. Perubahan sesudah ini dicatat sebagai penyimpangan di laporan uji (AGENTS 4.4).
+- Keadaan saat disetujui: `main` di `dd894d1`. Sesi B sudah menyelesaikan PB-2 (naskah K-41 sampai K-56 dan semai tambahan kedua, `0dfacc6`). Rilis v1.3 belum dijalankan (`rilis/v1.3.md`: belum dirilis).
+- Langkah berikutnya:
+  1. Pemilik proyek menyelesaikan langkah "Sebelum rilis" di `rilis/v1.3.md`, membalas `Rilis: v1.3`, lalu menjalankan "Jejak: produksi".
+  2. Pemilik proyek kembali ke chat JS-28 untuk Build JS-28a, dengan ZIP repositori terbaru atau folder repositori lokal.

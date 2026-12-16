@@ -1,6 +1,6 @@
 # JS-28 — Mode solo ("Latihan sendiri")
 
-Status: **Spesifikasi ditulis (14 Des 2026)**. Menunggu `Spesifikasi disetujui: JS-28` beserta pilihan DRAF D-1 sampai D-8. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis.
+Status: **Disetujui (16 Des 2026, `Spesifikasi disetujui: JS-28`; D-1 sampai D-8 = a)**. Spesifikasi ditulis 14 Des 2026. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis.
 
 ## Ringkasan
 
@@ -536,6 +536,9 @@ Tidak ada aset baru. Yang dipakai ulang: ikon avatar A-09, `ikon_suara_*`, ikon 
 - Tautan galeri (JS-16d dibatalkan).
 
 ## DRAF untuk ditinjau pemilik proyek
+
+Keputusan (16 Des 2026): semua DRAF memakai pilihan (a).
+
 
 | Kode | Pertanyaan | (a, saran) | Alternatif |
 |---|---|---|---|
