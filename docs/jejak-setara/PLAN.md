@@ -3473,6 +3473,29 @@ Ditulis Sesi A di chat rilis v1.3 (mode folder lokal), di atas `main` commit `91
   2. Pemilik proyek menjalankan langkah 2 sampai 5 "Sebelum rilis" di `rilis/v1.3.md` di lingkungan uji.
   3. Pemilik proyek membalas `Rilis: v1.3`, lalu menjalankan "Jejak: produksi" di luar jam pelajaran.
 
+### Plan Tambahan T-2: jarak bingkai fokus Kelompokkan (16 Des 2026)
+
+Ditulis Sesi A di chat rilis v1.3, di atas `main` commit `dafaa2c`, sesudah pemilik proyek memilih memperbaiki temuan butir 33 `naskah/STATUS.md` sebelum rilis ("Lanjut: perbaikan fokus", 16 Des 2026). Mengikuti pola Tambahan T-1: Plan dan spesifikasi kecil di [`specs/JS-27-variasi-jawaban.md`](specs/JS-27-variasi-jawaban.md), bagian "Tambahan T-2".
+
+- Status: **Spesifikasi (DRAF)**, menunggu `Spesifikasi disetujui: JS-27 T-2`.
+- Memenuhi: aturan wajib 10 AGENTS (fokus terlihat) tanpa menutup isi; P-25 dan Design System bagian Kelompokkan. Tidak ada JFR yang berubah.
+- Penyebab: teks pernyataan menempel langsung di atas dua tombol kelompok, sedangkan bingkai fokus (4 px dengan jarak 2 px) menjorok 6 px ke atas tombol.
+- Hasil percobaan (mesin agen, uji ujung ke ujung sementara di luar repositori):
+  - sebelum: bingkai menutup teks 6 px di 1280 × 720, 1024 × 768, 731 × 411, 640 × 360, dan 610 × 343. Di permainan, 1024 × 768 memakai tampilan ringkas;
+  - jarak 8 px di kedua tampilan tanpa penyeimbang: HP 610 × 343 perlu digulir 5 px pada kemunculan pertama (melanggar AC-5 JS-27b);
+  - jarak 8 px di tampilan penuh saja: semua uji JS-27b lulus, tetapi tampilan ringkas tetap tertutup 6 px;
+  - usulan (a): jarak 8 px di kedua tampilan dan penyeimbang 6 px di tampilan ringkas. Tidak ada yang tertutup di kelima ukuran, tidak ada gulir, dan uji JS-27b lulus tanpa diubah.
+- Usulan: D-6 di spesifikasi, (a) saran, (b) tampilan penuh saja, (c) bingkai di dalam tombol.
+- Berkas yang akan dibuat atau diubah saat Build: `app/jejak-setara/styles/jejak.css` (dua aturan), `e2e/jejak-setara/variasi-jawaban-t2.uji.ts` (baru), tangkapan layar `tests/JS-27-T2/` (baru), `tests/JS-27-T2-hasil.md` (baru), `Design_System.md`, `rilis/v1.3.md`, spesifikasi JS-27, dan dokumen ini.
+- Migrasi D1, pesan protokol, aset, dan dependensi baru: tidak ada.
+- Risiko: kecil. Perubahan hanya CSS untuk satu bentuk. Galeri dan Sehari Setara tidak tersentuh (`build:pages` diperiksa).
+- Ukuran: S.
+- Langkah berikutnya:
+  1. Pemilik proyek meng-commit spesifikasi dan catatan ini, lalu membalas `Spesifikasi disetujui: JS-27 T-2` (boleh dengan pilihan lain, misalnya `D-6b`).
+  2. Sesi A membangun dan menguji T-2, lalu menyerahkan hasilnya dengan tangkapan layar sebelum dan sesudah.
+  3. Pemilik proyek meng-commit Build, menunggu "Jejak: uji" hijau, memeriksa AC-26, lalu membalas `Diterima: JS-27 T-2`.
+  4. Rilis v1.3 dilanjutkan dengan langkah "Sebelum rilis" di `rilis/v1.3.md`.
+
 ## Pencatatan keputusan pemilik proyek (13 Des 2026)
 
 Ditulis Sesi A di chat JS-28 (Bagian 1, sebelum Plan JS-28), dari salinan `main` commit `2473ca1` (sesudah `4523af8`; `2473ca1` hanya mengubah `naskah/STATUS.md` milik Sesi B). Isinya hanya dokumen, dan semua data berasal dari jawaban pemilik proyek pada 13 Des 2026.
