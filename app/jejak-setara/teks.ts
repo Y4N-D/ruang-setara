@@ -237,6 +237,20 @@ export const TEKS = {
     RUANG_TIDAK_ADA: "Kode ruang tidak ditemukan. Periksa lagi kodenya.",
     LAYANAN_BERHENTI: "Layanan sedang dihentikan sementara. Coba lagi nanti.",
   },
+  // JS-28 (bagian "Teks yang tampil (final)"): galat latihan sendiri untuk pemain; dipakai server sejak JS-28a, layar
+  // latihan menyusul di JS-28b.
+  latihan: {
+    galat: {
+      LATIHAN_TIDAK_ADA: "Kode latihan tidak ditemukan atau sudah tidak berlaku. Tanyakan kepada gurumu.",
+      LATIHAN_BELUM_SIAP: "Latihan ini belum bisa dipakai. Beri tahu gurumu.",
+      LATIHAN_KODE_PENUH: "Kode latihan ini sudah mencapai batas hari ini. Coba lagi besok.",
+      LATIHAN_PENUH: "Latihan sedang penuh hari ini. Coba lagi besok.",
+      LATIHAN_SIBUK: "Sedang banyak yang berlatih. Coba lagi beberapa menit lagi.",
+      LATIHAN_MATI: "Latihan sendiri sedang tidak tersedia. Coba lagi nanti.",
+      LATIHAN_GAGAL: "Latihan gagal dimulai. Coba lagi.",
+      LATIHAN_BERAKHIR: "Latihan ini sudah berakhir.",
+    },
+  },
   // JS-22 (P-8 sampai P-10): layar berhenti di HP pemain.
   berhenti: {
     layananJudul: "Layanan berhenti sementara",

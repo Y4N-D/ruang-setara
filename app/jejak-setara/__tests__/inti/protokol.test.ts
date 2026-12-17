@@ -58,6 +58,7 @@ const PEMAIN_KE_SERVER: Record<string, [Pesan, Pesan]> = {
   pakai_skill: [pesan("pakai_skill", { skill: "petunjuk", kejadianId: "K-13" }), pesan("pakai_skill", { skill: "terbang" })],
   ambil_kotak: [pesan("ambil_kotak", { kotakId: "kotak-z1-1" }), pesan("ambil_kotak", { kotakId: huruf(33) })],
   ping: [pesan("ping", { tKlien: 123456.7, rttMs: 42 }), pesan("ping", { tKlien: -1 })],
+  latihan: [pesan("latihan", { aksi: "jeda" }), pesan("latihan", { aksi: "mulai" })], // JS-28 (P-43)
   minta_nama: [pesan("minta_nama"), pesan("minta_nama", { nama: "Kancil Jingga" })],
 };
 
@@ -332,7 +333,7 @@ describe("versi dan daftar pesan (P-33 sampai P-37)", () => {
     const tipe = (s: { optionsMap: Map<unknown, unknown> } | { innerType: () => { optionsMap: Map<unknown, unknown> } }) =>
       [...("optionsMap" in s ? s : s.innerType()).optionsMap.keys()].map(String).sort();
     expect(tipe(skemaPemain)).toEqual(
-      ["halo", "pilih_identitas", "minta_nama", "gerak", "periksa", "kunci_1", "kunci_2", "tutup_dialog", "pakai_skill", "ambil_kotak", "ping"].sort(),
+      ["halo", "pilih_identitas", "minta_nama", "gerak", "periksa", "kunci_1", "kunci_2", "tutup_dialog", "pakai_skill", "ambil_kotak", "ping", "latihan"].sort(), // latihan: JS-28
     );
     expect(tipe(skemaKelas)).toEqual(
       ["halo", "mulai", "jeda", "lanjut", "tambah_waktu", "akhiri", "kunci_ruang", "keluarkan", "pembahasan", "tutup_ruang", "ganti_nama", "ganti_semua_nama"].sort(),
@@ -498,13 +499,14 @@ describe("batas nilai (P-34 sampai P-38)", () => {
     expect(lolos(skemaServerPemain, kartu({ rujukan: ["a", "b", "c", "d", "e"] }))).toBe(false);
   });
 
-  it("pengaturan ruang: skill tidak ganda, batas pemain 2–100 (JS-03, C-8)", () => {
+  it("pengaturan ruang: skill tidak ganda, batas pemain 1–100 (JS-03, C-8; 1 hanya ruang latihan sejak JS-28 P-40)", () => {
     const [datang] = SERVER_KE_PEMAIN.selamat_datang;
     const atur = (ubah: Pesan) => dengan(datang, { pengaturan: { ...PENGATURAN, ...ubah } });
     expect(lolos(skemaServerPemain, atur({ skillAktif: [] }))).toBe(true);
     expect(lolos(skemaServerPemain, atur({ skillAktif: ["lari", "lari"] }))).toBe(false);
     expect(lolos(skemaServerPemain, atur({ batasPemain: 100 }))).toBe(true);
-    expect(lolos(skemaServerPemain, atur({ batasPemain: 1 }))).toBe(false);
+    expect(lolos(skemaServerPemain, atur({ batasPemain: 1 }))).toBe(true);
+    expect(lolos(skemaServerPemain, atur({ batasPemain: 0 }))).toBe(false);
     expect(lolos(skemaServerPemain, atur({ batasPemain: 101 }))).toBe(false);
   });
 

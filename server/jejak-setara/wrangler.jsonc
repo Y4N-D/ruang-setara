@@ -10,7 +10,8 @@
   "ratelimits": [
     { "name": "BATAS_PUBLIK", "namespace_id": "3001", "simple": { "limit": 300, "period": 60 } },
     { "name": "BATAS_WS", "namespace_id": "3002", "simple": { "limit": 300, "period": 60 } },
-    { "name": "BATAS_MASUK", "namespace_id": "3003", "simple": { "limit": 100, "period": 60 } }
+    { "name": "BATAS_MASUK", "namespace_id": "3003", "simple": { "limit": 100, "period": 60 } },
+    { "name": "BATAS_LATIHAN", "namespace_id": "3004", "simple": { "limit": 300, "period": 60 } }
   ],
   "triggers": { "crons": ["0 19 * * *"] },
   "vars": {
@@ -20,12 +21,14 @@
     "KUNCI_IP": "lokal-kunci-ip-bukan-rahasia",
     "KUNCI_ADMIN": "lokal-kunci-admin-bukan-rahasia",
     "KUNCI_TIKET": "lokal-kunci-tiket-bukan-rahasia",
-    "RUANG_AKTIF_MAKS": "1000"
+    "RUANG_AKTIF_MAKS": "1000",
+    "LATIHAN_HARIAN_MAKS": "1000",
+    "LATIHAN_AKTIF_MAKS": "1000"
   },
   "env": {
     "uji": {
       "name": "jejak-setara-uji",
-      "vars": { "LINGKUNGAN": "uji", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "12" },
+      "vars": { "LINGKUNGAN": "uji", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "12", "LATIHAN_HARIAN_MAKS": "30", "LATIHAN_AKTIF_MAKS": "10" },
       "limits": { "cpu_ms": 1000 },
       "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
       "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangJejak" }] },
@@ -33,12 +36,13 @@
       "ratelimits": [
         { "name": "BATAS_PUBLIK", "namespace_id": "3101", "simple": { "limit": 300, "period": 60 } },
         { "name": "BATAS_WS", "namespace_id": "3102", "simple": { "limit": 300, "period": 60 } },
-        { "name": "BATAS_MASUK", "namespace_id": "3103", "simple": { "limit": 10, "period": 60 } }
+        { "name": "BATAS_MASUK", "namespace_id": "3103", "simple": { "limit": 10, "period": 60 } },
+        { "name": "BATAS_LATIHAN", "namespace_id": "3104", "simple": { "limit": 30, "period": 60 } }
       ]
     },
     "produksi": {
       "name": "jejak-setara",
-      "vars": { "LINGKUNGAN": "produksi", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "20" },
+      "vars": { "LINGKUNGAN": "produksi", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "20", "LATIHAN_HARIAN_MAKS": "120", "LATIHAN_AKTIF_MAKS": "40" },
       "limits": { "cpu_ms": 1000 },
       "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
       "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangJejak" }] },
@@ -46,7 +50,8 @@
       "ratelimits": [
         { "name": "BATAS_PUBLIK", "namespace_id": "3201", "simple": { "limit": 300, "period": 60 } },
         { "name": "BATAS_WS", "namespace_id": "3202", "simple": { "limit": 300, "period": 60 } },
-        { "name": "BATAS_MASUK", "namespace_id": "3203", "simple": { "limit": 10, "period": 60 } }
+        { "name": "BATAS_MASUK", "namespace_id": "3203", "simple": { "limit": 10, "period": 60 } },
+        { "name": "BATAS_LATIHAN", "namespace_id": "3204", "simple": { "limit": 30, "period": 60 } }
       ]
     }
   }

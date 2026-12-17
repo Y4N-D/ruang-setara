@@ -17,10 +17,10 @@ async function masuk(kode: string, avatar = 0, port = 4320) {
 }
 
 describe("migrasi D1 (AC-1)", () => {
-  it("13 tabel, kunci asing bersih, CHECK aktif, dan menjalankan ulang tidak menerapkan apa pun", () => {
+  it("15 tabel (latihan dan latihan_sesi sejak JS-28), kunci asing bersih, CHECK aktif, dan menjalankan ulang tidak menerapkan apa pun", () => {
     const tabel = d1<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name").map((r) => r.name);
     expect(tabel).toEqual(
-      ["batas_masuk", "d1_migrations", "jawaban", "kejadian", "kejadian_versi", "log_audit", "paket", "paket_kejadian", "pengaturan", "pengguna", "peserta", "ruang", "rujukan", "sesi"].sort(),
+      ["batas_masuk", "d1_migrations", "jawaban", "kejadian", "kejadian_versi", "latihan", "latihan_sesi", "log_audit", "paket", "paket_kejadian", "pengaturan", "pengguna", "peserta", "ruang", "rujukan", "sesi"].sort(),
     );
     expect(d1("PRAGMA foreign_key_check")).toEqual([]);
     expect(() => d1("INSERT INTO ruang (id, kode, label_kelas, pengaturan_json, benih, status, do_id, dibuat_pada) VALUES ('x', 'AAAAA', 'x', '{}', 1, 'salah', 'd', 1)")).toThrow();

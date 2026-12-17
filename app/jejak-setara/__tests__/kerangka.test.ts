@@ -44,7 +44,7 @@ describe("Worker kerangka", () => {
     const jawaban = await minta("/api/sehat");
     expect(jawaban.status).toBe(200);
     periksaTajukJson(jawaban);
-    expect(await jawaban.text()).toBe(`{"ok":true,"protokol":${PROTOKOL_VERSI},"tambahan":2,"lingkungan":"lokal"}`); // JS-25 (P-8); tambahan 2 sejak JS-27 (P-44)
+    expect(await jawaban.text()).toBe(`{"ok":true,"protokol":${PROTOKOL_VERSI},"tambahan":3,"lingkungan":"lokal"}`); // JS-25 (P-8); tambahan 2 sejak JS-27 (P-44), 3 sejak JS-28 (P-44)
   });
 
   it.each(["POST", "PUT", "DELETE"])("%s /api/sehat menjawab 405 dengan Allow: GET (AC-4)", async (metode) => {
@@ -160,6 +160,7 @@ describe("Teks dan halaman", () => {
         ...Object.keys(kunciJs18().pemain),
         ...Object.keys(kunciJs25().pemain),
         ...Object.keys(kunciJs27a().pemain),
+        "latihan", // JS-28 (diperiksa di describe JS-28a)
       ]),
     ).toEqual({
       judulTabPemain: "Jejak Setara",
@@ -478,6 +479,8 @@ describe("Teks dan halaman", () => {
         ...Object.keys(kunciJs18().konsol),
         ...Object.keys(kunciJs25().konsol),
         ...Object.keys(kunciJs27a().konsol),
+        "latihan", // JS-28 (diperiksa di describe JS-28a)
+        "menu.latihan",
       ]),
     ).toEqual({
       merek: "Jejak Setara",
@@ -721,7 +724,8 @@ describe("Token dan tajuk", () => {
       "ratelimits": [
         { "name": "BATAS_PUBLIK", "namespace_id": "3001", "simple": { "limit": 300, "period": 60 } },
         { "name": "BATAS_WS", "namespace_id": "3002", "simple": { "limit": 300, "period": 60 } },
-        { "name": "BATAS_MASUK", "namespace_id": "3003", "simple": { "limit": 100, "period": 60 } }
+        { "name": "BATAS_MASUK", "namespace_id": "3003", "simple": { "limit": 100, "period": 60 } },
+        { "name": "BATAS_LATIHAN", "namespace_id": "3004", "simple": { "limit": 300, "period": 60 } }
       ],
       "triggers": { "crons": ["0 19 * * *"] },
       "vars": {
@@ -731,12 +735,14 @@ describe("Token dan tajuk", () => {
         "KUNCI_IP": "lokal-kunci-ip-bukan-rahasia",
         "KUNCI_ADMIN": "lokal-kunci-admin-bukan-rahasia",
         "KUNCI_TIKET": "lokal-kunci-tiket-bukan-rahasia",
-        "RUANG_AKTIF_MAKS": "1000"
+        "RUANG_AKTIF_MAKS": "1000",
+        "LATIHAN_HARIAN_MAKS": "1000",
+        "LATIHAN_AKTIF_MAKS": "1000"
       },
       "env": {
         "uji": {
           "name": "jejak-setara-uji",
-          "vars": { "LINGKUNGAN": "uji", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "12" },
+          "vars": { "LINGKUNGAN": "uji", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "12", "LATIHAN_HARIAN_MAKS": "30", "LATIHAN_AKTIF_MAKS": "10" },
           "limits": { "cpu_ms": 1000 },
           "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
           "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangJejak" }] },
@@ -744,12 +750,13 @@ describe("Token dan tajuk", () => {
           "ratelimits": [
             { "name": "BATAS_PUBLIK", "namespace_id": "3101", "simple": { "limit": 300, "period": 60 } },
             { "name": "BATAS_WS", "namespace_id": "3102", "simple": { "limit": 300, "period": 60 } },
-            { "name": "BATAS_MASUK", "namespace_id": "3103", "simple": { "limit": 10, "period": 60 } }
+            { "name": "BATAS_MASUK", "namespace_id": "3103", "simple": { "limit": 10, "period": 60 } },
+            { "name": "BATAS_LATIHAN", "namespace_id": "3104", "simple": { "limit": 30, "period": 60 } }
           ]
         },
         "produksi": {
           "name": "jejak-setara",
-          "vars": { "LINGKUNGAN": "produksi", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "20" },
+          "vars": { "LINGKUNGAN": "produksi", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "20", "LATIHAN_HARIAN_MAKS": "120", "LATIHAN_AKTIF_MAKS": "40" },
           "limits": { "cpu_ms": 1000 },
           "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
           "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangJejak" }] },
@@ -757,7 +764,8 @@ describe("Token dan tajuk", () => {
           "ratelimits": [
             { "name": "BATAS_PUBLIK", "namespace_id": "3201", "simple": { "limit": 300, "period": 60 } },
             { "name": "BATAS_WS", "namespace_id": "3202", "simple": { "limit": 300, "period": 60 } },
-            { "name": "BATAS_MASUK", "namespace_id": "3203", "simple": { "limit": 10, "period": 60 } }
+            { "name": "BATAS_MASUK", "namespace_id": "3203", "simple": { "limit": 10, "period": 60 } },
+            { "name": "BATAS_LATIHAN", "namespace_id": "3204", "simple": { "limit": 30, "period": 60 } }
           ]
         }
       }
@@ -856,7 +864,9 @@ describe("JS-15: alur kerja Jejak: uji beban dan langkah anggaran ukuran (P-10 s
   it("sim:beban tidak mengirim tajuk CF-Connecting-IP ke Cloudflare (galat 1000 / 403, run uji beban #1, 23 Nov 2026)", () => {
     const sim = baca("scripts/jejak-setara/simulasi-beban.mjs");
     expect(sim).toContain('...(SASARAN === "lokal" ? { "CF-Connecting-IP": "10.66.0.1" } : {})');
-    expect(sim.match(/"CF-Connecting-IP"/g)).toHaveLength(3);
+    // JS-28 (P-90): yang keempat ada di simulasi latihan, yang hanya berjalan terhadap Worker lokal.
+    expect(sim.match(/"CF-Connecting-IP"/g)).toHaveLength(4);
+    expect(sim).toContain('if (LATIHAN > 0 && SASARAN !== "lokal") throw new Error("--latihan hanya untuk Worker lokal");');
     expect(sim).toContain('const tajuk = SASARAN === "lokal" ? { Origin: alamat, "CF-Connecting-IP"');
   });
 
@@ -1781,5 +1791,47 @@ describe("JS-27d: teks final (bagian Teks yang tampil (final) dan Tambahan T-1; 
     // Teks lama tetap untuk bentuk yang diacak.
     expect(ratakanTeks(TEKS)["pratinjau.pita"]).toBeTypeOf("string");
     expect(ratakanTeks(TEKS_KONSOL)["statistik.huruf"]).toBeTypeOf("string");
+  });
+});
+
+/**
+ * JS-28a: teks final yang dibangun bagian a (galat latihan pemain yang dipakai server, dan seluruh teks konsol), dari
+ * tabel "Teks yang tampil (final)" spesifikasi JS-28. Teks layar latihan pemain menyusul di JS-28b.
+ */
+function kunciJs28(): { pemain: Record<string, string>; konsol: Record<string, string> } {
+  const isi = baca("docs/jejak-setara/specs/JS-28-mode-solo.md");
+  const bagian = isi.slice(isi.indexOf("## Teks yang tampil (final)"), isi.indexOf("\n## Data, protokol"));
+  const potong = (dari: string, sampai: string) => bagian.slice(bagian.indexOf(dari), sampai ? bagian.indexOf(sampai) : undefined);
+  const baris = (teks: string) => teks.split("\n").map((b) => /^\| `?([^`|]+?)`?(?: \(isian\))? \| (.+) \|$/.exec(b)).filter((m): m is RegExpExecArray => m !== null);
+  const pemain: Record<string, string> = {};
+  for (const m of baris(potong("**Galat latihan untuk pemain", "**Panel Privasi"))) {
+    if (/^LATIHAN_/.test(m[1])) pemain[`latihan.galat.${m[1]}`] = m[2];
+  }
+  const konsol: Record<string, string> = {};
+  for (const m of baris(potong("**Konsol (`teks-konsol.ts`)**", "**Galat konsol"))) {
+    if (m[1] === "Kunci") continue;
+    if (m[1] === "Kolom") {
+      const nama = ["kode", "label", "paket", "guru", "berlakuSampai", "hariIni", "tujuhHari", "status", "aksi"];
+      m[2].split(" · ").forEach((t, i) => (konsol[`latihan.kolom.${nama[i]}`] = t));
+    } else if (m[1] === "latihan.status") {
+      const [aktif, berakhir, dicabut] = m[2].split(" · ");
+      Object.assign(konsol, { "latihan.status.aktif": aktif, "latihan.status.berakhir": berakhir, "latihan.status.dicabut": dicabut });
+    } else konsol[m[1]] = m[2];
+  }
+  for (const m of baris(potong("**Galat konsol", ""))) if (m[1] !== "Kode") konsol[`latihan.galat.${m[1]}`] = m[2];
+  return { pemain, konsol };
+}
+
+describe("JS-28a: teks final (bagian Teks yang tampil (final); AC-13)", () => {
+  it("TEKS.latihan.galat dan TEKS_KONSOL.latihan memuat tepat teks spesifikasi JS-28", () => {
+    const { pemain, konsol } = kunciJs28();
+    expect(Object.keys(pemain)).toHaveLength(8);
+    expect(Object.keys(konsol)).toHaveLength(55);
+    const datarPemain = ratakanTeks(TEKS);
+    const datarKonsol = ratakanTeks(TEKS_KONSOL);
+    expect(Object.keys(datarPemain).filter((k) => k.startsWith("latihan.")).sort()).toEqual(Object.keys(pemain).sort());
+    expect(Object.keys(datarKonsol).filter((k) => k.startsWith("latihan.") || k === "menu.latihan").sort()).toEqual(Object.keys(konsol).sort());
+    for (const [k, t] of Object.entries(pemain)) expect(datarPemain[k], k).toBe(t);
+    for (const [k, t] of Object.entries(konsol)) expect(datarKonsol[k], k).toBe(t);
   });
 });

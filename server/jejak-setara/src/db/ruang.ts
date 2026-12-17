@@ -63,6 +63,9 @@ const UPSERT_JAWABAN =
   "tingkat = excluded.tingkat, poin = excluded.poin, langkah1_pada = excluded.langkah1_pada, langkah2_pada = excluded.langkah2_pada";
 const UBAH_RUANG =
   "UPDATE ruang SET status = ?2, mulai_pada = COALESCE(?3, mulai_pada), selesai_pada = COALESCE(?4, selesai_pada) WHERE id = ?1";
+/** JS-28 (P-37): baris akhir sesi latihan; `ditutup_pada` yang sudah diisi pembersihan harian tidak ditimpa. */
+const UBAH_LATIHAN_SESI =
+  "UPDATE latihan_sesi SET selesai_pada = COALESCE(?2, selesai_pada), ditutup_pada = COALESCE(ditutup_pada, ?3), pemakaian_json = ?4 WHERE id = ?1";
 
 /**
  * Mengirim antrean kiriman dalam batch berisi paling banyak 50 pernyataan, menurut urutan masukan (ruang, peserta,
@@ -108,6 +111,10 @@ export async function kirimKeD1(db: D1Database, baris: readonly BarisKiriman[]):
             b.isi.peringkatAkhir,
             b.isi.dikeluarkan ? 1 : 0, // JS-11 (P-10): baris antrean lama tanpa tanda ini dikirim sebagai 0
           )
+      : b.jenis === "latihan_sesi"
+      ? db
+          .prepare(UBAH_LATIHAN_SESI)
+          .bind(b.isi.id, b.isi.selesaiPada, b.isi.ditutupPada, JSON.stringify({ ...(b.isi.pemakaian ?? {}), aktifMs: b.isi.aktifMs }))
       : db.prepare(UBAH_RUANG).bind(b.isi.ruangId, b.isi.status, b.isi.mulaiPada, b.isi.selesaiPada),
   );
   let ditulis = 0;

@@ -27,9 +27,9 @@ async function dasbor(): Promise<{ sesi: Pesan[]; ringkasan: { sesi: number; ses
 }
 
 describe("JS-25: ronde 5 menit di server", () => {
-  it("/api/sehat memuat tambahan protokol (1 sejak JS-25, 2 sejak JS-27), dan protokol tetap 6 (P-8)", async () => {
+  it("/api/sehat memuat tambahan protokol (1 sejak JS-25, 2 sejak JS-27, 3 sejak JS-28), dan protokol tetap 6 (P-8)", async () => {
     const j = await fetch(`${B}/api/sehat`);
-    expect(await j.json()).toEqual({ ok: true, protokol: 6, tambahan: 2, lingkungan: "lokal" });
+    expect(await j.json()).toEqual({ ok: true, protokol: 6, tambahan: 3, lingkungan: "lokal" });
     expect(V).toBe(6);
   });
 

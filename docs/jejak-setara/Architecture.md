@@ -386,7 +386,7 @@ Disimpan di SQLite milik Durable Object, sehingga tetap ada bila objek dikeluark
 
 Isi kejadian **disalin saat ruang dibuat**, sehingga penyuntingan di konsol tidak mengubah ruang yang sedang berjalan.
 
-**Mode latihan (JS-28).** Satu sesi latihan sendiri adalah satu Durable Object `RuangJejak` dengan `DataRuang.latihan` (`sesiId`, `latihanId`, `judulPaket`, `avatar`). Tabelnya sama, tetapi `antrean` tidak pernah memuat baris `peserta` atau `jawaban`; satu-satunya kiriman ke D1 adalah baris akhir `latihan_sesi` (P-34, P-37). Meta `waktu` menyimpan juga `jedaTerpakaiMs` dan `alasanJeda`.
+**Mode latihan (JS-28).** Satu sesi latihan sendiri adalah satu Durable Object `RuangJejak` dengan `DataRuang.latihan` (`sesiId`, `latihanId`, `judulPaket`, `avatar`). Tabelnya sama, tetapi `antrean` tidak pernah memuat baris `peserta` atau `jawaban`; satu-satunya kiriman ke D1 adalah baris akhir `latihan_sesi` (P-34, P-37). Meta `waktu` memakai `jedaMs` yang sudah ada sebagai jeda terpakai, dan menyimpan juga `alasanJeda` dan `akhirLatihan` (Build JS-28a).
 
 JS-03 membuat tabel `meta`, `pemain`, dan `kiriman`; tabel lain ditambahkan fitur yang memakainya. JS-08 menambah `kejadian`, `jawaban`, `terlihat`, dan `antrean`; keadaan dialog yang terbuka disimpan di lampiran sambungan (`serializeAttachment`), bukan di SQLite. Posisi pemain tidak ditulis pada setiap `gerak` (bagian 13.4).
 
@@ -731,6 +731,7 @@ Semua API memakai JSON. Galat berbentuk `{ "galat": { "kode": "...", "pesan": ".
 | `GET /api/publik/ruang/{KODE}` | Apakah kode ada, apakah mode nomor absen aktif, dan mode nama awal ruang (JS-14); dibaca dari D1 tanpa memanggil ruang (JS-03) | Umum, dibatasi frekuensinya |
 | `GET /api/ruang/pilihan`; `POST /api/ruang/{id}/kelola` | Paket aktif untuk dialog ruang baru; kunci, buka kunci, keluarkan, dan tutup dari konsol (JS-10), kode masuk ulang (JS-16b; jawaban `kode` dan `berlakuSampai`, log audit `ruang.kode_masuk_ulang` tanpa kode), serta ganti nama dan ganti semua nama (JS-14) | Admin, guru (miliknya) |
 | `/api/uji/ruang/{KODE}/statistik` · `/putuskan` · `/kejadian` · `/pindahkan` · `/pengaman` | Kait uji lokal (JS-07, JS-08); hanya di `lokal`, 404 di lingkungan lain. Pengganti kait ruang coba sejak JS-10 | Uji |
+| `/api/uji/latihan/{sesiId}/statistik` · `/kejadian` · `/putuskan` · `/pindahkan` · `/tutup` | Kait uji lokal sesi latihan (JS-28a): seperti kait ruang, ditambah `tutup` yang menutup ruang latihan sekarang; hanya di `lokal`, 404 di lingkungan lain | Uji |
 | `POST /api/uji/pembersihan` | Kait uji lokal: menjalankan penghapusan sesudah masa simpan dengan waktu yang diberikan (JS-14); hanya di `lokal`, 404 di lingkungan lain | Uji |
 
 ### 10.3 Autentikasi dan sesi

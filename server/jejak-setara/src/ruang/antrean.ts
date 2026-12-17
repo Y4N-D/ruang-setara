@@ -11,7 +11,8 @@ export interface SqlMirip {
   exec(query: string, ...pengikat: unknown[]): { toArray(): Record<string, unknown>[]; rowsWritten: number };
 }
 
-export const URUTAN_KIRIMAN: Readonly<Record<BarisKiriman["jenis"], number>> = { ruang: 0, peserta: 1, jawaban: 2 };
+// JS-28 (P-34): baris akhir `latihan_sesi` dikirim terakhir; ruang latihan tidak punya baris lain.
+export const URUTAN_KIRIMAN: Readonly<Record<BarisKiriman["jenis"], number>> = { ruang: 0, peserta: 1, jawaban: 2, latihan_sesi: 3 };
 
 export function kunciKiriman(b: BarisKiriman): string {
   if (b.jenis === "ruang") return `ruang:${b.isi.ruangId}`;

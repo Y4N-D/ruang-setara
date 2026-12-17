@@ -20,6 +20,10 @@ import Podium from "./Podium";
 import { useSambunganKelas } from "./sambungan-kelas";
 import { angkaHitungMundur, musikSeharusnya, sisaRonde } from "./tampilan-kelas";
 
+// JS-28 (P-54): dialog QR halaman Latihan memuat pembuat QR dari potongan layar kelas ini, agar layar kelas tidak
+// terbelah menjadi dua potongan.
+export { default as GambarQr } from "./GambarQr";
+
 const t = TEKS_KONSOL.kelas;
 const V = PROTOKOL_VERSI;
 const PENGUMUMAN: Partial<Record<string, string>> = { main: t.umumMulai, jeda: t.umumJeda, selesai: t.umumSelesai };

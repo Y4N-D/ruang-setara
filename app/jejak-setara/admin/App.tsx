@@ -14,6 +14,7 @@ import Masuk from "./halaman/Masuk";
 import RiwayatRuang from "./halaman/RiwayatRuang";
 import Statistik from "./halaman/Statistik";
 import Ruang from "./halaman/Ruang";
+import Latihan from "./halaman/Latihan";
 import DaftarKejadian from "./bank/DaftarKejadian";
 import DaftarPaket from "./bank/DaftarPaket";
 import Penyunting from "./bank/Penyunting";
@@ -261,6 +262,8 @@ export default function App() {
           ) : (
             <Ruang akun={akun} galatSesi={galatSesi} bukaRuang={bukaRuang} />
           )
+        ) : rute === "latihan" ? (
+          <Latihan akun={akun} galatSesi={galatSesi} umumkan={umumkan} />
         ) : rute === "kejadian" ? (
           idRuang ? (
             <Penyunting key={idRuang} kode={idRuang} akun={akun} galatSesi={galatSesi} umumkan={umumkan} buka={buka} />

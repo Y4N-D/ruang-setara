@@ -85,8 +85,8 @@ const teksKeliru = (isi: IsiKejadian, ke = 0) => (isi.langkah1.opsi as readonly 
 describe("JS-27a: Dua pilihan dan Pilih kalimat di Worker lokal", () => {
   const kode: Record<"dua" | "kalimat", string> = { dua: "", kalimat: "" };
 
-  it("/api/sehat memuat tambahan 2; API bank menyimpan kedua bentuk dan menolak jumlah pilihan yang tidak sesuai (P-10, P-11, P-44)", async () => {
-    expect(await (await fetch(`${B}/api/sehat`)).json()).toEqual({ ok: true, protokol: 6, tambahan: 2, lingkungan: "lokal" });
+  it("/api/sehat memuat tambahan 3 (JS-28); API bank menyimpan kedua bentuk dan menolak jumlah pilihan yang tidak sesuai (P-10, P-11, P-44)", async () => {
+    expect(await (await fetch(`${B}/api/sehat`)).json()).toEqual({ ok: true, protokol: 6, tambahan: 3, lingkungan: "lokal" });
     for (const [b, isi] of [["dua", DUA], ["kalimat", KALIMAT]] as const) {
       const j = await konsol("POST", "/api/kejadian", { isi });
       expect(j.status, JSON.stringify(j.isi)).toBe(201);

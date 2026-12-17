@@ -178,7 +178,7 @@ async function daftar(request: Request, env: Env): Promise<Response> {
  * Isi kejadian ruang (P-3; JS-08, P-1 dan P-2): isi yang tidak lolos skemaIsiKejadian, rujukan tanpa teks, dan
  * kejadian yang zonanya kehabisan titik dilewati.
  */
-async function muatKejadian(db: D1Database, paketId: string, uji: boolean, batasPemain: number): Promise<KejadianMasuk[]> {
+export async function muatKejadian(db: D1Database, paketId: string, uji: boolean, batasPemain: number): Promise<KejadianMasuk[]> {
   const baris = await bacaPaketUntuk(db, paketId, uji);
   const calon: { kode: string; versiId: string; isi: KejadianMasuk["isi"] }[] = [];
   for (const b of baris) {
@@ -204,7 +204,7 @@ async function muatKejadian(db: D1Database, paketId: string, uji: boolean, batas
   return saringMenurutTitik(sah, TITIK_PER_ZONA, jumlahTitikRuang(batasPemain));
 }
 
-async function paketAktif(db: D1Database, id: string): Promise<boolean> {
+export async function paketAktif(db: D1Database, id: string): Promise<boolean> {
   return (await db.prepare("SELECT id FROM paket WHERE id = ?1 AND aktif = 1").bind(id).first()) !== null;
 }
 
@@ -573,13 +573,13 @@ async function kaitUji(request: Request, env: Env, bagian: string, jenis: JenisK
 // -------------------------------------------------------------------------------------------
 // Sambungan WebSocket
 
-function tajukBersih(request: Request): Headers {
+export function tajukBersih(request: Request): Headers {
   const tajuk = new Headers(request.headers);
   for (const nama of [...tajuk.keys()]) if (nama.toLowerCase().startsWith("x-jejak-")) tajuk.delete(nama);
   return tajuk;
 }
 
-async function periksaAwalWs(request: Request, env: Env, url: URL): Promise<Response | null> {
+export async function periksaAwalWs(request: Request, env: Env, url: URL): Promise<Response | null> {
   if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return jawabGalat("PERLU_WEBSOCKET", TEKS.api.PERLU_WEBSOCKET, 426);
   if (!asalDiizinkan(request.headers.get("Origin"), url, env.LINGKUNGAN)) return jawabGalat("ASAL_DITOLAK", TEKS.api.ASAL_DITOLAK, 403);
   if (!(await bolehLewat(env.BATAS_WS, request))) return terlaluSering();

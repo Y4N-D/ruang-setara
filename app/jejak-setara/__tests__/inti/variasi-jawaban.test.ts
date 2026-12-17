@@ -203,14 +203,17 @@ describe("protokol dan tambahan (bagian Data, protokol; P-44; AC-8)", () => {
     expect(sahKelas(bahas({ opsi1: opsi(1) }))).toBe(false);
   });
 
-  it("PROTOKOL_TAMBAHAN 2; ruang dengan bentuk baru memerlukan 2, ruang 5 menit Pilih satu 1, lainnya 0", () => {
-    expect(PROTOKOL_TAMBAHAN).toBe(2);
+  it("PROTOKOL_TAMBAHAN 3 sejak JS-28; ruang dengan bentuk baru memerlukan 2, ruang 5 menit Pilih satu 1, lainnya 0", () => {
+    expect(PROTOKOL_TAMBAHAN).toBe(3);
     const satu = [{ isi: SATU }];
     expect(tambahanDiperlukan({ durasiMenit: 15, kejadian: satu })).toBe(0);
     expect(tambahanDiperlukan({ durasiMenit: 5, kejadian: satu })).toBe(1);
     expect(tambahanDiperlukan({ durasiMenit: 15, kejadian: [...satu, { isi: DUA }] })).toBe(2);
     expect(tambahanDiperlukan({ durasiMenit: 5, kejadian: [{ isi: KALIMAT }] })).toBe(2);
     expect(tambahanDiperlukan(5)).toBe(1);
+    // JS-28 (P-38): ruang latihan memerlukan 3; tanda latihan false tidak mengubah aturan ruang kelas.
+    expect(tambahanDiperlukan({ durasiMenit: 10, kejadian: satu, latihan: true })).toBe(3);
+    expect(tambahanDiperlukan({ durasiMenit: 5, kejadian: satu, latihan: false })).toBe(1);
   });
 });
 

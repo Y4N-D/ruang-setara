@@ -35,7 +35,15 @@
 // dengan pilihan acak yang sah (termasuk sesudah Petunjuk), mendahulukan kejadian bentuk baru yang pernah terlihat
 // (tanpa batas 12 ubin; sejak JS-27b letaknya dibaca dari API uji lokal sejak awal, dan kejadian yang paling sedikit
 // dijawab didahulukan), dan ringkasan mencatat jawaban Langkah 1 per bentuk.
-import { spawn } from "node:child_process";
+// JS-28 (P-90): --latihan <n> --detik <d> (hanya lokal) membuat satu kode latihan lewat API konsol lokal, lalu n bot
+// masing-masing memulai sesi latihannya sendiri berjeda 0,5–1,5 detik, menyambung ke /ws/latihan/ dengan tambahan 3, dan
+// bermain seperti bot ruang. Sesudah d detik setiap bot mengirim `latihan` akhiri, sesi ditutup lewat kait uji lokal, dan
+// ringkasan mencatat pesan naik, data turun, sesi yang ditolak per kode galat, dan pemakaian dari latihan_sesi.pemakaian_json.
+// --latihan-jeda: setiap bot menjeda sekali selama 20 detik pada saat acak di paruh pertama, lalu melanjutkan.
+// --latihan-batas <10–200>: batas sesi per hari kode latihan (bawaan 200), untuk melihat galat P-17 dihitung.
+// Paket inti dibuat siap untuk ruang biasa di D1 lokal sekali pakai milik simulasi ini (versi kerja diterbitkan dan
+// rujukan ditandai terverifikasi), karena latihan hanya memakai paket yang siap (P-3).
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
 import { join } from "node:path";
@@ -80,6 +88,12 @@ const KELUARAN = ambil("--keluaran", "");
 const UJI_PUTUS_DETIK = Number(ambil("--uji-putus-bot", "0"));
 // Hanya untuk menguji sambung ulang layar kelas tiruan (D-8 a).
 const UJI_PUTUS_KELAS_DETIK = Number(ambil("--uji-putus-kelas", "0"));
+// JS-28 (P-90): latihan sendiri.
+const LATIHAN = Number(ambil("--latihan", "0"));
+const LATIHAN_JEDA = arg.includes("--latihan-jeda");
+const LATIHAN_BATAS = Number(ambil("--latihan-batas", "200"));
+if (LATIHAN > 0 && SASARAN !== "lokal") throw new Error("--latihan hanya untuk Worker lokal");
+if (LATIHAN > 0 && !(Number.isInteger(LATIHAN_BATAS) && LATIHAN_BATAS >= 10 && LATIHAN_BATAS <= 200)) throw new Error("--latihan-batas harus 10 sampai 200");
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -454,8 +468,8 @@ const pusatUbin = ([x, y]) => ({ x: x * 16 + 8, y: y * 16 + 12 });
 const acakDari = (larik) => larik[Math.floor(Math.random() * larik.length)];
 const eksponensial = (rata) => (rata > 0 ? -Math.log(1 - Math.random()) * rata : 0);
 
-function buatBot(kode, nomor) {
-  const b = { kode, nomor, ws: null, id: null, seq: 0, x: null, y: null, arah: "bawah", jalur: [], diamSampai: 0, kirimTerakhir: 0, majuTerakhir: 0,
+function buatBot(kode, nomor, latihan = false) {
+  const b = { kode, nomor, latihan, statusRuang: null, lanjutPada: -Infinity, koreksiSesudahLanjut: 0, jedaDiterima: 0, ws: null, id: null, seq: 0, x: null, y: null, arah: "bawah", jalur: [], diamSampai: 0, kirimTerakhir: 0, majuTerakhir: 0,
     jalan: false, naik: 0, turun: 0, byteTurun: 0, dunia: 0, rtt: [], koreksi: 0, gerak: 0, tersinkron: false, antreKirim: 0, antreTerima: 0, putus: false,
     // JS-08: kejadian yang terlihat dan selesai, sasaran, dialog yang terbuka, dan hitungan.
     // JS-27b (P-71): dengan --variasi, setiap bot sudah tahu letak satu kejadian bentuk baru (bergiliran menurut nomor
@@ -494,6 +508,15 @@ function buatBot(kode, nomor) {
       const m = JSON.parse(teks);
       // JS-25 (AC-13): lama ronde dari sisi bot: status main sampai `selesai` (keduanya tertunda sama besar bila ada tunda).
       if (m.t === "status_ruang" && m.status === "main" && b.mainPada === undefined) b.mainPada = Date.now();
+      // JS-28 (P-90): status latihan; bot diam selama jeda, dan koreksi sesudah lanjut dicatat terpisah.
+      if (m.t === "status_ruang") {
+        if (m.status === "jeda" && b.statusRuang !== "jeda") b.jedaDiterima++;
+        if (m.status === "main" && b.statusRuang === "jeda") {
+          b.lanjutPada = Date.now();
+          b.majuTerakhir = 0;
+        }
+        b.statusRuang = m.status;
+      }
       if (m.t === "selesai" && b.selesaiPada === undefined) b.selesaiPada = Date.now();
       if (m.t === "selamat_datang") {
         b.token = m.token;
@@ -505,6 +528,7 @@ function buatBot(kode, nomor) {
           return;
         }
         b.id = m.pemainId;
+        if (b.latihan) return; // JS-28 (P-21): pemain latihan langsung berkeidentitas
         // JS-14: di ruang nama buatan siswa, bot mengetik namanya sendiri; penolakan dijawab dengan saran.
         const nama = MODE_NAMA === "bebas" ? `Bot ${String(nomor + 1).padStart(3, "0")}` : m.saranNama[0];
         kirim({ v: V, t: "pilih_identitas", nama, avatar: nomor % 8 });
@@ -650,6 +674,7 @@ function buatBot(kode, nomor) {
         else {
           // Koreksi pertama berisi posisi awal (P-49); sesudah itu koreksi berarti laporan jujur ditolak.
           if (b.tersinkron) b.koreksi++;
+          if (b.tersinkron && Date.now() - b.lanjutPada <= 2000) b.koreksiSesudahLanjut++; // JS-28 (P-90)
           // JS-09 (P-50): koreksi selama lari atau sampai 1 detik sesudahnya.
           if (b.tersinkron && Date.now() <= b.lariSampaiLokal + 1000) b.koreksiLari++;
         }
@@ -680,7 +705,8 @@ function buatBot(kode, nomor) {
     const sambung = () => {
       // JS-25 (P-8): bot menyambung seperti layar pemain v1.2, dengan tambahan protokol.
       // JS-27 (P-71): tambahan dari /api/sehat (2 sejak JS-27), agar ruang Uji variasi menerima bot.
-      const ws = new WebSocket(`${alamat.replace(/^http/, "ws")}/ws/ruang/${kode}?tambahan=${TAMBAHAN}`, { headers: tajuk });
+      // JS-28 (P-38): sesi latihan memakai /ws/latihan/{sesiId} dengan tambahan 3.
+      const ws = new WebSocket(`${alamat.replace(/^http/, "ws")}/ws/${b.latihan ? "latihan" : "ruang"}/${kode}?tambahan=${b.latihan ? 3 : TAMBAHAN}`, { headers: tajuk });
       b.ws = ws;
       ws.onopen = () => kirim(b.token ? { v: V, t: "halo", peran: "pemain", token: b.token } : { v: V, t: "halo", peran: "pemain" });
       ws.onmessage = terima;
@@ -716,6 +742,7 @@ function pakaiSkill(b, s, sekarang) {
 /** Satu langkah bot: maju 72 px/detik (115,2 saat Lari cepat aktif) di sepanjang jalurnya, lalu mengirim gerak bila perlu. */
 function langkahBot(b, sekarang, hz, fase) {
   if (b.ws.readyState !== 1 || !b.tersinkron) return;
+  if (b.latihan && b.statusRuang !== "main") return; // JS-28: diam selama hitung mundur, jeda, dan sesudah selesai
   const dt = b.majuTerakhir ? Math.min(250, sekarang - b.majuTerakhir) : 0;
   b.majuTerakhir = sekarang;
   // JS-08: selama dialog terbuka atau periksa menunggu jawaban, bot diam dan tidak mengirim gerak.
@@ -897,6 +924,148 @@ async function jalankanFase(bot, fase, detik, hz) {
     mbTurunPerPemainPer15Menit: +((turunByte * 900) / 1e6).toFixed(2),
     pribadiPerPemainPerDetik: +(jumlah((b) => b.pribadi) / bot.length / lama).toFixed(3),
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// JS-28 (P-90): latihan sendiri
+
+const KEADAAN_LOKAL = join("test-results-jejak", `keadaan-${PORT}`);
+/** SQL di D1 lokal server simulasi ini (wrangler d1 execute), diulang bila basis data sedang terkunci. */
+function d1Lokal(sql) {
+  for (let coba = 1; ; coba++) {
+    const h = spawnSync(
+      process.execPath,
+      ["node_modules/wrangler/bin/wrangler.js", "d1", "execute", "jejak-setara-lokal", "--local", "--persist-to", KEADAAN_LOKAL, "--config", "server/jejak-setara/wrangler.jsonc", "--json", "--command", sql],
+      { cwd: akar, encoding: "utf8", env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" } },
+    );
+    if (h.status === 0) return JSON.parse(h.stdout)[0].results;
+    if (coba >= 5 || !/SQLITE_BUSY|database is locked/.test(h.stderr || h.stdout)) throw new Error((h.stderr || h.stdout).slice(0, 400));
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300 * coba);
+  }
+}
+
+async function jalankanLatihan() {
+  // Paket inti siap untuk ruang biasa, hanya di D1 lokal sekali pakai ini.
+  d1Lokal(
+    "INSERT OR IGNORE INTO kejadian_versi (id, kejadian_id, nomor, isi_json, jenis, dibuat_pada) SELECT 'terbit-' || kejadian_id, kejadian_id, 1, isi_json, 'terbit', 1 " +
+      "FROM kejadian_versi WHERE jenis = 'kerja'; UPDATE kejadian SET status = 'terbit', versi_terbit_id = 'terbit-' || id; UPDATE rujukan SET status = 'terverifikasi';",
+  );
+  const k = await fetch(`${alamat}/api/latihan`, { method: "POST", headers: tajukKonsol(), body: JSON.stringify({ label: "Uji beban", paketId: PAKET_INTI, masaHari: 1, batasHarian: LATIHAN_BATAS }) });
+  if (k.status !== 201) throw await galatJawaban("kode latihan", k);
+  const { latihan } = await k.json();
+  const ditolak = {};
+  const bot = [];
+  const janji = [];
+  const mulaiGabung = Date.now();
+  for (let i = 0; i < LATIHAN; i++) {
+    const j = await fetch(`${alamat}/api/publik/latihan/${latihan.kode}/mulai`, {
+      method: "POST",
+      headers: { Origin: alamat, "Content-Type": "application/json", "CF-Connecting-IP": `10.1.${Math.floor(i / 250)}.${(i % 250) + 1}` },
+      body: JSON.stringify({ durasiMenit: 10, avatar: i % 8 }),
+    });
+    const isi = await j.json();
+    if (j.status !== 201) ditolak[isi.galat?.kode ?? String(j.status)] = (ditolak[isi.galat?.kode ?? String(j.status)] ?? 0) + 1;
+    else {
+      kodeRuangIndeks.set(isi.sesiId, i % 250);
+      janji.push(buatBot(isi.sesiId, i, true));
+    }
+    await tidur(500 + Math.random() * 1000);
+  }
+  bot.push(...(await Promise.all(janji)));
+  const lamaGabung = Date.now() - mulaiGabung;
+  for (let i = 0; i < 100 && !bot.every((b) => b.statusRuang === "main"); i++) await tidur(100);
+  for (const b of bot) {
+    b.koreksi = 0;
+    b.gerak = 0;
+    b.rtt = [];
+  }
+  const jeda = [];
+  if (LATIHAN_JEDA) {
+    for (const b of bot) {
+      const pada = Math.random() * Math.max(1, DETIK / 2 - 20) * 1000;
+      jeda.push(setTimeout(() => b.kirim({ v: V, t: "latihan", aksi: "jeda" }), pada));
+      jeda.push(setTimeout(() => b.kirim({ v: V, t: "latihan", aksi: "lanjut" }), pada + 20_000));
+    }
+  }
+  const jelajah = await jalankanFase(bot, "jelajah", DETIK, 10);
+  for (const x of jeda) clearTimeout(x);
+  for (const b of bot) b.kirim({ v: V, t: "latihan", aksi: "akhiri" });
+  for (let i = 0; i < 100 && !bot.every((b) => b.pesanSelesai); i++) await tidur(100);
+  const statistikSesi = await Promise.all(bot.map(async (b) => (await fetch(`${alamat}/api/uji/latihan/${b.kode}/statistik`)).json()));
+  for (const b of bot) {
+    b.berhenti = true;
+    await fetch(`${alamat}/api/uji/latihan/${b.kode}/tutup`, { method: "POST" });
+  }
+  const daftarId = bot.map((b) => `'${b.kode}'`).join(", ");
+  // Baris akhir dikirim lewat antrean kiriman (P-34); kiriman yang gagal dicoba lagi sesudah 30 detik, jadi tunggu sampai
+  // 150 detik.
+  let baris = [];
+  const mulaiTunggu = Date.now();
+  while (Date.now() - mulaiTunggu < 150_000) {
+    baris = bot.length === 0 ? [] : d1Lokal(`SELECT id, selesai_pada, ditutup_pada, pemakaian_json FROM latihan_sesi WHERE id IN (${daftarId})`);
+    if (baris.every((x) => x.pemakaian_json)) break;
+    await tidur(1000);
+  }
+  const lamaTungguBarisMs = Date.now() - mulaiTunggu;
+  const pakai = baris.map((x) => (x.pemakaian_json ? JSON.parse(x.pemakaian_json) : null)).filter(Boolean);
+  const rata = (f) => (pakai.length === 0 ? null : +(pakai.reduce((s, x) => s + f(x), 0) / pakai.length).toFixed(1));
+  // Perkiraan permintaan Durable Object per sesi 10 menit: pesan naik selama main ÷ 20 + sambungan + alarm + internal,
+  // dengan pesan naik per detik dari simulasi ini (rumus perkiraanPermintaan JS-22) untuk 600 detik bermain.
+  const naik = jelajah.pesanNaikPerPemainPerDetik;
+  const perkiraan10Menit = Math.round((naik * 600) / 20 + (rata((x) => x.sambungan) ?? 1) + (rata((x) => x.alarm) ?? 0) + (rata((x) => x.internal) ?? 1));
+  const hasil = {
+    waktu: new Date().toISOString(),
+    latihan: LATIHAN,
+    detik: DETIK,
+    latihanJeda: LATIHAN_JEDA,
+    batasKode: LATIHAN_BATAS,
+    sesiBerhasil: bot.length,
+    sesiDitolak: ditolak,
+    lamaGabungMs: lamaGabung,
+    jelajah,
+    perkiraanPermintaanDurableObjectPerSesi10Menit: perkiraan10Menit,
+    pemakaianLatihanSesi: {
+      lamaTungguBarisMs,
+      baris: baris.length,
+      selesaiTerisi: baris.filter((x) => x.selesai_pada !== null).length,
+      ditutupTerisi: baris.filter((x) => x.ditutup_pada !== null).length,
+      rataPerSesi: {
+        perkiraanPermintaan: rata((x) => x.perkiraanPermintaan),
+        pesanMasuk: rata((x) => x.pesanMasuk),
+        sambungan: rata((x) => x.sambungan),
+        alarm: rata((x) => x.alarm),
+        aktifMs: rata((x) => x.aktifMs),
+        gbDetik: rata((x) => (x.aktifMs / 1000) * 0.125),
+      },
+    },
+    botMenerimaSelesai: bot.filter((b) => b.pesanSelesai).length,
+    selesaiLolosSkema: skemaServerPemain ? bot.filter((b) => b.pesanSelesai && skemaServerPemain.safeParse(b.pesanSelesai).success).length : null,
+    akhirSelesai: bot.reduce((o, b) => ((o[b.pesanSelesai?.akhir ?? "tidak ada"] = (o[b.pesanSelesai?.akhir ?? "tidak ada"] ?? 0) + 1), o), {}),
+    jawabanKeduaLangkah: bot.reduce((s, b) => s + b.jawaban, 0),
+    gerakDikoreksi: bot.reduce((s, b) => s + b.koreksi, 0),
+    gerakDikirim: bot.reduce((s, b) => s + b.gerak, 0),
+    jedaDiterima: bot.reduce((s, b) => s + b.jedaDiterima, 0),
+    koreksiDalam2DetikSesudahLanjut: bot.reduce((s, b) => s + b.koreksiSesudahLanjut, 0),
+    pesanDitolakServer: statistikSesi.reduce((s, x) => s + (x.pelanggaran ?? 0), 0),
+    sambunganPutusTakTerduga: bot.reduce((s, b) => s + b.putusRinci.filter((p) => p.kode !== 4000).length, 0),
+    sambunganGagalPulih: bot.filter((b) => b.putus && b.putusRinci.some((p) => p.kode !== 4000)).length,
+    rttMsP95: persen(bot.flatMap((b) => b.rtt), 0.95),
+  };
+  mkdirSync(join(akar, "test-results-jejak"), { recursive: true });
+  const berkas = KELUARAN || join(akar, "test-results-jejak", `beban-latihan-${LATIHAN}${LATIHAN_JEDA ? "-jeda" : ""}-${Date.now()}.json`);
+  writeFileSync(berkas, JSON.stringify(hasil, null, 2));
+  console.log(JSON.stringify(hasil, null, 2));
+  for (const b of bot) b.ws.close();
+}
+
+if (LATIHAN > 0) {
+  try {
+    await jalankanLatihan();
+  } finally {
+    if (server) server.kill("SIGTERM");
+    await tidur(800);
+  }
+  process.exit(0);
 }
 
 try {

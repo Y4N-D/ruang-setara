@@ -13,7 +13,7 @@ export type ButirRekap = Extract<PesanServerPemain, { t: "selesai" }>["rekap"][n
  * paket). Teks diambil dari isi kejadian yang disalin ke ruang, lewat id asli pilihan. Langkah 2 yang belum dikunci
  * bernilai null.
  */
-export function susunRekap(kejadian: readonly KejadianRuang[], jawaban: ReadonlyMap<string, JawabanRuang> | undefined): ButirRekap[] {
+export function susunRekap(kejadian: readonly KejadianRuang[], jawaban: ReadonlyMap<string, JawabanRuang> | undefined, latihan = false): ButirRekap[] {
   const hasil: ButirRekap[] = [];
   if (!jawaban) return hasil;
   for (const kj of kejadian) {
@@ -42,6 +42,8 @@ export function susunRekap(kejadian: readonly KejadianRuang[], jawaban: Readonly
       opsiTepat2: opsi2.filter((o) => o.tingkat === "tepat").map((o) => o.teks),
       poin: j.poin,
       rujukan: [...kj.rujukan],
+      // JS-28 (P-41): kartu dampak hanya di rekap latihan sendiri; ruang kelas tetap sama persis dengan v1.3.
+      ...(latihan ? { terjadi2: pilihan2?.terjadi ?? null, hak: kj.isi.kartu.hak, kewajiban: kj.isi.kartu.kewajiban } : {}),
     });
     if (hasil.length >= BATAS_PESAN.kejadianMaks) break;
   }

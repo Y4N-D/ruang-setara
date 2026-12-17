@@ -172,10 +172,11 @@ export async function tungguSampai<T>(ambil: () => T | Promise<T>, cocok: (hasil
   }
 }
 
-export function klien(kode: string, port = 4320, asal = alamat(port), tambahan: number | null = null): Promise<Klien> {
+export function klien(kode: string, port = 4320, asal = alamat(port), tambahan: number | null = null, jalur = "ruang"): Promise<Klien> {
   // JS-25 (P-8, P-9): `tambahan` menambahkan ?tambahan={n} seperti layar pemain v1.2; null meniru kode lama.
+  // JS-28 (P-19): `jalur` "latihan" menyambung ke /ws/latihan/{sesiId}.
   const kueri = tambahan === null ? "" : `?tambahan=${tambahan}`;
-  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws/ruang/${kode}${kueri}`, { headers: { Origin: asal } } as unknown as string[]);
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws/${jalur}/${kode}${kueri}`, { headers: { Origin: asal } } as unknown as string[]);
   const k: Klien = {
     ws,
     masuk: [],

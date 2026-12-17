@@ -28,4 +28,10 @@ export interface Env {
   RUANG_AKTIF_MAKS?: string;
   /** JS-22 (P-11): rahasia Worker bernilai "1" selama "Jejak: hentikan" aktif. */
   DARURAT?: string;
+  /** JS-28 (P-18): sesi latihan per hari di lingkungan ini (0 = latihan mati; bawaan 30). */
+  LATIHAN_HARIAN_MAKS?: string;
+  /** JS-28 (P-18): sesi latihan aktif sekaligus (bawaan 10). */
+  LATIHAN_AKTIF_MAKS?: string;
+  /** JS-28 (P-14): pembatas per alamat untuk memulai latihan. */
+  BATAS_LATIHAN?: PembatasLaju;
 }

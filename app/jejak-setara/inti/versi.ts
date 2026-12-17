@@ -11,4 +11,6 @@ export const PROTOKOL_VERSI = 6;
 // `selamat_datang` dan `info_kelas`. Layar pemain menyambung dengan `?tambahan=1`, dan `/api/sehat` memuat angka ini.
 // Tambahan 2 sejak JS-27 (P-44): bentuk Langkah 1 baru di `kejadian_terbuka`, `petunjuk`, `hasil_1`, dan `selesai`.
 // Ruang yang memuat bentuk baru memerlukan tambahan 2; layar pemain menyambung dengan `?tambahan=2`.
-export const PROTOKOL_TAMBAHAN = 2;
+// Tambahan 3 sejak JS-28: rute latihan, pesan `latihan`, dan isian latihan di `selamat_datang`, `status_ruang`, dan
+// `selesai`. Hanya ruang latihan yang memerlukan tambahan 3; layar pemain menyambung dengan `?tambahan=3`.
+export const PROTOKOL_TAMBAHAN = 3;

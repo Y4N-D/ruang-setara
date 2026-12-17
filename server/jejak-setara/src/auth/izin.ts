@@ -21,6 +21,8 @@ export const IZIN = {
   "paket.kelola": ["admin"],
   // JS-13 (P-1): statistik per kejadian; guru hanya ruang miliknya (diperiksa di kueri).
   "statistik.lihat": ["admin", "guru"],
+  // JS-28 (P-58): kode latihan; guru hanya kodenya sendiri (diperiksa di api/latihan.ts dan kueri).
+  "latihan.kelola": ["admin", "guru"],
 } as const satisfies Record<string, readonly Peran[]>;
 
 export type Aksi = keyof typeof IZIN;

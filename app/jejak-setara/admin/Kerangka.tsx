@@ -28,6 +28,7 @@ interface PropsKerangka {
 const JUDUL: Record<Exclude<Rute, "masuk">, string> = {
   dasbor: TEKS_KONSOL.dasbor.judul,
   ruang: TEKS_KONSOL.ruang.judul,
+  latihan: TEKS_KONSOL.latihan.judul, // JS-28 (P-50)
   kelas: TEKS_KONSOL.ruang.judul,
   kejadian: TEKS_KONSOL.daftar.judul,
   rujukan: TEKS_KONSOL.pustaka.judul,

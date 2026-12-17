@@ -117,7 +117,7 @@ test("admin: Statistik dengan saringan bawaan, urutan, rincian, papan ketik, dan
   });
 
   const menu = page.getByRole("navigation", { name: "Menu konsol" });
-  await expect(menu.getByRole("link")).toHaveText(["Dasbor", "Ruang", "Kejadian", "Rujukan", "Paket", "Statistik", "Akun", "Sandi saya"]);
+  await expect(menu.getByRole("link")).toHaveText(["Dasbor", "Ruang", "Latihan", "Kejadian", "Rujukan", "Paket", "Statistik", "Akun", "Sandi saya"]);
   await menu.getByRole("link", { name: "Statistik" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Statistik");
   await expect(menu.getByRole("link", { name: "Statistik" })).toHaveAttribute("aria-current", "page");
@@ -227,7 +227,7 @@ test("admin dan guru: dasbor empat kartu, menu guru, dan Statistik kosong dari A
   await guru.screenshot({ path: `${FOTO}/dasbor-360x640.png`, fullPage: true });
   await guru.setViewportSize(UKURAN[0]);
   const menuGuru = guru.getByRole("navigation", { name: "Menu konsol" });
-  await expect(menuGuru.getByRole("link")).toHaveText(["Dasbor", "Ruang", "Kejadian", "Rujukan", "Statistik", "Sandi saya"]);
+  await expect(menuGuru.getByRole("link")).toHaveText(["Dasbor", "Ruang", "Latihan", "Kejadian", "Rujukan", "Statistik", "Sandi saya"]);
   await menuGuru.getByRole("link", { name: "Statistik" }).click();
   await expect(guru.getByText("Belum ada jawaban yang cocok dengan saringan.")).toBeVisible();
   await expect(guru.getByLabel("Guru", { exact: true })).toHaveCount(0);

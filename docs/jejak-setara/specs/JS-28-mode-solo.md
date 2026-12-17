@@ -1,6 +1,6 @@
 # JS-28 — Mode solo ("Latihan sendiri")
 
-Status: **Disetujui (16 Des 2026, `Spesifikasi disetujui: JS-28`; D-1 sampai D-8 = a)**. Spesifikasi ditulis 14 Des 2026. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis.
+Status: **Disetujui (16 Des 2026, `Spesifikasi disetujui: JS-28`; D-1 sampai D-8 = a)**. Spesifikasi ditulis 14 Des 2026. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis (terpasang di produksi 17 Des 2026). JS-28a (server, protokol, dan konsol) dibangun dan diuji 17 Des 2026 di atas `main` commit `1d976b2` ([laporan](../tests/JS-28a-hasil.md); bagian "Catatan Build JS-28a" di akhir dokumen ini). JS-28b (layar pemain) menyusul.
 
 ## Ringkasan
 
@@ -621,3 +621,19 @@ Sesudah "Jejak: uji" hijau untuk ZIP JS-28b:
 7. Ketuk "Latihan lagi", lalu mulai lagi dan biarkan waktu habis.
 8. Di konsol, hitungan kode itu menunjukkan 2 sesi dimulai dan 2 selesai. Cabut kodenya, lalu buka tautan lagi di HP: tampil "Kode latihan tidak ditemukan atau sudah tidak berlaku. Tanyakan kepada gurumu."
 9. Catat merek, tipe, dan peramban HP.
+
+## Catatan Build JS-28a (17 Des 2026)
+
+Penafsiran dan tambahan kecil saat membangun bagian a. Rinciannya di [laporan JS-28a](../tests/JS-28a-hasil.md), bagian "Temuan".
+
+1. `skemaLatihanBaru` memeriksa `batasHarian` hanya sebagai bilangan bulat, dan `paketId` sebagai teks 1–64 karakter seperti `skemaRuangBaru`. Batas 10–200 dan label diperiksa `periksaLatihanBaru`, sehingga isian yang tidak sah dijawab 400 dengan `isian` yang tepat (AC-2), bukan 400 tanpa `isian`.
+2. "Jeda terpakai" (`jedaTerpakaiMs` di P-25 dan P-27) memakai `WaktuRuang.jedaMs` yang sudah ada. Meta `waktu` menyimpan juga `alasanJeda` dan `akhirLatihan`.
+3. Jeda otomatis saat putus (P-26) hanya terjadi bila sisa jeda masih ada, sama dengan P-28 untuk jeda oleh pemain. Bila sisa jeda 0, ronde berjalan terus sampai waktu habis.
+4. `sisaJedaMs` dan `alasanJeda` hanya dikirim selama status `jeda` (P-42).
+5. Isi `POST …/mulai` yang tidak sah atau lebih dari 200 byte dijawab 400 `PESAN_SALAH` ("Pesan tidak sah."), kode galat yang sudah ada.
+6. Kait uji lokal baru `/api/uji/latihan/{sesiId}/statistik`, `/kejadian`, `/putuskan`, `/pindahkan`, dan `/tutup` (rute internal Durable Object `/tutup-uji`), hanya di `lokal`, untuk uji server, uji ujung ke ujung, dan `sim:beban --latihan`.
+7. Pembuat QR dimuat dari potongan `LayarKelas` (ekspor ulang `GambarQr`), sehingga layar kelas tetap satu potongan dan ukurannya tidak naik (P-54, AC-23).
+8. Baris akhir `latihan_sesi` tidak menimpa `ditutup_pada` yang sudah diisi pemicu harian. Penyimpanan Durable Object latihan juga dihapus bila kiriman sudah berhenti 24 jam sesudah kegagalan pertama (P-34).
+9. `sim:beban --latihan-jeda` menafsirkan "menjeda 20 detik sekali" sebagai satu jeda 20 detik per bot pada saat acak di paruh pertama. Pilihan baru `--latihan-batas` mengatur batas sesi per hari kode latihan simulasi, agar galat P-17 bisa dihitung.
+10. Uji yang membutuhkan paket siap untuk ruang biasa memakai D1 lokal sekali pakai (port 4311, 4325, dan 4330): versi kerja bank awal diterbitkan dan rujukannya ditandai terverifikasi hanya di D1 itu. D1 lingkungan uji dan produksi tidak tersentuh.
+

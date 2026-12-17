@@ -27,11 +27,11 @@ describe("durasi dan tambahan protokol (P-1, P-8, P-9)", () => {
 
   it("tambahan 1 hanya diperlukan ruang 5 menit; angka di alamat dibaca ketat", () => {
     expect(PROTOKOL_VERSI).toBe(6);
-    expect(PROTOKOL_TAMBAHAN).toBe(2); // JS-27 (P-44): naik dari 1; ruang 5 menit tetap memerlukan 1
+    expect(PROTOKOL_TAMBAHAN).toBe(3); // JS-27 (P-44): 2; JS-28 (P-38): 3; ruang 5 menit tetap memerlukan 1
     expect([5, 10, 15, 20].map(tambahanDiperlukan)).toEqual([1, 0, 0, 0]);
     expect([null, "", "1", "2", "01", "abc", "-1", "1.5", "1000"].map(bacaTambahan)).toEqual([0, 0, 1, 2, 1, 0, 0, 0, 0]);
-    expect(alamatSambungan("https:", "jejak.contoh", "K7MPA")).toBe("wss://jejak.contoh/ws/ruang/K7MPA?tambahan=2"); // JS-27 (P-44): ?tambahan=2
-    expect(alamatSambungan("http:", "127.0.0.1:4310", "K7MPA")).toBe("ws://127.0.0.1:4310/ws/ruang/K7MPA?tambahan=2");
+    expect(alamatSambungan("https:", "jejak.contoh", "K7MPA")).toBe("wss://jejak.contoh/ws/ruang/K7MPA?tambahan=3"); // JS-28 (P-38): ?tambahan=3
+    expect(alamatSambungan("http:", "127.0.0.1:4310", "K7MPA")).toBe("ws://127.0.0.1:4310/ws/ruang/K7MPA?tambahan=3");
   });
 
   it("durasi tersimpan yang tidak ada atau tidak sah dianggap 15", () => {

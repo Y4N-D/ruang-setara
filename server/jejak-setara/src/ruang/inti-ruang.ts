@@ -11,7 +11,18 @@
 // cepat di pemeriksaan gerak, sasaran dan tiba Kompas di putaran, Petunjuk, +1 Kompas, dan `pribadi` berisi skill.
 // JS-18: Teropong dan Angkot (spesifikasi JS-18, P-14 sampai P-16, P-22, dan P-23): pengungkapan Teropong di putaran
 // lewat jalur keterlihatan JS-08, pindah halte lewat `koreksi`, dan butir `dunia` perpisahan bagi pengamat posisi lama.
+// JS-28: mode latihan sendiri (spesifikasi JS-28, P-20 sampai P-38): satu pemain tanpa pilih identitas, mulai langsung,
+// jeda dan lanjut oleh pemain, jeda otomatis saat putus, batas jeda 5 menit, rekap latihan, penutupan sendiri, dan tanpa
+// kiriman ruang, peserta, atau jawaban ke D1; satu-satunya kiriman adalah baris akhir `latihan_sesi`.
 import { HAPUS_PAKSA_MS } from "./pengaman";
+import {
+  JEDA_LATIHAN_MAKS_MS,
+  LATIHAN_SESUDAH_SELESAI_MS,
+  LATIHAN_TANPA_HALO_MS,
+  masaHidupLatihan,
+  NAMA_PEMAIN_LATIHAN,
+  sisaJedaLatihan,
+} from "../../../../app/jejak-setara/inti/latihan";
 import { rondeDimainkan, type RingkasanHasilRuang } from "../../../../app/jejak-setara/inti/hasil";
 import { BATAS, butirTepat1, dalamTeropong, hitungPeringkat, kompasTiba, lariBerlaku, SKILL_KOTAK, SKILL_URUT, tepatButir1, titikHalte, uraiJawaban1 } from "../../../../app/jejak-setara/inti/aturan";
 import { koreksi, periksaGerak, posisiSah, STATUS_GERAK } from "../../../../app/jejak-setara/inti/gerak";
@@ -112,7 +123,20 @@ export interface DataRuang {
   dibuatPada: number;
   /** Label kelas dari konsol (JS-10, P-5); ruang lama tanpa label. */
   labelKelas?: string;
+  /** JS-28 (P-20): ada hanya di ruang latihan sendiri, yang `ruangId` dan `kode`-nya kosong. */
+  latihan?: DataLatihan;
 }
+
+/** JS-28 (P-20): data sesi latihan sendiri. */
+export interface DataLatihan {
+  sesiId: string;
+  latihanId: string;
+  judulPaket: string;
+  avatar: number;
+}
+
+/** JS-28: ruang ini sesi latihan sendiri. */
+export const ruangLatihan = (k: KeadaanRuang): boolean => k.ruang.latihan !== undefined;
 
 export interface PetaRuang {
   versi: number;
@@ -170,6 +194,10 @@ export interface WaktuRuang {
   selesaiPada: number | null;
   /** Setiap jeda yang sudah dilanjutkan (JS-08), agar waktu ronde saat skor bertambah bisa dihitung ulang (P-63). */
   riwayatJeda?: { sejak: number; lama: number }[];
+  /** JS-28 (P-24, P-26): alasan jeda latihan yang sedang berjalan. */
+  alasanJeda?: "pemain" | "putus";
+  /** JS-28 (P-30): alasan akhir ronde latihan. */
+  akhirLatihan?: "waktu" | "pemain" | "jeda";
 }
 
 export interface KeadaanRuang {
@@ -249,7 +277,17 @@ export interface BarisPeserta {
 export type BarisKiriman =
   | { jenis: "peserta"; isi: BarisPeserta }
   | { jenis: "ruang"; isi: { ruangId: string; status: StatusRuang; mulaiPada: number | null; selesaiPada: number | null } }
-  | { jenis: "jawaban"; isi: BarisJawabanD1 }; // JS-08, P-62
+  | { jenis: "jawaban"; isi: BarisJawabanD1 } // JS-08, P-62
+  | { jenis: "latihan_sesi"; isi: BarisLatihanSesi }; // JS-28, P-34 dan P-37
+
+/** JS-28 (P-37): baris akhir sesi latihan; `pemakaian` ditambahkan pembungkus saat diantrekan. */
+export interface BarisLatihanSesi {
+  id: string;
+  selesaiPada: number | null;
+  ditutupPada: number;
+  aktifMs: number;
+  pemakaian?: Record<string, unknown>;
+}
 
 export interface Keluaran {
   kirim: { sambunganId: string; pesan: PesanServerPemain }[];
@@ -450,8 +488,14 @@ function galat(kode: KodeGalat): PesanServerPemain {
   return { v: V, t: "galat", kode, pesan: TEKS.galat[kode] };
 }
 
-function pesanStatus(k: KeadaanRuang): PesanServerPemain {
-  return { v: V, t: "status_ruang", status: k.status, mulaiPada: k.waktu.mulaiPada, berakhirPada: k.waktu.berakhirPada, jedaSejak: k.waktu.jedaSejak };
+function pesanStatus(k: KeadaanRuang, sekarang?: number): PesanServerPemain {
+  const dasar: Extract<PesanServerPemain, { t: "status_ruang" }> = { v: V, t: "status_ruang", status: k.status, mulaiPada: k.waktu.mulaiPada, berakhirPada: k.waktu.berakhirPada, jedaSejak: k.waktu.jedaSejak };
+  if (!ruangLatihan(k)) return dasar;
+  // JS-28 (P-27, P-42): sisa jeda pada saat pesan dibuat; tanpa `sekarang`, pada awal jeda yang berjalan.
+  const jedaSejak = k.status === "jeda" ? k.waktu.jedaSejak : null;
+  const sisaJedaMs = sisaJedaLatihan(k.waktu.jedaMs, jedaSejak, sekarang ?? jedaSejak ?? 0);
+  if (k.status !== "jeda") return dasar; // P-42: hanya selama jeda
+  return { ...dasar, sisaJedaMs, ...(k.waktu.alasanJeda ? { alasanJeda: k.waktu.alasanJeda } : {}) };
 }
 
 function pesanPemainBaru(p: PemainRuang): PesanServerPemain {
@@ -502,10 +546,11 @@ function barisPeserta(k: KeadaanRuang, p: PemainRuang, peringkat: number | null)
 /** Baris peserta semua pemain berkeidentitas dengan peringkat akhir; pemain yang dikeluarkan tanpa peringkat (P-11). */
 function antrekanPesertaAkhir(k: KeadaanRuang, o: Keluaran): void {
   k.peringkat = null;
+  if (ruangLatihan(k)) return; // JS-28 (P-33)
   const peringkat = peringkatRuang(k);
   for (const p of urutPemain(k)) {
     if (p.nama === null) continue;
-    o.kiriman.push(barisPeserta(k, p, p.dikeluarkan ? null : (peringkat.get(p.id) ?? null)));
+    antrekanPeserta(k, o, barisPeserta(k, p, p.dikeluarkan ? null : (peringkat.get(p.id) ?? null)));
   }
 }
 
@@ -513,13 +558,13 @@ function barisRuang(k: KeadaanRuang): BarisKiriman {
   return { jenis: "ruang", isi: { ruangId: k.ruang.ruangId, status: k.status, mulaiPada: k.waktu.mulaiPada, selesaiPada: k.waktu.selesaiPada } };
 }
 
-/** Simpan status dan waktu, kirim status_ruang ke semua, dan antrekan baris ruang untuk D1. */
-function ubahStatus(k: KeadaanRuang, o: Keluaran): void {
+/** Simpan status dan waktu, kirim status_ruang ke semua, dan antrekan baris ruang untuk D1 (bukan ruang latihan, JS-28 P-33). */
+function ubahStatus(k: KeadaanRuang, o: Keluaran, sekarang?: number): void {
   simpanMeta(o, "status", k.status);
   simpanMeta(o, "waktu", k.waktu);
-  kirimSemua(k, o, pesanStatus(k));
+  kirimSemua(k, o, pesanStatus(k, sekarang));
   o.kelas.push(pesanStatusKelas(k));
-  o.kiriman.push(barisRuang(k));
+  if (!ruangLatihan(k)) o.kiriman.push(barisRuang(k));
 }
 
 /** Titik muncul pemain dalam piksel logis (titik kaki di tengah-bawah ubin), bergiliran menurut urutan. */
@@ -715,13 +760,22 @@ function kirimPribadiSemua(k: KeadaanRuang, o: Keluaran, sekarang: number): void
 
 function pesanSelesai(k: KeadaanRuang, p: PemainRuang): PesanServerPemain {
   const peringkat = peringkatRuang(k);
+  const latihan = ruangLatihan(k);
+  const jawaban = k.jawaban.get(p.id);
   return {
     v: V,
     t: "selesai",
     skor: skorDari(k, p.id).skor,
     peringkat: peringkat.get(p.id) ?? 1,
     jumlahPemain: Math.max(1, peringkat.size),
-    rekap: susunRekap(k.kejadian, k.jawaban.get(p.id)), // JS-11, P-1 dan P-2
+    rekap: susunRekap(k.kejadian, jawaban, latihan), // JS-11 P-1 dan P-2; JS-28 P-41 (kartu dampak)
+    // JS-28 (P-41): alasan akhir dan judul kejadian yang Langkah 1-nya belum dikunci, menurut urutan ruang.
+    ...(latihan
+      ? {
+          akhir: k.waktu.akhirLatihan ?? "waktu",
+          belum: k.kejadian.filter((kj) => !jawaban?.get(kj.kode)?.langkah1Pada).map((kj) => kj.isi.judul),
+        }
+      : {}),
   };
 }
 
@@ -771,8 +825,14 @@ function simpanJawaban(k: KeadaanRuang, o: Keluaran, kj: KejadianRuang, j: Jawab
   antrekanJawaban(k, o, kj, j);
 }
 
+/** Baris peserta untuk D1; ruang latihan tidak pernah mengirimnya (JS-28, P-33). */
+function antrekanPeserta(k: KeadaanRuang, o: Keluaran, baris: BarisKiriman): void {
+  if (!ruangLatihan(k)) o.kiriman.push(baris);
+}
+
 /** Baris jawaban D1 dengan tanda Petunjuk (JS-09, P-45); kunci antrean yang sama, jadi baris D1 tidak bertambah. */
 function antrekanJawaban(k: KeadaanRuang, o: Keluaran, kj: KejadianRuang, j: JawabanRuang): void {
+  if (ruangLatihan(k)) return; // JS-28 (P-33)
   o.kiriman.push({ jenis: "jawaban", isi: barisJawabanD1(k.ruang.ruangId, kj, j, k.petunjuk.get(j.pemainId)?.has(j.kode) === true) });
 }
 
@@ -872,7 +932,7 @@ function terimaKunci(k: KeadaanRuang, o: Keluaran, p: PemainRuang, sid: string, 
   if (!baru) return;
   simpanJawaban(k, o, kj, baru);
   perbaruiSkor(k, p.id);
-  o.kiriman.push(barisPeserta(k, p, null));
+  antrekanPeserta(k, o, barisPeserta(k, p, null));
   if (langkah === 1) kirimKe(o, sid, pesanHasil1(kj, baru));
   else {
     kirimKe(o, sid, pesanHasil2(kj, baru));
@@ -1213,7 +1273,7 @@ function gantiNamaPemain(k: KeadaanRuang, o: Keluaran, p: PemainRuang, nama: str
   simpanPemain(o, p);
   kirimSemua(k, o, { v: V, t: "nama_baru", id: p.id, nama: baru });
   const akhir = k.status === "selesai" || k.status === "pembahasan";
-  o.kiriman.push(barisPeserta(k, p, akhir ? (peringkatRuang(k).get(p.id) ?? null) : null));
+  antrekanPeserta(k, o, barisPeserta(k, p, akhir ? (peringkatRuang(k).get(p.id) ?? null) : null));
   return baru;
 }
 
@@ -1316,8 +1376,13 @@ function sambutan(k: KeadaanRuang, o: Keluaran, sid: string, p: PemainRuang, tok
     versiPeta: k.peta.versi,
     saranNama: p.nama === null ? [...p.saran] : [],
     avatarTersedia: [...AVATAR_TERSEDIA],
+    // JS-28 (P-40): judul paket, jumlah kejadian, dan batas jeda latihan.
+    ...(k.ruang.latihan
+      ? { latihan: { judulPaket: k.ruang.latihan.judulPaket.slice(0, 40), jumlahKejadian: Math.max(1, k.kejadian.length), jedaMaksDetik: JEDA_LATIHAN_MAKS_MS / 1000 } }
+      : {}),
   });
-  kirimKe(o, sid, pesanStatus(k));
+  kirimKe(o, sid, pesanStatus(k, sekarang));
+  if (ruangLatihan(k)) return; // JS-28 (P-35): tanpa pemain_baru
   for (const q of urutPemain(k)) if (berkeidentitas(q)) kirimKe(o, sid, pesanPemainBaru(q));
 }
 
@@ -1348,7 +1413,8 @@ export function terimaHalo(
 
   // JS-16b (P-14): kode masuk ulang dari guru memindahkan pemainnya ke sambungan ini dengan token baru. Pemeriksaan
   // terkunci, penuh, terlambat, dan nomor absen dilewati karena pemainnya sudah tercatat.
-  if (pesan.kodeMasukUlang !== undefined) {
+  // JS-28 (P-22): kode masuk ulang diabaikan di ruang latihan.
+  if (pesan.kodeMasukUlang !== undefined && !ruangLatihan(k)) {
     if (pesan.token !== undefined || pesan.nomorAbsen !== undefined) {
       return tolakSambungan(k, o, sid, null, KODE_TUTUP.pelanggaran, "kode masuk ulang bersama token");
     }
@@ -1409,6 +1475,7 @@ export function terimaHalo(
   }
 
   if (k.status === "ditutup") return tolakSambungan(k, o, sid, "RUANG_TIDAK_ADA", KODE_TUTUP.ditutup, "ruang ditutup");
+  if (ruangLatihan(k)) return haloLatihan(k, o, sid, sekarang, calon); // JS-28 (P-21, P-22)
   if (k.terkunci) return tolakSambungan(k, o, sid, "RUANG_TERKUNCI", KODE_TUTUP.ditolak, "terkunci");
   const jumlah = [...k.pemain.values()].filter((p) => !p.dikeluarkan).length;
   if (jumlah >= k.ruang.pengaturan.batasPemain) return tolakSambungan(k, o, sid, "RUANG_PENUH", KODE_TUTUP.ditolak, "penuh");
@@ -1445,6 +1512,100 @@ export function terimaHalo(
   simpanPemain(o, p);
   sambutan(k, o, sid, p, calon.token, sekarang);
   return o;
+}
+
+/**
+ * JS-28 (P-21, P-22): `halo` pertama di ruang latihan membuat satu-satunya pemain berkeidentitas (nama internal tetap,
+ * avatar dari data ruang, tas `sun`), mengirim `selamat_datang` dan posisi awal, lalu langsung memulai hitung mundur.
+ * `halo` tanpa token sesudah itu ditolak `RUANG_PENUH`.
+ */
+function haloLatihan(k: KeadaanRuang, o: Keluaran, sid: string, sekarang: number, calon: CalonPemain): Keluaran {
+  if (k.pemain.size > 0 || k.status !== "lobi") return tolakSambungan(k, o, sid, "RUANG_PENUH", KODE_TUTUP.ditolak, "penuh");
+  const p: PemainRuang = {
+    id: calon.pemainId,
+    hashToken: calon.hashToken,
+    urutan: k.urutanBerikut++,
+    nama: NAMA_PEMAIN_LATIHAN,
+    avatar: k.ruang.latihan?.avatar ?? 0,
+    warnaTas: "sun",
+    nomorAbsen: null,
+    saran: [],
+    terhubung: true,
+    terputusSejak: null,
+    posisi: null,
+    dikeluarkan: false,
+    gabungPada: sekarang,
+  };
+  k.pemain.set(p.id, p);
+  ikat(k, o, sid, p);
+  siapkanGerak(k, p, sekarang);
+  simpanPemain(o, p);
+  sambutan(k, o, sid, p, calon.token, sekarang);
+  kirimPosisiAwal(k, o, p, sid, sekarang);
+  mulaiHitungMundur(k, o, sekarang);
+  return o;
+}
+
+/** Hitung mundur 3 detik lalu `main` saat alarm (tombol Mulai layar kelas; JS-28 P-21: langsung sesudah halo latihan). */
+function mulaiHitungMundur(k: KeadaanRuang, o: Keluaran, sekarang: number): void {
+  const mulaiPada = sekarang + WAKTU.hitungMundurMs;
+  k.status = "hitung_mundur";
+  k.waktu = { mulaiPada, berakhirPada: mulaiPada + k.ruang.pengaturan.durasiMenit * 60_000, jedaSejak: null, jedaMs: 0, selesaiPada: null, riwayatJeda: [] };
+  for (const p of k.pemain.values()) if (berkeidentitas(p)) siapkanGerak(k, p, sekarang);
+  ubahStatus(k, o, sekarang);
+}
+
+/** Jeda ronde (tombol Jeda guru; JS-28 P-24 dan P-26: jeda latihan oleh pemain atau karena sambungan putus). */
+function jedaRonde(k: KeadaanRuang, o: Keluaran, sekarang: number, alasan?: "pemain" | "putus"): void {
+  k.status = "jeda";
+  k.waktu.jedaSejak = sekarang;
+  if (alasan) k.waktu.alasanJeda = alasan;
+  o.putaran = "henti";
+  ubahStatus(k, o, sekarang);
+}
+
+/** Lanjut dari jeda: jam berakhir digeser sebesar lama jeda (tombol Lanjut guru; JS-28 P-25). */
+function lanjutRonde(k: KeadaanRuang, o: Keluaran, sekarang: number): void {
+  if (k.waktu.jedaSejak === null) return;
+  const lama = sekarang - k.waktu.jedaSejak;
+  k.waktu.berakhirPada = (k.waktu.berakhirPada ?? sekarang) + lama;
+  k.waktu.jedaMs += lama;
+  k.waktu.riwayatJeda = [...(k.waktu.riwayatJeda ?? []), { sejak: k.waktu.jedaSejak, lama }];
+  k.waktu.jedaSejak = null;
+  delete k.waktu.alasanJeda;
+  k.status = "main";
+  for (const g of k.gerak.values()) g.gerakTerakhirMs = sekarang;
+  o.putaran = "mulai";
+  ubahStatus(k, o, sekarang);
+  kirimPribadiSemua(k, o, sekarang);
+}
+
+/** JS-28 (P-24 sampai P-29): pesan `latihan` dari pemain; di ruang kelas dan status yang tidak cocok diabaikan. */
+function terimaLatihan(k: KeadaanRuang, o: Keluaran, p: PemainRuang, aksi: "jeda" | "lanjut" | "akhiri", sekarang: number): void {
+  if (!ruangLatihan(k)) return;
+  if (aksi === "jeda") {
+    if (k.status === "main" && sisaJedaLatihan(k.waktu.jedaMs, null, sekarang) > 0) jedaRonde(k, o, sekarang, "pemain");
+    return;
+  }
+  if (aksi === "lanjut") {
+    if (k.status === "jeda" && p.terhubung) lanjutRonde(k, o, sekarang);
+    return;
+  }
+  if (k.status === "main" || k.status === "jeda") {
+    k.waktu.akhirLatihan = "pemain";
+    akhiriRonde(k, o, sekarang);
+  }
+}
+
+/** JS-28 (P-37): baris akhir sesi latihan saat ruang ditutup; waktu aktif sejak hitung mundur dimulai. */
+function barisLatihanSesi(k: KeadaanRuang, sekarang: number): BarisKiriman | null {
+  const l = k.ruang.latihan;
+  if (!l) return null;
+  const mulaiHitung = k.waktu.mulaiPada === null ? null : k.waktu.mulaiPada - WAKTU.hitungMundurMs;
+  return {
+    jenis: "latihan_sesi",
+    isi: { id: l.sesiId, selesaiPada: k.waktu.akhirLatihan ? k.waktu.selesaiPada : null, ditutupPada: sekarang, aktifMs: mulaiHitung === null ? 0 : Math.max(0, sekarang - mulaiHitung) },
+  };
 }
 
 /** JS-16b (P-12): masa berlaku kode masuk ulang dan batas kode salah per sambungan (D-2a). */
@@ -1504,7 +1665,7 @@ export function terimaPemain(k: KeadaanRuang, sid: string, pesan: PesanPemain, s
       p.saran = [];
       if (STATUS_DUNIA.includes(k.status)) siapkanGerak(k, p, sekarang);
       simpanPemain(o, p);
-      o.kiriman.push(barisPeserta(k, p, null));
+      antrekanPeserta(k, o, barisPeserta(k, p, null));
       kirimSemua(k, o, pesanPemainBaru(p));
       kirimPosisiAwal(k, o, p, sid, sekarang);
       k.peringkat = null;
@@ -1574,6 +1735,9 @@ export function terimaPemain(k: KeadaanRuang, sid: string, pesan: PesanPemain, s
     case "pakai_skill":
       terimaPakaiSkill(k, o, p, sid, pesan.skill, pesan.kejadianId, pesan.halteId, sekarang);
       return o;
+    case "latihan": // JS-28 (P-24 sampai P-29)
+      terimaLatihan(k, o, p, pesan.aksi, sekarang);
+      return o;
     default:
       return o; // halo kedua dan ambil_kotak (JS-09, P-17: kotak hanya diambil dari ruas gerak)
   }
@@ -1597,6 +1761,8 @@ export function sambunganPutus(k: KeadaanRuang, sid: string, sekarang: number): 
       p.terputusSejak = sekarang;
       simpanPemain(o, p);
       o.kelas.push(pesanLobi(k));
+      // JS-28 (P-26): latihan dijeda saat pemain satu-satunya putus, selama sisa jeda masih ada.
+      if (ruangLatihan(k) && k.status === "main" && sisaJedaLatihan(k.waktu.jedaMs, null, sekarang) > 0) jedaRonde(k, o, sekarang, "putus");
     }
   }
   if (k.sambungan.size === 0) {
@@ -1616,9 +1782,13 @@ function akhiriRonde(k: KeadaanRuang, o: Keluaran, sekarang: number): void {
   k.status = "selesai";
   k.waktu.jedaSejak = null;
   k.waktu.selesaiPada = sekarang;
+  if (ruangLatihan(k)) {
+    delete k.waktu.alasanJeda;
+    k.waktu.akhirLatihan ??= "waktu"; // JS-28 (P-30)
+  }
   o.putaran = "henti";
   antrekanPesertaAkhir(k, o);
-  ubahStatus(k, o);
+  ubahStatus(k, o, sekarang);
   kirimPapanKelas(k, o, true); // JS-10, P-18
   kirimSelesaiSemua(k, o);
   o.tulisRingkasan = true; // JS-11, P-14
@@ -1637,7 +1807,9 @@ function tutupRuang(k: KeadaanRuang, o: Keluaran, sekarang: number): void {
   if (diTengahRonde) antrekanPesertaAkhir(k, o);
   o.putaran = "henti";
   simpanMeta(o, "ditutupPada", sekarang);
-  ubahStatus(k, o);
+  ubahStatus(k, o, sekarang);
+  const baris = barisLatihanSesi(k, sekarang); // JS-28 (P-34, P-37)
+  if (baris) o.kiriman.push(baris);
   for (const sid of [...k.sambungan.keys()]) o.tutup.push({ sambunganId: sid, kode: KODE_TUTUP.ditutup, alasan: "ruang ditutup" });
   k.sambungan.clear();
   k.sambunganPemain.clear();
@@ -1665,7 +1837,7 @@ function keluarkan(k: KeadaanRuang, o: Keluaran, pemainId: string): void {
     kirimSemua(k, o, { v: V, t: "pemain_pergi", id: p.id });
     // JS-11 (P-13): tanda `dikeluarkan` ke D1 di status apa pun; sesudah ronde berakhir, peringkat akhir dihitung ulang.
     if (k.status === "selesai" || k.status === "pembahasan") perbaruiPeringkatAkhir(k, o);
-    else o.kiriman.push(barisPeserta(k, p, null));
+    else antrekanPeserta(k, o, barisPeserta(k, p, null));
   }
   o.kelas.push(pesanLobi(k));
 }
@@ -1676,39 +1848,23 @@ export function terimaKelas(k: KeadaanRuang, pesan: PesanKelas, sekarang: number
   switch (pesan.t) {
     case "mulai": {
       if (k.status !== "lobi") return o;
-      const mulaiPada = sekarang + WAKTU.hitungMundurMs;
-      k.status = "hitung_mundur";
-      k.waktu = { mulaiPada, berakhirPada: mulaiPada + k.ruang.pengaturan.durasiMenit * 60_000, jedaSejak: null, jedaMs: 0, selesaiPada: null, riwayatJeda: [] };
-      for (const p of k.pemain.values()) if (berkeidentitas(p)) siapkanGerak(k, p, sekarang);
-      ubahStatus(k, o);
+      mulaiHitungMundur(k, o, sekarang);
       return o;
     }
     case "jeda": {
       if (k.status !== "main") return o;
-      k.status = "jeda";
-      k.waktu.jedaSejak = sekarang;
-      o.putaran = "henti";
-      ubahStatus(k, o);
+      jedaRonde(k, o, sekarang);
       return o;
     }
     case "lanjut": {
       if (k.status !== "jeda" || k.waktu.jedaSejak === null) return o;
-      const lama = sekarang - k.waktu.jedaSejak;
-      k.waktu.berakhirPada = (k.waktu.berakhirPada ?? sekarang) + lama;
-      k.waktu.jedaMs += lama;
-      k.waktu.riwayatJeda = [...(k.waktu.riwayatJeda ?? []), { sejak: k.waktu.jedaSejak, lama }];
-      k.waktu.jedaSejak = null;
-      k.status = "main";
-      for (const g of k.gerak.values()) g.gerakTerakhirMs = sekarang;
-      o.putaran = "mulai";
-      ubahStatus(k, o);
-      kirimPribadiSemua(k, o, sekarang);
+      lanjutRonde(k, o, sekarang);
       return o;
     }
     case "tambah_waktu": {
       if ((k.status !== "main" && k.status !== "jeda") || k.waktu.berakhirPada === null) return o;
       k.waktu.berakhirPada += pesan.detik * 1000;
-      ubahStatus(k, o);
+      ubahStatus(k, o, sekarang);
       return o;
     }
     case "akhiri":
@@ -1740,7 +1896,7 @@ export function terimaKelas(k: KeadaanRuang, pesan: PesanKelas, sekarang: number
       if (!kj || (k.status !== "selesai" && k.status !== "pembahasan")) return o;
       if (k.status === "selesai") {
         k.status = "pembahasan";
-        ubahStatus(k, o);
+        ubahStatus(k, o, sekarang);
       }
       o.kelas.push(pesanDataPembahasan(k, kj));
       return o;
@@ -1856,10 +2012,14 @@ export function alarm(k: KeadaanRuang, sekarang: number, antreanKosong: boolean)
     for (const p of k.pemain.values()) if (berkeidentitas(p)) siapkanGerak(k, p, sekarang).berubah = true;
     k.putaranKe = 0;
     o.putaran = "mulai";
-    ubahStatus(k, o);
+    ubahStatus(k, o, sekarang);
     kirimPribadiSemua(k, o, sekarang);
   }
   if (k.status === "main" && k.waktu.berakhirPada !== null && sekarang >= k.waktu.berakhirPada) akhiriRonde(k, o, sekarang);
+  if (ruangLatihan(k)) {
+    alarmLatihan(k, o, sekarang, antreanKosong);
+    return o;
+  }
   if (k.status !== "ditutup") {
     const kosongLama =
       k.sambungan.size === 0 && k.sambunganTerakhirPutus !== null && sekarang >= k.sambunganTerakhirPutus + WAKTU.tutupTanpaSambunganMs;
@@ -1875,11 +2035,54 @@ export function alarm(k: KeadaanRuang, sekarang: number, antreanKosong: boolean)
   return o;
 }
 
+/**
+ * JS-28 (P-27, P-31, P-34): jeda habis, ruang latihan ditutup (5 menit sesudah `selesai`, 2 menit tanpa `halo`, atau masa
+ * hidup habis), dan penyimpanan dihapus begitu antrean kiriman kosong. Tutup otomatis 3 dan 6 jam ruang kelas tidak dipakai.
+ */
+function alarmLatihan(k: KeadaanRuang, o: Keluaran, sekarang: number, antreanKosong: boolean): void {
+  if (k.status === "jeda" && k.waktu.jedaSejak !== null && sisaJedaLatihan(k.waktu.jedaMs, k.waktu.jedaSejak, sekarang) <= 0) {
+    k.waktu.akhirLatihan = "jeda";
+    akhiriRonde(k, o, sekarang);
+  }
+  if (k.status !== "ditutup") {
+    const masaHabis = sekarang >= masaHidupLatihan(k.ruang.dibuatPada, k.ruang.pengaturan.durasiMenit);
+    if (masaHabis && (k.status === "main" || k.status === "jeda")) {
+      k.waktu.akhirLatihan = "waktu";
+      akhiriRonde(k, o, sekarang);
+    }
+    const tanpaHalo = k.pemain.size === 0 && sekarang >= k.ruang.dibuatPada + LATIHAN_TANPA_HALO_MS;
+    const sesudahSelesai = k.status === "selesai" && k.waktu.selesaiPada !== null && sekarang >= k.waktu.selesaiPada + LATIHAN_SESUDAH_SELESAI_MS;
+    if (masaHabis || tanpaHalo || sesudahSelesai) tutupRuang(k, o, sekarang);
+  } else if (antreanKosong) {
+    o.hapusSemua = true;
+  }
+  if (sekarang >= k.ruang.dibuatPada + HAPUS_PAKSA_MS) {
+    if (k.status !== "ditutup") tutupRuang(k, o, sekarang);
+    o.hapusSemua = true;
+  }
+}
+
+function tenggatLatihan(k: KeadaanRuang, antreanKosong: boolean, t: number[]): void {
+  if (k.status === "jeda" && k.waktu.jedaSejak !== null) t.push(k.waktu.jedaSejak + Math.max(0, JEDA_LATIHAN_MAKS_MS - k.waktu.jedaMs));
+  if (k.status !== "ditutup") {
+    t.push(masaHidupLatihan(k.ruang.dibuatPada, k.ruang.pengaturan.durasiMenit));
+    if (k.pemain.size === 0) t.push(k.ruang.dibuatPada + LATIHAN_TANPA_HALO_MS);
+    if (k.status === "selesai" && k.waktu.selesaiPada !== null) t.push(k.waktu.selesaiPada + LATIHAN_SESUDAH_SELESAI_MS);
+  } else if (antreanKosong) {
+    t.push(k.ditutupPada ?? 0);
+  }
+  t.push(k.ruang.dibuatPada + HAPUS_PAKSA_MS);
+}
+
 /** Tenggat terdekat untuk satu-satunya alarm Durable Object (P-40); null bila tidak ada. */
 export function tenggatBerikut(k: KeadaanRuang, antreanKosong: boolean): number | null {
   const t: number[] = [...k.batasHalo.values()];
   if (k.status === "hitung_mundur" && k.waktu.mulaiPada !== null) t.push(k.waktu.mulaiPada);
   if (k.status === "main" && k.waktu.berakhirPada !== null) t.push(k.waktu.berakhirPada);
+  if (ruangLatihan(k)) {
+    tenggatLatihan(k, antreanKosong, t);
+    return Math.min(...t);
+  }
   if (k.status !== "ditutup") {
     t.push(k.ruang.dibuatPada + WAKTU.tutupSejakDibuatMs);
     if (k.sambungan.size === 0 && k.sambunganTerakhirPutus !== null) t.push(k.sambunganTerakhirPutus + WAKTU.tutupTanpaSambunganMs);

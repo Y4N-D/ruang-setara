@@ -159,7 +159,7 @@ const pengaturan = () =>
   z
     .object({
       durasiMenit: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20)]), // 5 sejak JS-25 (tambahan 1)
-      batasPemain: angkaBulat(2, BATAS_PESAN.pemainMaks),
+      batasPemain: angkaBulat(1, BATAS_PESAN.pemainMaks), // 1 hanya di ruang latihan (JS-28, tambahan 3)
       batasTerlambatMenit: angkaBulat(0, 10),
       skillAktif: z
         .array(skill())
@@ -220,6 +220,8 @@ const pPakaiSkill = /* @__PURE__ */ pesan("pakai_skill", () => ({
 const pAmbilKotak = /* @__PURE__ */ pesan("ambil_kotak", () => ({ kotakId: id() }));
 // JS-15 (P-27): `rttMs` = waktu pulang-pergi terakhir yang diukur HP; `ping` pertama tanpa nilai ini.
 const pPing = /* @__PURE__ */ pesan("ping", () => ({ tKlien: waktu(), rttMs: angkaBulat(0, BATAS_PESAN.rttMsMaks).optional() }));
+// JS-28 (P-43): jeda, lanjut, dan akhiri oleh pemain latihan sendiri; di ruang kelas diabaikan (tambahan 3).
+const pLatihan = /* @__PURE__ */ pesan("latihan", () => ({ aksi: z.enum(["jeda", "lanjut", "akhiri"]) }));
 
 export const skemaPemain = /* @__PURE__ */ z.discriminatedUnion("t", [
   pHalo,
@@ -233,6 +235,7 @@ export const skemaPemain = /* @__PURE__ */ z.discriminatedUnion("t", [
   pPakaiSkill,
   pAmbilKotak,
   pPing,
+  pLatihan,
 ]);
 
 // ---------------------------------------------------------------------------------------------
@@ -255,8 +258,18 @@ const sSelamatDatang = /* @__PURE__ */ pesan("selamat_datang", () => ({
   versiPeta: angkaBulat(1, 1_000_000),
   saranNama: z.array(nama()).max(3),
   avatarTersedia: z.array(avatar()).max(BATAS_PESAN.avatarMaks + 1),
+  // JS-28 (P-40): hanya di ruang latihan sendiri (tambahan 3).
+  latihan: z
+    .object({ judulPaket: teks(40), jumlahKejadian: angkaBulat(1, BATAS_PESAN.kejadianMaks), jedaMaksDetik: angkaBulat(0, 600) })
+    .strict()
+    .optional(),
 }));
-const sStatusRuang = /* @__PURE__ */ pesan("status_ruang", isiStatusRuang);
+// JS-28 (P-42): sisa jeda dan alasan jeda hanya di ruang latihan sendiri; layar kelas tetap memakai isiStatusRuang.
+const sStatusRuang = /* @__PURE__ */ pesan("status_ruang", () => ({
+  ...isiStatusRuang(),
+  sisaJedaMs: angkaBulat(0, 600_000).optional(),
+  alasanJeda: z.enum(["pemain", "putus"]).optional(),
+}));
 const sDunia = /* @__PURE__ */ pesan("dunia", () => ({
   w: waktu(),
   // [id, x, y, arah, jalan, dialog]; unsur keenam `dialog` sejak versi 2 (JS-08, P-64).
@@ -379,10 +392,17 @@ const sSelesai = /* @__PURE__ */ pesan("selesai", () => ({
           opsiTepat2: z.array(teks(PANJANG_TEKS.opsi2)).min(1).max(3),
           poin: poin(),
           rujukan: z.array(teks(PANJANG_TEKS.rujukan)).min(1).max(4),
+          // JS-28 (P-41): kartu dampak, hanya di ruang latihan sendiri.
+          terjadi2: teks(PANJANG_TEKS.terjadi).nullable().optional(),
+          hak: teks(PANJANG_TEKS.hak).optional(),
+          kewajiban: teks(PANJANG_TEKS.kewajiban).optional(),
         })
         .strict(),
     )
     .max(BATAS_PESAN.kejadianMaks),
+  // JS-28 (P-41): alasan akhir dan kejadian yang belum dijawab, hanya di ruang latihan sendiri.
+  akhir: z.enum(["waktu", "pemain", "jeda"]).optional(),
+  belum: z.array(teks(PANJANG_TEKS.judul)).max(BATAS_PESAN.kejadianMaks).optional(),
 }));
 const sGalat = /* @__PURE__ */ pesan("galat", isiGalat);
 const sPong = /* @__PURE__ */ pesan("pong", () => ({ tKlien: waktu(), waktuServer: waktu() }));

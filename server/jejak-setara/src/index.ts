@@ -1,4 +1,4 @@
-// Worker Jejak Setara (spesifikasi JS-01, JS-03, JS-04, JS-10, dan JS-22). Menjawab /api/sehat, rute ruang, sambungan WebSocket
+// Worker Jejak Setara (spesifikasi JS-01, JS-03, JS-04, JS-10, JS-22, dan JS-28). Menjawab /api/sehat, rute ruang, sambungan WebSocket
 // pemain dan layar kelas, serta rute akun, ruang, dan dasbor konsol; jalur /api/* dan /ws/* lain belum tersedia. Jalur lain disajikan
 // lapisan aset Cloudflare; yang sampai ke sini diteruskan ke ASSETS. Tidak menulis log permintaan (Architecture 12.3).
 import { PROTOKOL_VERSI } from "../../../app/jejak-setara/inti/protokol";
@@ -8,9 +8,11 @@ import { jalurAkun, tanganiApiAkun } from "./api/akun";
 import { tanganiApiDasbor } from "./api/dasbor";
 import { JALUR_MASUK, tanganiApiMasuk } from "./api/masuk";
 import { jalurBank, tanganiApiBank } from "./api/bank";
+import { jalurLatihan, tanganiApiLatihan, tanganiWsLatihan } from "./api/latihan";
 import { jalurRuang, tanganiApiRuang, tanganiWsKelas, tanganiWsRuang } from "./api/ruang";
 import { JALUR_STATISTIK, tanganiApiStatistik } from "./api/statistik";
 import { bersihkanAkun } from "./db/akun";
+import { bersihkanLatihan } from "./db/latihan";
 import { hapusRuangKedaluwarsa, tandaiRuangLama } from "./db/ruang";
 import type { Env } from "./env";
 import { jawabGalat, jawabJson } from "./keamanan";
@@ -36,6 +38,8 @@ export default {
     }
     if (pathname.startsWith("/ws/ruang/")) return tanganiWsRuang(request, env, url);
     if (pathname.startsWith("/ws/kelas/")) return tanganiWsKelas(request, env, url);
+    if (pathname.startsWith("/ws/latihan/")) return tanganiWsLatihan(request, env, url); // JS-28 (P-19)
+    if (jalurLatihan(pathname)) return tanganiApiLatihan(request, env, url); // JS-28 (P-2 sampai P-17)
     if (jalurRuang(pathname)) return tanganiApiRuang(request, env, url);
     if (JALUR_MASUK.has(pathname)) return tanganiApiMasuk(request, env, url);
     if (jalurAkun(pathname)) return tanganiApiAkun(request, env, url);
@@ -59,6 +63,12 @@ export default {
       console.log(JSON.stringify({ tugas: "hapus_kedaluwarsa", ruang: await hapusRuangKedaluwarsa(env.DB, sekarang) }));
     } catch (e) {
       console.log(JSON.stringify({ tugas: "hapus_kedaluwarsa", galat: String(e).slice(0, 120) }));
+    }
+    // JS-28 (P-12): sesi latihan yang tidak sempat dilaporkan Durable Object-nya, dan kode latihan lewat 30 hari.
+    try {
+      console.log(JSON.stringify({ tugas: "bersihkan_latihan", ...(await bersihkanLatihan(env.DB, sekarang)) }));
+    } catch (e) {
+      console.log(JSON.stringify({ tugas: "bersihkan_latihan", galat: String(e).slice(0, 120) }));
     }
   },
 } satisfies ExportedHandler<Env>;

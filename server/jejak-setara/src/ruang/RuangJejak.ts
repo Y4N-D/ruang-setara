@@ -179,6 +179,11 @@ export class RuangJejak {
     }
     if (this.mati) return jawabGalat("RUANG_TIDAK_ADA", TEKS.api.RUANG_TIDAK_ADA, 404);
     if (url.pathname === "/inisialisasi" || url.pathname === "/kelola") this.pemakaian.internal++;
+    // JS-28 (P-23): ruang latihan tanpa layar kelas dan tanpa aksi kelola; GET /kelola tetap untuk uji.
+    const latihan = this.keadaan?.ruang.latihan !== undefined;
+    if (latihan && (url.pathname === "/ws-kelas" || (url.pathname === "/kelola" && request.method === "POST"))) {
+      return jawabGalat("RUANG_TIDAK_ADA", TEKS.api.RUANG_TIDAK_ADA, 404);
+    }
     if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
       if (url.pathname === "/ws-kelas") return this.antre(() => this.terimaSambunganKelas(request));
       return this.antre(() => this.terimaSambungan(request));
@@ -188,6 +193,13 @@ export class RuangJejak {
     if (url.pathname === "/kelola" && request.method === "POST") return this.antre(() => this.aksiKelola(request));
     if (url.pathname === "/statistik") return jawabJson(this.ringkasanStatistik(), 200);
     if (url.pathname === "/putuskan" && request.method === "POST") return this.antre(() => this.putuskanSemua());
+    // JS-28: kait uji lokal untuk menutup ruang latihan sekarang (Worker hanya meneruskannya di lingkungan lokal).
+    if (url.pathname === "/tutup-uji" && request.method === "POST" && latihan) {
+      return this.antre(async () => {
+        if (this.keadaan) await this.terapkan(tutupPaksa(this.keadaan, Date.now()));
+        return jawabJson({ ok: true }, 200);
+      });
+    }
     if (url.pathname === "/kejadian") return jawabJson({ kejadian: this.keadaan ? titikKejadianRuang(this.keadaan) : [] }, 200);
     if (url.pathname === "/pindahkan" && request.method === "POST") return this.antre(() => this.pindahkan(request));
     if (url.pathname === "/pengaman" && request.method === "POST") return this.antre(() => this.aturPengaman(request));
@@ -242,7 +254,7 @@ export class RuangJejak {
       try {
         if (this.kirimanGagal && Date.now() >= this.kirimanGagal.berikutnya) await this.kirimKiriman();
         const k = this.keadaan;
-        if (k) await this.terapkan(alarm(k, Date.now(), this.antreanKosong()));
+        if (k) await this.terapkan(alarm(k, Date.now(), this.antreanSelesai()));
         else await this.pasangAlarm();
       } finally {
         this.alarmTadi = null;
@@ -480,6 +492,23 @@ export class RuangJejak {
     this.catatTulis(c.rowsWritten);
   }
 
+  /**
+   * JS-28 (P-34): untuk penghapusan penyimpanan. Ruang latihan juga dianggap selesai mengirim bila kiriman sudah berhenti
+   * (24 jam sesudah kegagalan pertama); ruang kelas tetap menunggu antrean kosong atau batas 7 hari.
+   */
+  private antreanSelesai(): boolean {
+    return this.antreanKosong() || (this.kirimanBerhenti && this.keadaan?.ruang.latihan !== undefined);
+  }
+
+  /** JS-28 (P-37): baris akhir sesi latihan membawa penghitung pemakaian JS-22 tanpa median dan sampel waktu pulang-pergi. */
+  private isiPemakaian(baris: readonly BarisKiriman[]): BarisKiriman[] {
+    // Jaring pengaman P-33: ruang latihan hanya mengantrekan baris `latihan_sesi` (baris lain tidak punya ruang di D1).
+    const latihan = this.keadaan?.ruang.latihan !== undefined;
+    return baris
+      .filter((b) => !latihan || b.jenis === "latihan_sesi")
+      .map((b) => (b.jenis === "latihan_sesi" ? { jenis: b.jenis, isi: { ...b.isi, pemakaian: this.ringkasPemakaian() } } : b));
+  }
+
   /** Antrean kosong: tabel `kiriman` lama dan tabel `antrean` (JS-08) sama-sama kosong. */
   private antreanKosong(): boolean {
     return this.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM kiriman").one().n === 0 && jumlahAntrean(this.sql) === 0;
@@ -493,6 +522,10 @@ export class RuangJejak {
     const { kejadian: masuk, ...isi } = (await request.json()) as DataRuang & { kejadian?: KejadianMasuk[] };
     const data: DataRuang = { ruangId: isi.ruangId, kode: isi.kode, pengaturan: isi.pengaturan, benih: isi.benih, dibuatPada: isi.dibuatPada };
     if (typeof isi.labelKelas === "string") data.labelKelas = isi.labelKelas; // JS-10, P-5
+    if (isi.latihan && typeof isi.latihan.sesiId === "string") {
+      // JS-28 (P-20): sesi latihan sendiri; Worker sudah memeriksa isiannya.
+      data.latihan = { sesiId: isi.latihan.sesiId, latihanId: isi.latihan.latihanId, judulPaket: isi.latihan.judulPaket, avatar: isi.latihan.avatar };
+    }
     // Penempatan sekali per ruang dengan benih ruang (P-9). Worker sudah membuang kejadian yang kehabisan titik (P-2).
     let kejadian: KejadianRuang[] = [];
     try {
@@ -579,8 +612,8 @@ export class RuangJejak {
     const server = pasangan[1];
     // JS-25 (P-9): ruang 5 menit menolak kode lama sebelum `halo`, agar HP dengan tab lama langsung diminta memuat ulang.
     // Hanya hitungan sambungan yang berubah: tanpa pemain, batas halo, atau alarm, dan pesan dari soket ini tidak diproses.
-    // JS-27 (P-44): ruang yang memuat kejadian berbentuk Langkah 1 baru memerlukan tambahan 2.
-    if (bacaTambahan(new URL(request.url).searchParams.get("tambahan")) < tambahanDiperlukan({ durasiMenit: k.ruang.pengaturan.durasiMenit, kejadian: k.kejadian })) {
+    // JS-27 (P-44): ruang yang memuat kejadian berbentuk Langkah 1 baru memerlukan tambahan 2. JS-28 (P-38): latihan 3.
+    if (bacaTambahan(new URL(request.url).searchParams.get("tambahan")) < tambahanDiperlukan({ durasiMenit: k.ruang.pengaturan.durasiMenit, kejadian: k.kejadian, latihan: k.ruang.latihan !== undefined })) {
       server.accept();
       this.pemakaian.sambungan++;
       server.send(JSON.stringify({ v: PROTOKOL_VERSI, t: "galat", kode: "VERSI_BERBEDA", pesan: TEKS.galat.VERSI_BERBEDA } satisfies PesanServerPemain));
@@ -916,7 +949,7 @@ export class RuangJejak {
     const k = this.keadaan;
     const calon: number[] = [];
     if (k) {
-      const t = tenggatBerikut(k, this.antreanKosong());
+      const t = tenggatBerikut(k, this.antreanSelesai());
       if (t !== null) calon.push(t);
     }
     if (this.kirimanGagal) calon.push(this.kirimanGagal.berikutnya);
@@ -949,7 +982,7 @@ export class RuangJejak {
 
   /** Sejak JS-08 baris baru masuk tabel `antrean` berkunci `jenis:id` (P-61), bukan tabel `kiriman`. */
   private antrekanKiriman(baris: readonly BarisKiriman[]): void {
-    this.catatTulis(antrekan(this.sql, baris, Date.now()));
+    this.catatTulis(antrekan(this.sql, this.isiPemakaian(baris), Date.now()));
     this.jadwalkanKiriman();
   }
 
@@ -1103,7 +1136,7 @@ export class RuangJejak {
         if (ws) this.kirimSoket(ws, pesan);
       }
       if (o.kelas.length > 0) this.kirimKelas(o.kelas);
-      if (o.kiriman.length > 0) this.catatTulis(antrekan(this.sql, o.kiriman, Date.now()));
+      if (o.kiriman.length > 0) this.catatTulis(antrekan(this.sql, this.isiPemakaian(o.kiriman), Date.now()));
     }
     this.mati = true;
     this.hentiPutaran();

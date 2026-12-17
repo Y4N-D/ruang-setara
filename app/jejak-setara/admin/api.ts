@@ -43,11 +43,16 @@ import {
 } from "../inti/bank";
 import { skemaHasilRuang, skemaRiwayat, skemaRincianPeserta } from "../inti/hasil";
 import { skemaStatistik } from "../inti/statistik";
+import { skemaDaftarLatihan, skemaJawabanLatihan, type IsiLatihanBaru } from "../inti/latihan";
 import { TEKS_KONSOL } from "../teks-konsol";
+
+/** JS-28: kode galat konsol latihan yang punya teks sendiri (TEKS_KONSOL.latihan.galat). */
+export const KODE_GALAT_LATIHAN_KONSOL = ["LATIHAN_TERLALU_BANYAK", "KODE_HABIS", "LATIHAN_TIDAK_ADA"] as const;
+export type KodeGalatLatihanKonsol = (typeof KODE_GALAT_LATIHAN_KONSOL)[number];
 
 export interface GalatApi {
   ok: false;
-  kode: KodeGalatAkun | KodeGalatRuang;
+  kode: KodeGalatAkun | KodeGalatRuang | KodeGalatLatihanKonsol;
   pesan: string;
   status: number;
   /** Isi jawaban galat apa adanya, misalnya ruang yang masih aktif pada RUANG_MASIH_ADA (JS-10, P-4). */
@@ -57,9 +62,10 @@ export type HasilApi<T> = { ok: true; data: T } | GalatApi;
 
 const kodeDikenal = (kode: string): kode is KodeGalatAkun => (KODE_GALAT_AKUN as readonly string[]).includes(kode);
 const kodeRuang = (kode: string): kode is KodeGalatRuang => (KODE_GALAT_RUANG as readonly string[]).includes(kode);
+const kodeLatihan = (kode: string): kode is KodeGalatLatihanKonsol => (KODE_GALAT_LATIHAN_KONSOL as readonly string[]).includes(kode);
 
-export function galatDari(kode: KodeGalatAkun | KodeGalatRuang, status = 0, isi?: unknown): GalatApi {
-  const pesan = kodeRuang(kode) ? TEKS_KONSOL.galatRuang[kode] : TEKS_KONSOL.galat[kode];
+export function galatDari(kode: GalatApi["kode"], status = 0, isi?: unknown): GalatApi {
+  const pesan = kodeLatihan(kode) ? TEKS_KONSOL.latihan.galat[kode] : kodeRuang(kode) ? TEKS_KONSOL.galatRuang[kode] : TEKS_KONSOL.galat[kode];
   return { ok: false, kode, pesan, status, isi };
 }
 
@@ -88,7 +94,7 @@ async function panggil<T>(metode: "GET" | "POST" | "PATCH" | "PUT" | "DELETE", j
   if (!jawaban.ok) {
     const galat = skemaGalat.safeParse(json);
     const mentah = galat.success ? galat.data.galat.kode : "";
-    const kode = kodeDikenal(mentah) || kodeRuang(mentah) ? mentah : "UMUM";
+    const kode = kodeDikenal(mentah) || kodeRuang(mentah) || kodeLatihan(mentah) ? mentah : "UMUM";
     return galatDari(kode, jawaban.status, json);
   }
   const hasil = skema.safeParse(json);
@@ -151,6 +157,10 @@ export const api = {
   rincianPeserta: (id: string, pesertaId: string) =>
     panggil("GET", `/api/ruang/${encodeURIComponent(id)}/hasil/${encodeURIComponent(pesertaId)}`, undefined, skemaRincianPeserta),
   hapusRuang: (id: string) => panggil("DELETE", `/api/ruang/${encodeURIComponent(id)}`, undefined, skemaOk),
+  // JS-28 (P-2 sampai P-6): kode latihan sendiri.
+  daftarLatihan: () => panggil("GET", "/api/latihan", undefined, skemaDaftarLatihan),
+  buatLatihan: (isi: IsiLatihanBaru) => panggil("POST", "/api/latihan", isi, skemaJawabanLatihan),
+  cabutLatihan: (id: string) => panggil("POST", `/api/latihan/${encodeURIComponent(id)}/cabut`, {}, skemaJawabanLatihan),
   // JS-13 (P-11, P-12): statistik per kejadian lintas ruang.
   statistikKejadian: (q: URLSearchParams) => panggil("GET", `/api/statistik/kejadian${q.toString() ? `?${q.toString()}` : ""}`, undefined, skemaStatistik),
   // JS-12 (P-24): bank kejadian, pustaka rujukan, dan paket.
