@@ -1,6 +1,6 @@
 # JS-28 — Mode solo ("Latihan sendiri")
 
-Status: **Disetujui (16 Des 2026, `Spesifikasi disetujui: JS-28`; D-1 sampai D-8 = a)**. Spesifikasi ditulis 14 Des 2026. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis (terpasang di produksi 17 Des 2026). JS-28a (server, protokol, dan konsol) dibangun dan diuji 17 Des 2026 di atas `main` commit `1d976b2` ([laporan](../tests/JS-28a-hasil.md); bagian "Catatan Build JS-28a" di akhir dokumen ini). JS-28b (layar pemain) menyusul.
+Status: **Disetujui (16 Des 2026, `Spesifikasi disetujui: JS-28`; D-1 sampai D-8 = a)**. Spesifikasi ditulis 14 Des 2026. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis (terpasang di produksi 17 Des 2026). JS-28a (server, protokol, dan konsol) dibangun dan diuji 17 Des 2026 di atas `main` commit `1d976b2` ([laporan](../tests/JS-28a-hasil.md); bagian "Catatan Build JS-28a" di akhir dokumen ini). JS-28b (layar pemain) menyusul. JS-28a diterima 18 Des 2026 (`Diterima: JS-28a`). **Tambahan T-1** (beranda dan latihan tanpa kode, di akhir dokumen ini) ditulis 18 Des 2026 dan menunggu `Spesifikasi disetujui: JS-28 T-1`; JS-28b dibangun bersama T-1.
 
 ## Ringkasan
 
@@ -637,3 +637,328 @@ Penafsiran dan tambahan kecil saat membangun bagian a. Rinciannya di [laporan JS
 9. `sim:beban --latihan-jeda` menafsirkan "menjeda 20 detik sekali" sebagai satu jeda 20 detik per bot pada saat acak di paruh pertama. Pilihan baru `--latihan-batas` mengatur batas sesi per hari kode latihan simulasi, agar galat P-17 bisa dihitung.
 10. Uji yang membutuhkan paket siap untuk ruang biasa memakai D1 lokal sekali pakai (port 4311, 4325, dan 4330): versi kerja bank awal diterbitkan dan rujukannya ditandai terverifikasi hanya di D1 itu. D1 lingkungan uji dan produksi tidak tersentuh.
 
+
+## Tambahan T-1. Beranda dan latihan tanpa kode (18 Des 2026)
+
+Status: **DRAF, menunggu `Spesifikasi disetujui: JS-28 T-1`** (boleh dengan pilihan lain, misalnya `Spesifikasi disetujui: JS-28 T-1, D-9b`). Asal: permintaan pemilik proyek 18 Des 2026 sesudah `Diterima: JS-28a`, yaitu A (beranda layar pemain) dan B (siswa berlatih tanpa kode dari guru). Ditulis Sesi A di atas `main` commit `fce0def`. Permintaan B mengubah jawaban KT-21 nomor 2 (2b, "kode latihan dari guru") dan butir "Latihan tanpa kode guru" di "Di luar cakupan". T-1 dibangun bersama JS-28b, dan bagian a yang berubah diuji ulang.
+
+Maket di balasan Gerbang 2 T-1 dibuat dengan CSS dan huruf hasil `build:jejak` di salinan `fce0def`. Latar maket memakai potongan gambar pratinjau Sesi C `preview/peta_pagi.png` sebagai pengganti potret dunia (T-1.4). Tangkapan layar maket tidak disimpan di repositori.
+
+### Ringkasan
+
+- **Beranda.** Halaman pemain tanpa parameter (`/`) kini membuka beranda bergaya layar judul Sehari Setara: latar dunia kampung, nama game, kalimat pengantar, dan lima tombol bertumpuk: "Mulai latihan", "Mode kompetitif", "Cara bermain", "Tentang", dan "Kembali ke Neraca Warga". Alamat dengan `?kode=` (QR dan tautan ruang) dan `?latihan=` (tautan kode latihan) tetap langsung ke layarnya tanpa beranda.
+- **Latihan tanpa kode (saran D-9 a, campuran).** Admin memilih satu paket "latihan tanpa kode" di halaman Latihan konsol dan bisa mematikannya kapan saja. "Mulai latihan" langsung membuka layar masuk latihan dengan paket itu. Kode dari guru tetap ada lewat tautan "Punya kode dari guru?". Batas harian dan serentak lingkungan dibagi, sehingga latihan tanpa kode paling banyak memakai setengahnya dan kode guru selalu punya jatah sisanya.
+- **Tanpa migrasi baru** (D-10 a): penanda latihan tanpa kode disimpan di tabel `pengaturan` yang sudah ada (migrasi `0001`) dan memakai satu baris `latihan` khusus. Migrasi `0003` tidak berubah. Protokol tidak berubah: `PROTOKOL_VERSI` tetap 6 dan `PROTOKOL_TAMBAHAN` tetap 3. Durable Object tidak berubah.
+- Hitungan biaya terburuk tidak berubah (sekitar US$0,5 per bulan di produksi), karena batas lingkungan `LATIHAN_HARIAN_MAKS` 120 tetap.
+
+### Perbandingan permintaan B (D-9)
+
+| | (a, saran) Campuran | (b) Tanpa kode sama sekali |
+|---|---|---|
+| Siswa | "Mulai latihan" langsung ke layar masuk latihan dengan paket pilihan admin. Kode guru lewat "Punya kode dari guru?" dan tautan `?latihan=` | "Mulai latihan" langsung ke layar masuk latihan. Tidak ada isian kode latihan dan tautan `?latihan=` |
+| Guru | Tetap membuat kode untuk paket kelasnya (misalnya paket yang berbeda dari paket ruang kelas, Risiko 4 Plan JS-28), membagikan tautan dan QR, mencabut, dan melihat hitungan per kode | Tidak bisa memilih paket untuk kelasnya dan tidak melihat hitungan per kelas. Halaman Latihan konsol menjadi halaman admin saja (paket dan nyala atau mati), dan bagian kode di konsol dihapus |
+| Kode JS-28a yang berubah | Rute publik `…/latihan/umum` dan rute konsol `…/latihan/umum` baru di `api/latihan.ts`; sisipan atomik dengan syarat bagian tanpa kode; daftar kode tanpa baris khusus; pembersihan harian; kotak baru di halaman Latihan; dua variabel baru di `wrangler.jsonc`. Durable Object, protokol, dan uji yang ada tetap | Semua perubahan (a), ditambah: rute kode publik dan rute kode konsol dimatikan (404) atau dihapus, uji AC-2, AC-3, AC-5, dan AC-13 JS-28a ditulis ulang, dan sebagian halaman Latihan dibuang. Tabel `latihan` dan `latihan_sesi` tetap, karena migrasi hanya maju |
+| Migrasi | Tidak perlu (D-10) | Tidak perlu |
+| Batas biaya | Sama (batas lingkungan 120 per hari di produksi) | Sama |
+| Penyalahgunaan | Siapa pun yang membuka Jejak Setara bisa berlatih. Bila bagian tanpa kode dihabiskan, kode guru tetap jalan dengan setengah batas lain, dan admin bisa mematikan latihan tanpa kode dari konsol tanpa deploy | Satu pihak bisa menghabiskan seluruh batas harian lingkungan untuk semua siswa. Satu-satunya rem adalah mematikan seluruh latihan (`LATIHAN_HARIAN_MAKS` 0, lewat deploy) |
+| Privasi | Sama: tanpa nama, tanpa hasil, tanpa alamat IP tersimpan | Sama |
+
+Saran: **(a)**. Siswa tetap bisa berlatih tanpa kode, sedangkan guru tidak kehilangan pilihan paket per kelas dan rem per kelas yang sudah dibangun di JS-28a. Perubahan pada bagian a kecil dan tidak menyentuh Durable Object.
+
+Bila D-9 = b, bagian berikut tetap berlaku kecuali P-T11, P-T23, P-T24, baris guru di P-T19, dan pembagian kuota (D-11): latihan tanpa kode memakai seluruh batas lingkungan, rute kode publik dan `?latihan=` menjawab "Kode latihan tidak ditemukan…", bagian kode di halaman Latihan dihapus, dan AC-30 sampai AC-32 serta uji ulang JS-28a disesuaikan dalam tambahan spesifikasi sebelum Build.
+
+### Perilaku
+
+#### G. Beranda — bagian b
+
+- **P-T1. Kapan tampil.** Diberikan halaman pemain dibuka tanpa parameter `kode` dan tanpa parameter `latihan`, maka beranda tampil sebagai layar pertama. Diberikan alamat dengan `?kode=`, maka layar Kode (P-T27) tampil dan memeriksa kode itu seperti sekarang (JS-03 P-50). Diberikan alamat dengan `?latihan=`, maka P-62 berlaku tanpa beranda. Bila kedua parameter ada, `latihan` yang dipakai dan parameter `kode` diabaikan.
+- **P-T2. Isi.** Dari atas ke bawah: latar (P-T4), lalu satu panel bingkai piksel berisi judul "Jejak Setara" (huruf judul), kalimat pengantar, dan lima tombol bertumpuk dengan lebar sama, setinggi sedikitnya 48 px:
+  1. "Mulai latihan" (tombol utama `sun`) → P-T12;
+  2. "Mode kompetitif" → layar Kode (P-T27);
+  3. "Cara bermain" → dialog Cara bermain (P-T30);
+  4. "Tentang" → panel Tentang (P-T31);
+  5. "Kembali ke Neraca Warga" → tautan `<a>` bergaya tombol ke `ALAMAT_NERACA_WARGA` di tab yang sama (tanpa `target`).
+  
+  Beranda tidak memuat penanda server, kalimat privasi singkat, Menu, atau tombol suara. Ketiganya tetap di layar Kode dan layar latihan.
+- **P-T3. Tata letak (D-17).**
+  - Tinggi layar lebih dari 500 px: satu kolom di tengah layar, panel selebar paling banyak 440 px. Judul 36 px, pengantar 20 px (17 px bila lebar 600 px atau kurang).
+  - Tinggi layar 500 px atau kurang (HP mendatar): panel selebar paling banyak 600 px dengan dua kolom sama lebar, judul dan pengantar di kiri (rata tengah), lima tombol di kanan dengan jarak 6 px. Judul 28 px, pengantar 17 px.
+  - Hasil maket: tanpa gulir dan tanpa gulir mendatar di HP 731 × 411, 640 × 360, dan 610 × 343, laptop 1280 × 720 dan 1024 × 768, serta HP tegak 360 × 640.
+- **P-T4. Latar (D-16).** Potret dunia kampung yang digambar sekali oleh mesin dunia dari aset yang sudah dimuat layar pemain: pandangan 320 × 180 piksel logis yang berpusat di titik tengah gerbang lobi (`ID_GERBANG`), digeser 40 piksel logis ke atas agar gedung sekolah tampak, dengan lembar ubin masa pagi, objek peta, dan gerbang tertutup. Tidak ada pemain, penanda kejadian, kotak, label, atau garis pindai. Gambar diperbesar dengan skala bilangan bulat terkecil yang menutupi seluruh layar (dalam piksel perangkat), tanpa penghalusan, dan dipotong di tengah. Gambar digambar ulang hanya saat ukuran layar berubah, tanpa loop animasi. Tidak ada aset baru dari Sesi C.
+- **P-T5. Latar sebelum aset siap.** Selama aset dunia belum termuat (`asetSiap` salah, JS-07), latar berwarna `mist`. Begitu aset siap, potret langsung tampil tanpa transisi. Bila aset gagal dimuat, latar tetap `mist`, dan beranda tetap bisa dipakai. Tombol beranda tidak menunggu aset; tombol "Masuk" di layar Kode tetap menunggu aset seperti sekarang.
+- **P-T6. Fokus (D-26).** Saat halaman dibuka, fokus tidak dipindahkan (pembaca layar mulai dari judul). Saat kembali ke beranda dari layar lain, fokus pindah ke tombol beranda yang membuka alur itu ("Mulai latihan" atau "Mode kompetitif"). Panel Tentang dan dialog Cara bermain mengembalikan fokus ke tombolnya saat ditutup.
+- **P-T7. HP tegak (D-25).** Beranda, layar Kode, dan layar latihan tidak menampilkan ajakan memutar HP; ajakan "Putar HP ke posisi mendatar" tetap hanya di layar dunia (JS-07 P-42).
+- **P-T8. Tautan Neraca Warga.** Konstanta `ALAMAT_NERACA_WARGA = "https://y4n-d.github.io/neraca-warga/"` di berkas baru `app/jejak-setara/tautan-neraca-warga.ts`, satu-satunya tempat alamat itu ditulis. Tautan membawa teks pembaca layar " (situs lain)". Ini navigasi biasa, bukan permintaan jaringan halaman, jadi tidak menambah layanan pihak ketiga.
+
+#### H. Latihan tanpa kode: server dan konsol — bagian a (diubah di T-1)
+
+- **P-T10. Penanda.** Baris `pengaturan` dengan `kunci` = `latihan_umum` dan `nilai_json` = `{ "latihanId": "<uuid>", "nyala": true | false }`. Baris itu menunjuk **satu baris `latihan` khusus** ("baris tanpa kode") yang dibuat saat admin pertama kali menyalakan latihan tanpa kode:
+  - `pemilik_id` = admin itu, `label` = "Latihan tanpa kode", `paket_id` = paket pilihan, `kode` = kode acak 6 karakter yang tidak pernah ditampilkan, `batas_harian` = nilai `LATIHAN_UMUM_HARIAN_MAKS` saat dibuat (hanya pengisi kolom; batas sebenarnya dari variabel, P-T14);
+  - `berlaku_sampai` = waktu buat + 100 tahun, dan `dicabut_pada` selalu kosong. Mematikan hanya mengubah `nyala`, sehingga hitungan hari itu tetap terbawa bila dinyalakan lagi.
+  - Mengganti paket mengubah `paket_id` baris yang sama.
+- **P-T11. Baris tanpa kode di jalur kode.** Baris tanpa kode tidak tampil di tabel kode (P-5), tidak bisa dicabut lewat `…/cabut` (404 `LATIHAN_TIDAK_ADA`), tidak dihitung dalam 5 kode aktif guru (P-4), dan kodenya ditolak `LATIHAN_TIDAK_ADA` di P-13 dan P-14.
+- **P-T12. Memeriksa latihan tanpa kode.** `GET /api/publik/latihan/umum` (pembatas `BATAS_PUBLIK`). Kata `umum` tidak pernah cocok dengan `POLA_KODE_LATIHAN` (4 huruf kecil), jadi tidak bentrok dengan kode. Jawaban:
+  - `LATIHAN_HARIAN_MAKS` bernilai 0: 503 `LATIHAN_MATI`;
+  - tidak ada penanda, `nyala` salah, baris tanpa kode tidak ada, atau `LATIHAN_UMUM_HARIAN_MAKS` efektif 0: 404 `LATIHAN_UMUM_MATI`;
+  - paket tidak lagi siap atau tidak ada kejadian yang sah (P-15): 409 `LATIHAN_BELUM_SIAP`;
+  - selain itu 200 `{ ada: true, umum: true, label: "", paket: { nama, jumlahKejadian }, durasi: [5, 10] }`.
+- **P-T13. Memulai latihan tanpa kode.** `POST /api/publik/latihan/umum/mulai` dengan isi P-14. Urutannya sama dengan P-14 (`Origin`, `BATAS_LATIHAN`, isi, P-T12, kejadian, sisipan, Durable Object, 201 `{ sesiId, tambahan: 3 }`), dengan sisipan P-T14. Durable Object menerima `DataRuang.latihan` yang sama dengan P-20 (`latihanId` = id baris tanpa kode), jadi permainan, rekap, dan kiriman `latihan_sesi` sama persis dengan latihan berkode.
+- **P-T14. Pembagian kuota (D-11).** Satu pernyataan `INSERT … SELECT … WHERE` menyisipkan sesi tanpa kode hanya bila keempat syarat ini benar sekaligus:
+  - sesi hari ini di seluruh lingkungan < `LATIHAN_HARIAN_MAKS`;
+  - sesi aktif di seluruh lingkungan < `LATIHAN_AKTIF_MAKS`;
+  - sesi tanpa kode hari ini < `LATIHAN_UMUM_HARIAN_MAKS` efektif;
+  - sesi tanpa kode yang aktif < `LATIHAN_UMUM_AKTIF_MAKS` efektif.
+  
+  "Efektif" berarti nilai variabel dijepit ke batas lingkungan yang sepadan (`min`). Sesi berkode tetap memakai P-16 tanpa perubahan, jadi kode guru selalu bisa memakai sisa batas lingkungan sesudah bagian tanpa kode. Bila sisipan ditolak, galat yang pertama cocok: 503 `LATIHAN_PENUH` (harian lingkungan), 503 `LATIHAN_UMUM_PENUH` (harian tanpa kode), lalu 503 `LATIHAN_SIBUK` (serentak).
+- **P-T15. Variabel.** `LATIHAN_UMUM_HARIAN_MAKS` dan `LATIHAN_UMUM_AKTIF_MAKS`, bilangan bulat 0–10.000; bila kosong atau tidak sah, bawaannya 0 (latihan tanpa kode tidak bisa dipakai). Nilai di `wrangler.jsonc`: lokal 1.000 dan 1.000; uji 15 dan 5; produksi 60 dan 20 (setengah dari 30 dan 10, serta 120 dan 40). Variabel ini ikut deploy otomatis "Jejak: uji" dan "Jejak: produksi"; tidak ada langkah manual di Cloudflare.
+- **P-T16. Konsol: membaca.** `GET /api/latihan` menambah isian `umum` untuk guru dan admin: `{ nyala, paket: { id, nama, siap } | null, harianMaks, aktifMaks }`, dan untuk admin juga `hariIni` dan `tujuhHari: { mulai, selesai }` (hitungan P-10 untuk baris tanpa kode). `harianMaks` dan `aktifMaks` adalah nilai efektif P-T14.
+- **P-T17. Konsol: menyalakan dan mengganti paket.** `PUT /api/latihan/umum` dengan isi `{ paketId }` (admin saja, izin baru `latihan.umum`, CSRF):
+  - paket tidak aktif: 400 `ISI_SALAH`; paket belum siap: 409 `PAKET_BELUM_SIAP`; `LATIHAN_UMUM_HARIAN_MAKS` efektif 0: 409 `LATIHAN_UMUM_TIDAK_BISA`;
+  - belum ada baris tanpa kode: baris dibuat (P-T10), penanda ditulis dengan `nyala` benar, log audit `latihan.umum_nyala`;
+  - sudah ada: `paket_id` diganti bila berbeda (log `latihan.umum_paket`) dan `nyala` menjadi benar (log `latihan.umum_nyala` bila sebelumnya mati);
+  - jawaban 200 berisi `umum` (P-T16).
+- **P-T18. Konsol: mematikan.** `POST /api/latihan/umum/matikan` (admin, `latihan.umum`, CSRF): `nyala` menjadi salah, log `latihan.umum_mati`, jawaban 200 berisi `umum`. Mematikan yang sudah mati menjawab 200 tanpa log. Sesi yang sedang berjalan tetap sampai selesai. Log audit hanya memuat id paket, tanpa data siswa.
+- **P-T19. Halaman Latihan konsol.** Di bawah kalimat pengantar dan di atas tombol "Kode latihan baru":
+  - **Admin:** kotak "Latihan tanpa kode" (gaya kotak ringkasan admin: panel `cream` bergaris kiri `sky-d` 4 px) berisi label status Nyala (`leaf`) atau Mati (`mist`) yang bertulisan, kalimat keterangan, pilihan Paket (paket belum siap nonaktif dengan "(belum siap)"), tombol "Nyalakan" (saat mati) atau "Simpan paket" (saat nyala, aktif bila paket berubah), tombol "Matikan" (saat nyala, bergaris `coral`, dengan dialog konfirmasi), dan dua baris hitungan. Bila paket yang dipakai tidak lagi siap, tampil peringatan `mango` berikon. Bila batas server 0, tombol "Nyalakan" `aria-disabled` dengan keterangannya.
+  - **Guru:** satu baris keterangan tanpa tombol: nyala dengan nama paket, atau mati.
+  - Pita sesudah aksi: dinyalakan, paket diganti, atau dimatikan.
+- **P-T20. Pembersihan harian.** Pemicu harian P-12 juga menghapus baris `latihan_sesi` milik baris tanpa kode yang `dibuat_pada`-nya lebih dari 30 hari lalu (D-7 diterapkan per sesi, karena baris tanpa kode tidak pernah berakhir). Baris tanpa kode dan penandanya tidak pernah dihapus pemicu.
+- **P-T21. Darurat dan pemeliharaan.** Rute baru ikut jalur `/api/latihan*` dan `/api/publik/latihan/*`, jadi dijawab 503 saat `DARURAT` (JS-22).
+
+#### I. Alur layar pemain — bagian b (mengubah P-60 sampai P-76)
+
+- **P-T22. "Mulai latihan".** Mengetuk tombol ini memuat potongan `LayarLatihan` (P-76) bila belum termuat, menampilkan layar sementara "Menyiapkan latihan…", lalu memeriksa P-T12:
+  - 200: layar masuk latihan (P-63) dengan paket itu, **tanpa** baris "Dari gurumu: {label}", ditambah tautan "Punya kode dari guru?" (P-T23);
+  - `LATIHAN_UMUM_MATI`: layar kode latihan (P-61) dengan pita `mist` "Latihan tanpa kode sedang tidak tersedia. Pakai kode latihan dari gurumu.";
+  - `LATIHAN_MATI`, `LATIHAN_BELUM_SIAP`, `TERLALU_SERING`, atau galat jaringan: layar kode latihan dengan teks galat itu di pita galat;
+  - potongan gagal dimuat: beranda tetap, dengan pita galat "Tidak bisa menghubungi server. Periksa wifi atau data selulermu." di bawah tombol.
+- **P-T23. "Punya kode dari guru?"** Tombol teks bergaris bawah, sedikitnya 44 px tinggi, di kanan judul layar masuk latihan tanpa kode (judul dan tautan satu baris, membungkus bila tidak muat). Mengetuknya membuka layar kode latihan (P-61) dengan isian kosong. Pilihan lama latihan dan avatar dibuang.
+- **P-T24. Galat saat memulai tanpa kode.** `LATIHAN_UMUM_PENUH`, `LATIHAN_PENUH`, `LATIHAN_SIBUK`, dan galat P-14 lain tampil di pita galat layar masuk latihan, dengan pilihan tetap (P-64), dan tautan "Punya kode dari guru?" tetap terlihat.
+- **P-T25. Latihan lagi.** "Latihan lagi" (P-72) memeriksa ulang sumber yang sama: P-T12 untuk latihan tanpa kode, P-13 untuk latihan berkode. Bila latihan tanpa kode sudah dimatikan, P-T22 butir 2 berlaku.
+- **P-T26. Nasib P-60 dan P-61 (D-19).** Tautan "Latihan sendiri" di layar Kode (P-60) **dihapus**, karena latihan kini dibuka dari beranda. Layar kode latihan (P-61) tetap, dan dicapai dari P-T22 butir 2 dan 3, P-T23, serta P-62 (`?latihan=` yang kodenya tidak sah).
+- **P-T27. Layar Kode (D-18).** Judulnya menjadi "Mode kompetitif". Di bawah tombol "Masuk", tombol "Masuk dengan kode dari guru" dan tombol baru "Kembali" berbaris berdampingan (membungkus ke baris berikutnya bila tidak muat), agar tinggi layar Kode tidak bertambah. "Kembali" membuka beranda.
+- **P-T28. Tujuan tombol kembali (D-20).**
+
+  | Layar | Tombol | Tujuan |
+  |---|---|---|
+  | Layar Kode | Kembali | Beranda |
+  | Layar kode latihan (P-61) | Kembali | Beranda |
+  | Layar masuk latihan (P-63) | Kembali (baru, paling kiri di baris kaki, sebelum Menu dan suara) | Beranda |
+  | Rekap latihan (P-73) | Selesai | Beranda |
+  | Latihan sudah berakhir (P-74) | Kembali | Beranda |
+  | Masuk dengan kode dari guru (JS-16b) | Kembali | Layar Kode (tidak berubah) |
+  | Rekap kelas, Ruang ditutup, layar galat ruang | Kembali | Layar Kode (tidak berubah) |
+  
+  Kembali ke beranda menghentikan sambungan yang masih ada dan membuang rekap dari memori, seperti `kembali()` sekarang.
+- **P-T29. Privasi dan pengaturan.** Panel Privasi latihan (P-75) dipakai juga untuk latihan tanpa kode. Kalimat "Gurumu hanya melihat berapa kali kode latihannya dipakai." tetap benar untuk kode guru; untuk latihan tanpa kode, admin hanya melihat jumlah sesi, jadi kalimatnya menjadi "Gurumu atau admin hanya melihat berapa kali latihan dipakai." untuk kedua sumber (lihat teks).
+
+#### J. Dialog Cara bermain dan panel Tentang — bagian b
+
+- **P-T30. Cara bermain (D-21, D-22).** Dialog dengan pola lembar JS-14 (judul, jebakan Tab, `Esc`, fokus kembali ke pembuka), selebar paling banyak 800 px. Isinya bagian-bagian berjudul kecil (huruf judul 13 px, `dusk`) dengan teks 16 px. Di layar selebar 760 px atau lebih dan setinggi 600 px atau lebih, bagian-bagian itu tersusun dua kolom, dan bagian "Kontrol" selebar dua kolom. Isi digulir di dalam wilayah isi (`tabindex="0"`, `role="region"`, berlabel "Isi cara bermain"), sedangkan judul dan tombol "Tutup" selalu terlihat. Komponennya berada di potongan dinamis `CaraBermain` yang dimuat saat tombolnya diketuk; bila gagal dimuat, pita galat jaringan tampil di beranda. Teks tombol keyboard memakai `<kbd>` bergaya tanda tombol laptop (huruf judul 13 px, garis `ink` 2 px, latar `sun`), dengan nama lengkap untuk pembaca layar.
+- **P-T31. Tentang (D-23).** Panel Tentang JS-14 diperluas dan dipakai dari beranda maupun dari Menu: bagian Tujuan, Privasi, Versi, dan Kredit, lalu baris kaki "Privasi" (membuka panel Privasi sesuai keadaan: teks latihan selama latihan atau rekap latihan, selain itu teks kelas) dan "Tutup". Isi digulir di wilayah isi seperti P-T30. Versi diambil dari konstanta baru `VERSI_RILIS` di `inti/versi.ts` ("1.4"), yang dinaikkan di setiap catatan rilis; uji `kerangka.test.ts` memastikan nilainya sama dengan nomor berkas `rilis/vX.Y.md` terbaru.
+
+### Teks yang tampil
+
+Teks bertanda **DRAF** ditinjau pemilik proyek (D-14, D-15, D-22 sampai D-24). Yang lain final.
+
+**Layar pemain (`teks.ts`)**
+
+| Kunci | Teks |
+|---|---|
+| `beranda.pengantar` | **DRAF** Jelajahi kampung, periksa kejadian, dan pilih tindakan yang menghormati hak dan kewajiban. |
+| `beranda.latihan` | **DRAF** Mulai latihan |
+| `beranda.kompetitif` | **DRAF** Mode kompetitif |
+| `beranda.cara` | Cara bermain |
+| `beranda.tentang` | Tentang |
+| `beranda.neraca` | Kembali ke Neraca Warga |
+| `beranda.situsLain` | (situs lain) — hanya pembaca layar |
+| `kode.judul` | Mode kompetitif |
+| `kode.kembali` | Kembali |
+| `latihan.menyiapkan` | Menyiapkan latihan… |
+| `latihan.punyaKode` | Punya kode dari guru? |
+| `latihan.umumMati` | **DRAF** Latihan tanpa kode sedang tidak tersedia. Pakai kode latihan dari gurumu. |
+| `latihan.galat.LATIHAN_UMUM_MATI` | **DRAF** Latihan tanpa kode sedang tidak tersedia. Pakai kode latihan dari gurumu. |
+| `latihan.galat.LATIHAN_UMUM_PENUH` | **DRAF** Latihan tanpa kode sudah penuh hari ini. Coba lagi besok, atau pakai kode latihan dari gurumu. |
+| `privasiLatihan.untuk` (diubah) | Rekap untukmu sendiri. Gurumu atau admin hanya melihat berapa kali latihan dipakai. |
+| `kode.latihan` (P-60) | Dihapus |
+
+**Cara bermain (`teks.ts`, `cara`; DRAF D-22)**
+
+| Bagian | Teks |
+|---|---|
+| Judul | Cara bermain |
+| Tujuan | Jelajahi kampung dan cari penanda kejadian. Di setiap kejadian, kenali hak dan kewajiban yang terlibat, lalu pilih tindakan yang paling adil. |
+| Kontrol: Di HP (posisi mendatar) | Jempol kiri: sentuh separuh kiri layar lalu geser untuk berjalan. Jempol kanan: ketuk Periksa dan tombol skill. |
+| Kontrol: Di laptop | `W` `A` `S` `D`: berjalan (atau tombol panah). `E`: Periksa (atau Enter). `1`–`5`: skill. `M`: suara. `Esc`: menu. |
+| Periksa | Dekati penanda kejadian sampai tombol Periksa menyala kuning, lalu ketuk Periksa. |
+| Dua langkah menjawab | 1. Langkah 1: tunjukkan hak atau kewajiban yang terlibat. Bentuknya berganti-ganti, misalnya memilih, mengelompokkan, atau menyusun kata. 2. Langkah 2: pilih tindakanmu, lalu baca kartu dampaknya. Setiap langkah baru dihitung sesudah kamu mengetuk Kunci jawaban. |
+| Skill dan kotak bantuan | Lewati kotak di peta untuk mengisi skill: Lari cepat, Kompas kejadian, Petunjuk, Teropong, dan Angkot. Ketuk tombol skill untuk memakainya. Gurumu bisa mematikan sebagian skill. |
+| Peta | Ketuk peta kecil di kanan atas untuk membuka peta besar. Peta menunjukkan letakmu, halte, dan kejadian yang sudah terlihat. |
+| Latihan dan mode kompetitif | Latihan: bermain sendiri kapan saja, tanpa nama dan tanpa peringkat. Hasilnya tidak disimpan. Mode kompetitif: bermain bersama kelas di ruang yang dibuat gurumu. Masuk dengan kode ruang dari layar guru, dan skormu bisa tampil di papan 10 besar. |
+| Tutup | Tutup |
+| Label wilayah isi | Isi cara bermain |
+
+**Tentang (`teks.ts`, `tentang`; DRAF D-23)**
+
+| Bagian | Teks |
+|---|---|
+| Tujuan | Jejak Setara melatih siswa mengenali hak dan kewajiban warga negara dalam kejadian sehari-hari, lalu memilih tindakan yang adil. Permainan ini bagian dari Ruang Setara untuk Pendidikan Pancasila kelas IX. |
+| Privasi | Jejak Setara tidak meminta nama lengkap, foto, atau lokasimu. Latihan tidak menyimpan nama, skor, atau jawaban. Di mode kompetitif, nama pemain, avatar, jawaban, dan skormu disimpan untuk gurumu paling lama 12 bulan. |
+| Versi | Versi {versi} |
+| Kredit | Tiga baris kredit JS-14 yang sudah ada, tanpa perubahan |
+| Kaki | Privasi · Tutup |
+| Label wilayah isi | Isi tentang |
+
+**Konsol (`teks-konsol.ts`; nama di layar D-15)**
+
+| Kunci | Teks |
+|---|---|
+| `latihan.umumJudul` | Latihan tanpa kode |
+| `latihan.umumKet` | Siswa bisa berlatih lewat tombol "Mulai latihan" di halaman Jejak Setara tanpa kode. Kode dari guru tetap bisa dipakai. |
+| `latihan.umumNyala` · `latihan.umumMatiStatus` | Nyala · Mati |
+| `latihan.umumPaket` | Paket |
+| `latihan.umumNyalakan` | Nyalakan |
+| `latihan.umumSimpan` | Simpan paket |
+| `latihan.umumMatikan` | Matikan |
+| `latihan.umumHariIni` | Hari ini: {n} dari {maks} sesi tanpa kode. Serentak paling banyak {aktif}. |
+| `latihan.umumTujuh` | 7 hari terakhir: {mulai} dimulai, {selesai} selesai. |
+| `latihan.umumBelumSiap` | Paket ini belum siap, jadi siswa belum bisa berlatih tanpa kode. Pilih paket lain. |
+| `latihan.umumServer0` | Batas latihan tanpa kode di server bernilai 0, jadi latihan tanpa kode tidak bisa dinyalakan. |
+| `latihan.umumGuruNyala` | Latihan tanpa kode sedang nyala dengan paket {paket}. |
+| `latihan.umumGuruMati` | Latihan tanpa kode sedang mati. |
+| `latihan.umumMatikanJudul` | Matikan latihan tanpa kode? |
+| `latihan.umumMatikanIsi` | Siswa tidak bisa memulai latihan tanpa kode. Latihan yang sedang berjalan tetap sampai selesai. Kode dari guru tetap bisa dipakai. |
+| `latihan.umumDinyalakan` | Latihan tanpa kode dinyalakan. |
+| `latihan.umumDiganti` | Paket latihan tanpa kode diganti. |
+| `latihan.umumDimatikan` | Latihan tanpa kode dimatikan. |
+| `latihan.galat.LATIHAN_UMUM_TIDAK_BISA` | Batas latihan tanpa kode di server bernilai 0, jadi latihan tanpa kode tidak bisa dinyalakan. |
+
+### Data, API, dan konfigurasi
+
+- **Migrasi:** tidak ada (D-10 a). Tabel `pengaturan` (migrasi `0001`) menyimpan penanda P-T10, dan baris tanpa kode memakai tabel `latihan` (migrasi `0003`) tanpa kolom baru. Rilis v1.4 tetap hanya menerapkan `0003_latihan.sql` ke D1 produksi.
+- **`inti/latihan.ts`:** `KODE_GALAT_LATIHAN` mendapat `LATIHAN_UMUM_MATI`, `LATIHAN_UMUM_PENUH`, dan `LATIHAN_UMUM_TIDAK_BISA`; skema `skemaLatihanUmum = z.object({ paketId: z.string().min(1).max(64) }).strict()`; konstanta `JALUR_UMUM = "umum"`, `KUNCI_PENGATURAN_UMUM = "latihan_umum"`, dan `LABEL_LATIHAN_UMUM = "Latihan tanpa kode"`; aturan murni `batasUmumEfektif(umum, lingkungan)`.
+- **Rute:**
+
+  | Metode dan jalur | Siapa | Isi dan jawaban |
+  |---|---|---|
+  | `GET /api/publik/latihan/umum` | Siapa saja; `BATAS_PUBLIK` | P-T12 |
+  | `POST /api/publik/latihan/umum/mulai` | Siapa saja; `Origin` dan `BATAS_LATIHAN` | `skemaMulaiLatihan` → P-T13, P-T14 |
+  | `GET /api/latihan` | Guru dan admin | Ditambah `umum` (P-T16) |
+  | `PUT /api/latihan/umum` | Admin (`latihan.umum`); CSRF | `skemaLatihanUmum` → P-T17 |
+  | `POST /api/latihan/umum/matikan` | Admin (`latihan.umum`); CSRF | P-T18 |
+
+- **Izin:** aksi baru `latihan.umum` untuk admin saja di `auth/izin.ts` (matriks PRD 11.1).
+- **`wrangler.jsonc`:** dua variabel P-T15 di ketiga lingkungan. Tidak ada pembatas laju baru (D-12 a).
+- **Protokol dan Durable Object:** tidak berubah.
+
+### Pengaman biaya dan penyalahgunaan
+
+- **Batas lingkungan tetap:** `LATIHAN_HARIAN_MAKS` 120 dan `LATIHAN_AKTIF_MAKS` 40 di produksi (30 dan 10 di uji). Latihan tanpa kode paling banyak 60 sesi per hari dan 20 sesi serentak di produksi (15 dan 5 di uji), sehingga kode guru selalu punya sedikitnya 60 sesi per hari dan 20 sesi serentak.
+- **Hitungan terburuk** (rumus Plan JS-28 usulan 4: setiap sesi 10 menit dengan jeda terpanjang, 115 GB-detik dan ±262 permintaan; kuota 400.000 GB-detik per bulan, dikurangi 15.000 GB-detik ruang kelas):
+
+  | Keadaan per bulan (30 hari) | GB-detik | Di atas kuota | Permintaan | Perkiraan tambahan |
+  |---|---|---|---|---|
+  | Hanya latihan tanpa kode penuh, 60 sesi per hari (1.800 sesi) | ±207.000 | 0 | ±472.000 | ±US$0,07 |
+  | Seluruh batas lingkungan penuh, 120 sesi per hari (3.600 sesi) | ±414.000 | ±29.000 (±US$0,36) | ±943.000 (±US$0,14) | **±US$0,50** (sama dengan JS-28) |
+  | Bila batas lingkungan dinaikkan ke 180 sesi per hari | ±621.000 | ±236.000 (±US$2,95) | ±1,4 juta (±US$0,21) | ±US$3,2, di atas peringatan anggaran 3 USD |
+
+  Jadi `LATIHAN_HARIAN_MAKS` produksi tetap 120. Peringatan anggaran 3 USD dan batas pakai 5 USD tetap terpasang.
+- **Pembatas per alamat (D-12 a):** latihan tanpa kode memakai `BATAS_LATIHAN` yang sama (30 sesi baru per menit per alamat), karena satu wifi sekolah bisa membuat puluhan siswa tampil sebagai satu alamat. Pembatas yang lebih ketat akan menolak kelas yang berlatih bersama.
+- **Bila bagian tanpa kode dihabiskan pihak lain:** siswa melihat `LATIHAN_UMUM_PENUH` sampai 00.00 WITA, dan kode guru tetap berjalan. Admin bisa mematikan latihan tanpa kode dari konsol seketika, tanpa deploy. Rem lama tetap berlaku: `LATIHAN_UMUM_HARIAN_MAKS` atau `LATIHAN_HARIAN_MAKS` 0 lewat deploy, dan "Jejak: hentikan" (JS-22).
+- **Biaya membaca:** `GET …/latihan/umum` membaca D1 seperti P-13 (beberapa kueri kecil) dan dibatasi `BATAS_PUBLIK`. Tidak ada Durable Object yang dibuat sebelum `…/mulai`.
+- **Simulasi:** `sim:beban --latihan-umum {n}` menjalankan bot yang memulai latihan tanpa kode, untuk mengukur pembagian kuota di lokal dengan batas kecil (`--latihan-umum-batas`).
+
+### Privasi
+
+- Tidak ada data baru tentang siswa. Sesi tanpa kode menulis baris `latihan_sesi` yang sama (P-9): tanpa nama, avatar, skor, jawaban, alamat IP, atau token, dan dihapus 30 hari sesudah dibuat (P-T20).
+- Penanda di `pengaturan` hanya berisi id baris dan `nyala`. Log audit admin hanya berisi id paket.
+- Beranda tidak meminta atau menyimpan apa pun, tidak memakai `localStorage`, dan tidak mengirim permintaan ke pihak ketiga. Tautan Neraca Warga adalah perpindahan halaman biasa atas ketukan siswa.
+- Kalimat PRD 13 untuk latihan tetap benar; ditambah satu kalimat bahwa latihan tanpa kode juga tidak menyimpan data siswa.
+
+### Aksesibilitas dan tampilan
+
+- Beranda: `<main aria-labelledby>` dengan `<h1>`; latar `aria-hidden="true"`; lima tombol dalam daftar dengan urutan Tab sesuai urutan tampil; fokus terlihat (latar `sun`, sama dengan tombol lain); tautan Neraca Warga terbaca "Kembali ke Neraca Warga (situs lain)"; tanpa pintasan papan ketik baru.
+- Dialog Cara bermain dan panel Tentang: pola lembar JS-14; wilayah isi bisa digulir dengan papan ketik; `Esc` menutup; makna tombol keyboard juga ditulis dengan kata.
+- Layar masuk latihan tanpa kode: tautan "Punya kode dari guru?" sedikitnya 44 px tinggi, bergaris bawah, dengan fokus terlihat. Maket: gulir 13 px (731 × 411), 64 px (640 × 360), dan 81 px (610 × 343), sedangkan layar identitas ruang kelas yang dibuat ulang dengan cara sama bergulir 1, 52, dan 69 px; selisihnya 12 px. AC-20 untuk layar ini dilonggarkan dari +8 px menjadi +16 px.
+- Tampilan diperiksa di HP 731 × 411, 640 × 360, 610 × 343, laptop 1280 × 720 dan 1024 × 768, serta HP tegak 360 × 640 (beranda dan dialog).
+
+### Ukuran kode (mengubah AC-23)
+
+| Butir | Batas JS-28 (AC-23) | Batas sesudah T-1 |
+|---|---|---|
+| Muatan awal layar pemain dibanding v1.3 | ≤ +1,5 KB gzip | ≤ **+3,0 KB** gzip (D-21 a; perkiraan: beranda, CSS, dan potret ±0,9 KB, Tentang ±0,2 KB, layar latihan di bundel utama ±1,0 KB, JS-28a +0,29 KB) |
+| Potongan `LayarLatihan` | ≤ 3 KB gzip | ≤ **3,5 KB** gzip (alur tanpa kode) |
+| Potongan `CaraBermain` (baru) | — | ≤ 1,5 KB gzip |
+| Kode konsol dibanding v1.3 | ≤ +5 KB gzip | ≤ **+5,5 KB** gzip (kotak latihan tanpa kode ±0,8 KB; JS-28a +3,60 KB) |
+| Layar kelas | Tidak naik | Tidak naik |
+
+Bila D-21 = b (Cara bermain di bundel utama), batas muatan awal menjadi ≤ +4,0 KB gzip. Semua butir `anggaran.mjs` tetap harus lulus (kode layar pemain jauh di bawah 200 KB).
+
+### Perubahan dokumen saat Build T-1
+
+- PRD: bagian 4 (latihan tanpa kode), 6 (alur beranda dan latihan), 7 K (JFR-58 dan JFR-59 diubah, JFR-62 ditambah pembagian kuota, JFR-63 baru untuk beranda), 13, 14, 17 (v1.4 memuat beranda), 20 (KT-21 jawaban 2 menjadi "campuran", T-1), dan 21 (catatan keputusan).
+- Architecture: 4.2 dan 4.5 (dua variabel), 5.2 (`pengaturan` `latihan_umum`), 9 (beranda dan potret dunia), 10.2 (rute), 10.4 (izin `latihan.umum`), 12.3, dan 13.6 (pembagian kuota dan tabel biaya di atas).
+- Design System: 3.3 (beranda, layar Kode, tautan "Punya kode dari guru?") dan 10 (komponen beranda, dialog Cara bermain, kotak latihan tanpa kode di konsol).
+- AGENTS tidak berubah.
+
+### Di luar cakupan
+
+- Aset baru dari Sesi C, musik atau bunyi di beranda, dan animasi latar.
+- Memilih lebih dari satu paket tanpa kode, jadwal nyala otomatis, dan batas tanpa kode yang diisi admin di konsol (D-11 c).
+- Batas per alamat per hari, tantangan anti-bot, atau layanan pemeriksa manusia pihak ketiga.
+- Mengubah Sehari Setara (tautan JS-16c tetap ke alamat Jejak Setara, yang kini membuka beranda) dan galeri.
+- Mengubah alur ruang kelas selain judul dan tombol "Kembali" di layar Kode.
+
+### DRAF untuk ditinjau pemilik proyek (T-1)
+
+| Kode | Pertanyaan | (a, saran) | Alternatif |
+|---|---|---|---|
+| D-9 | Latihan tanpa kode | Campuran: latihan tanpa kode dengan paket pilihan admin, kode guru tetap | (b) Tanpa kode sama sekali (perbandingan di atas) |
+| D-10 | Penyimpanan penanda | Baris `pengaturan` dan satu baris `latihan` khusus, tanpa migrasi | (b) Migrasi `0004` yang menambah kolom `latihan.jenis`; rilis v1.4 lalu menerapkan dua migrasi |
+| D-11 | Pembagian kuota | Variabel `LATIHAN_UMUM_HARIAN_MAKS` dan `LATIHAN_UMUM_AKTIF_MAKS`, setengah batas lingkungan (produksi 60 dan 20) | (b) Tanpa pembagian: latihan tanpa kode bisa memakai seluruh batas; (c) admin mengisi batas tanpa kode di konsol |
+| D-12 | Pembatas per alamat | Sama dengan latihan berkode (30 per menit), karena wifi sekolah | (b) Pembatas baru 5 per menit per alamat untuk latihan tanpa kode |
+| D-13 | Keadaan sesudah rilis v1.4 | Mati; admin menyalakannya di konsol produksi sesudah rilis (langkah di `rilis/v1.4.md`) | (b) Langsung nyala dengan paket pertama yang siap |
+| D-14 | Tulisan dua tombol pertama | "Mulai latihan" dan "Mode kompetitif" (huruf kapital hanya di awal, aturan menulis Design System) | (b) "Mulai Latihan" dan "Mode Kompetitif" persis seperti permintaan |
+| D-15 | Nama di konsol dan pesan siswa | "Latihan tanpa kode" | (b) "Latihan umum" |
+| D-16 | Latar beranda | Potret dunia kampung (halaman sekolah, masa pagi) dari aset yang sudah dimuat | (b) Gambar medan `peta_medan_4.png` diperbesar; (c) warna `mist` saja |
+| D-17 | Tata letak beranda | Satu kolom di layar tinggi; dua kolom di layar setinggi 500 px atau kurang (tanpa gulir di semua ukuran) | (b) Satu kolom di semua ukuran (HP mendatar perlu gulir) |
+| D-18 | Judul layar Kode | "Mode kompetitif" | (b) Tetap "Jejak Setara" |
+| D-19 | Tautan "Latihan sendiri" di layar Kode (P-60) | Dihapus | (b) Tetap ada, membuka layar kode latihan |
+| D-20 | Tujuan tombol kembali | Tabel P-T28: alur latihan dan layar Kode ke beranda; alur ruang kelas tetap ke layar Kode | (b) Semua tombol kembali ke beranda |
+| D-21 | Cara bermain | Potongan dinamis | (b) Di bundel utama (muatan awal ≤ +4,0 KB) |
+| D-22 | Isi Cara bermain | Tabel "Cara bermain" di atas | Tulis perubahan kalimat yang diinginkan |
+| D-23 | Isi Tentang | Tabel "Tentang" di atas, dengan "Versi 1.4" | Tulis perubahan kalimat yang diinginkan |
+| D-24 | Kalimat pengantar beranda dan pesan latihan tanpa kode | Teks bertanda DRAF di tabel layar pemain | Tulis perubahan kalimat yang diinginkan |
+| D-25 | Ajakan memutar HP | Tidak tampil di beranda dan layar formulir; tetap di dunia | (b) Juga tampil di beranda saat HP tegak |
+| D-26 | Fokus beranda | Tanpa fokus paksa saat dibuka; fokus ke tombol pembuka saat kembali | (b) Fokus selalu ke "Mulai latihan", seperti layar judul Sehari Setara |
+
+### Kriteria penerimaan (T-1)
+
+- [ ] AC-26 [T-1] **Beranda tampil.** Uji ujung ke ujung: `/` menampilkan beranda dengan judul, pengantar, dan kelima tombol berteks final; "Kembali ke Neraca Warga" bertujuan `ALAMAT_NERACA_WARGA` tanpa `target`; `/?kode=…` dan `/?latihan=…` tidak menampilkan beranda; `kerangka.test.ts` memastikan alamat Neraca Warga hanya ditulis di satu konstanta.
+- [ ] AC-27 [T-1] **Tampilan beranda.** Tangkapan layar di keenam ukuran (termasuk 360 × 640): tanpa gulir dan tanpa gulir mendatar, tombol ≥ 48 px, tata letak sesuai P-T3, latar potret sesudah aset siap dan `mist` sebelumnya, tanpa ajakan memutar HP.
+- [ ] AC-28 [T-1] **Navigasi.** Setiap baris tabel P-T28 menuju layar yang benar, dan fokus sesuai P-T6. Layar Kode berjudul "Mode kompetitif", tanpa tautan "Latihan sendiri", dan tingginya di HP 610 × 343 tidak bertambah lebih dari 8 px dibanding v1.3.
+- [ ] AC-29 [T-1] **Latihan tanpa kode di layar pemain.** "Mulai latihan" → layar masuk dengan paket tanpa kode dan "Punya kode dari guru?" → mulai → bermain → rekap → "Latihan lagi" memakai latihan tanpa kode lagi. Latihan tanpa kode mati → layar kode latihan dengan pita `mist`. `LATIHAN_UMUM_PENUH` tampil dengan teks final dan pilihan tetap. "Punya kode dari guru?" membuka layar kode latihan.
+- [ ] AC-30 [T-1, a] **Server tanpa kode.** Uji server (D1 tiruan dan Worker lokal): setiap cabang P-T12 dan P-T13; P-T14 dengan batas tanpa kode harian dan serentak 2 sementara batas lingkungan 4: sesi tanpa kode ketiga ditolak `LATIHAN_UMUM_PENUH` atau `LATIHAN_SIBUK`, sedangkan kode guru masih bisa memulai dua sesi; 20 permintaan serentak dengan sisa kuota tanpa kode 1 menghasilkan tepat satu sesi; nilai variabel di atas batas lingkungan dijepit; kode internal baris tanpa kode ditolak di P-13 dan P-14; `DARURAT` menjawab 503.
+- [ ] AC-31 [T-1, a] **Konsol tanpa kode.** Admin menyalakan, mengganti paket, dan mematikan (dengan konfirmasi); hitungan sesudah dua sesi bot; peringatan paket belum siap; tombol nonaktif saat batas server 0; guru hanya melihat satu baris tanpa tombol, dan `PUT …/umum` serta `POST …/umum/matikan` dari guru menjawab 403; tanpa CSRF 403; log audit berisi id paket saja; baris tanpa kode tidak tampil di tabel kode dan tidak bisa dicabut.
+- [ ] AC-32 [T-1, a] **Pembersihan.** Pemicu harian menghapus sesi tanpa kode yang lebih dari 30 hari, tanpa menghapus baris tanpa kode dan penandanya; sesi berkode tetap mengikuti P-12.
+- [ ] AC-33 [T-1] **Cara bermain dan Tentang.** Teks sesuai tabel (sesudah D-22 dan D-23 diputuskan); pola lembar (jebakan Tab, `Esc`, fokus kembali); wilayah isi bisa digulir dengan papan ketik; judul dan "Tutup" tetap terlihat di 610 × 343; "Privasi" di Tentang membuka panel yang sesuai; versi sama dengan berkas rilis terbaru.
+- [ ] AC-34 [T-1] **Aksesibilitas.** Beranda, layar latihan tanpa kode, dan kedua dialog bisa dijalankan dengan papan ketik saja; nama tombol dan tautan terbaca pembaca layar; tidak ada makna yang hanya lewat warna (status Nyala dan Mati bertulisan).
+- [ ] AC-35 [T-1] **Ukuran.** Tabel "Ukuran kode" terpenuhi, dan semua butir `anggaran.mjs` lulus.
+- [ ] AC-36 [T-1] **Regresi dan uji ulang JS-28a.** Uji AC-2 sampai AC-5, AC-13, dan AC-14 JS-28a lulus tanpa perubahan harapan, kecuali uji konsol yang ditambah kotak tanpa kode. Uji ujung ke ujung lama yang membuka `/` mendapat satu langkah pembuka "Mode kompetitif" tanpa mengubah isi ujinya; yang membuka `/?kode=` tidak berubah. `sim:beban` 1 ruang × 50 bot, `--latihan 20`, dan `--latihan-umum 20` (dengan batas tanpa kode kecil) lulus, tanpa koreksi gerak dan dengan galat P-T14 yang terhitung.
+- [ ] AC-37 [T-1] **Dokumen.** Laporan `tests/JS-28b-hasil.md` memuat T-1; `rilis/v1.4.md` memuat variabel baru, langkah menyalakan latihan tanpa kode di konsol produksi sesudah rilis (D-13), dan cara kembali ke v1.3; perubahan PRD, Architecture, dan Design System di atas.
+- AC-25 (manual di lingkungan uji) ditambah butir T-1 di "Rencana uji" bagian manual.
+
+### Rencana uji (T-1)
+
+- **Unit (`test:jejak`):** `inti/latihan.test.ts` (kode galat baru, `skemaLatihanUmum`, `batasUmumEfektif`); `api-latihan.test.ts` (P-T10 sampai P-T21 dengan D1 tiruan, termasuk sisipan serentak); `kerangka.test.ts` (teks final T-1, konstanta Neraca Warga, `VERSI_RILIS`, variabel `wrangler.jsonc`, izin `latihan.umum`); uji komponen beranda (urutan tombol, fokus kembali).
+- **Server (`test:jejak:server`):** `latihan.uji-server.ts` ditambah satu sesi tanpa kode lewat Worker lokal sampai baris `latihan_sesi` terisi.
+- **Ujung ke ujung (`test:e2e:jejak`):** `beranda.uji.ts` baru (AC-26 sampai AC-28, AC-33, AC-34, dengan tangkapan layar di `tests/JS-28b/`); `latihan.uji.ts` (AC-17 sampai AC-22 dan AC-29); `latihan-konsol.uji.ts` ditambah AC-31; uji lama sesuai AC-36.
+- **Beban:** AC-36.
+- **Manual di lingkungan uji (tambahan untuk AC-25):**
+  1. Buka alamat Jejak Setara uji tanpa kode. Beranda tampil dengan latar kampung. Coba "Cara bermain" dan "Tentang", lalu tutup.
+  2. Di konsol uji sebagai admin, nyalakan latihan tanpa kode dengan paket yang siap.
+  3. Di HP, ketuk "Mulai latihan", pilih avatar, lalu mulai. Mainkan sebentar dan akhiri. "Selesai" kembali ke beranda.
+  4. Ketuk "Mulai latihan" lagi, lalu "Punya kode dari guru?", dan masuk dengan kode latihan dari konsol.
+  5. Matikan latihan tanpa kode di konsol. Di HP, ketuk "Mulai latihan": layar kode latihan tampil dengan pita "Latihan tanpa kode sedang tidak tersedia…".
+  6. Ketuk "Mode kompetitif": layar Kode berjudul "Mode kompetitif" dengan tombol "Kembali".
+  7. Ketuk "Kembali ke Neraca Warga": halaman Neraca Warga terbuka di tab yang sama.
