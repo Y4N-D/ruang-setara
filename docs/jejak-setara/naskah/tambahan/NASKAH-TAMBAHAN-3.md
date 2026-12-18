@@ -17,16 +17,16 @@ Semua rujukan baru berstatus **perlu verifikasi** (status `belum` di basis data)
 | K-59 | Z2 | Dua pilihan (Siapa yang benar?) | Pesan di HP teman | PB-3a | Disetujui (18 Des 2026, "Setuju: PB-3a") | [K-59.md](K-59.md) |
 | K-60 | Z2 | Kelompokkan (Hak dan Kewajiban) | Jam kosong yang gaduh | PB-3a | Disetujui (18 Des 2026, "Setuju: PB-3a") | [K-60.md](K-60.md) |
 | K-61 | Z2 | Susun kata | Bela negara bukan cuma tentara | PB-3a | Disetujui (18 Des 2026, "Setuju: PB-3a") | [K-61.md](K-61.md) |
-| K-62 | Z3 | Urutkan | Sirene di perempatan | PB-3b | Ditulis, menunggu "Setuju: PB-3b" (18 Des 2026) | [K-62.md](K-62.md) |
-| K-63 | Z3 | Pilih kalimat | Bersepeda melawan arus | PB-3b | Ditulis, menunggu "Setuju: PB-3b" (18 Des 2026) | [K-63.md](K-63.md) |
-| K-64 | Z3 | Pasangkan | Halte dipakai parkir motor | PB-3b | Ditulis, menunggu "Setuju: PB-3b" (18 Des 2026) | [K-64.md](K-64.md) |
-| K-65 | Z4 | Susun kata | Upah kuli angkut dipotong | PB-3b | Ditulis, menunggu "Setuju: PB-3b" (18 Des 2026) | [K-65.md](K-65.md) |
-| K-66 | Z4 | Pilih beberapa (2 benar) | Susu kotak lewat tanggal | PB-3b | Ditulis, menunggu "Setuju: PB-3b" (18 Des 2026) | [K-66.md](K-66.md) |
-| K-67 | Z5 | Pasangkan | Penyuluhan hukum di bale | PB-3c | Belum ditulis | — |
-| K-68 | Z5 | Kelompokkan (Hak dan Kewajiban) | Kerja bakti dan rapat desa | PB-3c | Belum ditulis | — |
-| K-69 | Z6 | Pilih kalimat | Karang untuk oleh-oleh | PB-3c | Belum ditulis | — |
-| K-70 | Z6 | Pasangkan | Air sungai berbau | PB-3c | Belum ditulis | — |
-| K-71 | Z6 | Susun kata | Ikan disetrum di sungai | PB-3c | Belum ditulis | — |
+| K-62 | Z3 | Urutkan | Sirene di perempatan | PB-3b | Disetujui (18 Des 2026, "Setuju: PB-3b") | [K-62.md](K-62.md) |
+| K-63 | Z3 | Pilih kalimat | Bersepeda melawan arus | PB-3b | Disetujui (18 Des 2026, "Setuju: PB-3b") | [K-63.md](K-63.md) |
+| K-64 | Z3 | Pasangkan | Halte dipakai parkir motor | PB-3b | Disetujui (18 Des 2026, "Setuju: PB-3b") | [K-64.md](K-64.md) |
+| K-65 | Z4 | Susun kata | Upah kuli angkut dipotong | PB-3b | Disetujui (18 Des 2026, "Setuju: PB-3b") | [K-65.md](K-65.md) |
+| K-66 | Z4 | Pilih beberapa (2 benar) | Susu kotak lewat tanggal | PB-3b | Disetujui (18 Des 2026, "Setuju: PB-3b") | [K-66.md](K-66.md) |
+| K-67 | Z5 | Pasangkan | Penyuluhan hukum di bale | PB-3c | Ditulis, menunggu "Setuju: PB-3c" (18 Des 2026) | [K-67.md](K-67.md) |
+| K-68 | Z5 | Kelompokkan (Hak dan Kewajiban) | Kerja bakti dan rapat desa | PB-3c | Ditulis, menunggu "Setuju: PB-3c" (18 Des 2026) | [K-68.md](K-68.md) |
+| K-69 | Z6 | Pilih kalimat | Karang untuk oleh-oleh | PB-3c | Ditulis, menunggu "Setuju: PB-3c" (18 Des 2026) | [K-69.md](K-69.md) |
+| K-70 | Z6 | Pasangkan | Air sungai berbau | PB-3c | Ditulis, menunggu "Setuju: PB-3c" (18 Des 2026) | [K-70.md](K-70.md) |
+| K-71 | Z6 | Susun kata | Ikan disetrum di sungai | PB-3c | Ditulis, menunggu "Setuju: PB-3c" (18 Des 2026) | [K-71.md](K-71.md) |
 | K-72 | Z7 | Kelompokkan (Warga dan Petugas) | Mengurus surat di kantor desa | PB-3d | Belum ditulis | — |
 | K-73 | Z7 | Urutkan | Meminta rincian dana desa | PB-3d | Belum ditulis | — |
 | K-74 | Z8 | Pilih kalimat | Akun palsu atas nama guru | PB-3d | Belum ditulis | — |
@@ -63,11 +63,11 @@ Dua pilihan dan Pilih kalimat tidak diacak di ronde (JS-27, P-39), jadi letak ja
 | K-64 | Tiga pasangan, satu butir kanan tidak berpasangan | 2b | Ditulis |
 | K-65 | Dua susunan benar | 2c | Ditulis |
 | K-66 | 2 benar | 2a | Ditulis |
-| K-67 | Tiga pasangan, satu butir kanan tidak berpasangan | 2b | Rencana |
-| K-68 | Hak 2, Kewajiban 2 | 2c | Rencana |
-| K-69 | 1b (kalimat ke-2) | 2a | Rencana |
-| K-70 | Tiga pasangan, satu butir kanan tidak berpasangan | 2b | Rencana |
-| K-71 | Satu susunan benar | 2c | Rencana |
+| K-67 | Tiga pasangan, satu butir kanan tidak berpasangan | 2b | Ditulis |
+| K-68 | Hak 2, Kewajiban 2 | 2c | Ditulis |
+| K-69 | 1b (kalimat ke-2) | 2a | Ditulis |
+| K-70 | Tiga pasangan, satu butir kanan tidak berpasangan | 2b | Ditulis |
+| K-71 | Satu susunan benar | 2c | Ditulis |
 | K-72 | Warga 2, Petugas 2 | 2a | Rencana |
 | K-73 | Urutan benar 1-2-3-4 | 2b | Rencana |
 | K-74 | 1a (kalimat ke-1) | 2c | Rencana |
@@ -76,6 +76,8 @@ Dua pilihan dan Pilih kalimat tidak diacak di ronde (JS-27, P-39), jadi letak ja
 Sesudah PB-3a: Urutkan sekali (K-57), Pilih beberapa dengan 3 benar (K-58), "Siapa yang benar?" dengan jawaban di B (K-59), Kelompokkan 3 dan 1 (K-60), dan Susun kata dengan satu susunan benar (K-61). Langkah 2 tepat di 2a dua kali, 2b dua kali, dan 2c sekali, sesuai rencana.
 
 Sesudah PB-3b: Urutkan dua kali (K-57, K-62), Pilih kalimat dengan benar di kalimat ke-1 (K-63), Pasangkan (K-64), Susun kata dengan dua susunan benar (K-65), dan Pilih beberapa dengan 2 benar (K-66). Langkah 2 tepat di 2a empat kali, 2b tiga kali, dan 2c tiga kali, sesuai rencana.
+
+Sesudah PB-3c: Pasangkan tiga kali (K-64, K-67, K-70), Kelompokkan 2 dan 2 (K-68), Pilih kalimat dengan benar di kalimat ke-2 (K-69), dan Susun kata dengan satu susunan benar (K-71). Langkah 2 tepat di 2a lima kali, 2b lima kali, dan 2c lima kali, sesuai rencana.
 
 ## Pemantauan panjang pilihan (KT-B6)
 
@@ -93,8 +95,13 @@ Sasaran: selisih pilihan terpanjang dan terpendek paling banyak 20 karakter untu
 | K-64 | — (Pasangkan) | — | 6 | Tidak |
 | K-65 | — (Susun kata) | — | 5 | Tidak |
 | K-66 | 10 | Tidak (2 benar) | 7 | Tidak |
+| K-67 | — (Pasangkan) | — | 3 | Tidak |
+| K-68 | — (Kelompokkan) | — | 6 | Tidak |
+| K-69 | — (Pilih kalimat) | — | 8 | Tidak |
+| K-70 | — (Pasangkan) | — | 8 | Tidak |
+| K-71 | — (Susun kata) | — | 4 | Tidak |
 
-Sampai PB-3b, pilihan benar "Siapa yang benar?" menjadi yang terpanjang di 0 dari 1 kejadian, dan pilihan tepat Langkah 2 di 0 dari 10 kejadian. Di Pilih beberapa K-58, pilihan terpanjang adalah pilihan benar; karena ada 3 pilihan benar, kolom "terpanjang" tidak dipakai. Di K-66 (2 benar), pilihan terpanjang adalah pilihan keliru. Kelompokkan, Urutkan, Pilih kalimat, Pasangkan, dan Susun kata tidak dihitung di Langkah 1; panjangnya dicatat di naskah masing-masing. Kesepuluh naskah lolos `periksaKejadian` (aturan validasi konsol) tanpa galat dan tanpa peringatan, dan lolos skema isi kejadian konsol (`skemaIsiKejadian`).
+Sampai PB-3c, pilihan benar "Siapa yang benar?" menjadi yang terpanjang di 0 dari 1 kejadian, dan pilihan tepat Langkah 2 di 0 dari 15 kejadian. Di Pilih beberapa K-58, pilihan terpanjang adalah pilihan benar; karena ada 3 pilihan benar, kolom "terpanjang" tidak dipakai. Di K-66 (2 benar), pilihan terpanjang adalah pilihan keliru. Kelompokkan, Urutkan, Pilih kalimat, Pasangkan, dan Susun kata tidak dihitung di Langkah 1; panjangnya dicatat di naskah masing-masing. Kelima belas naskah lolos `periksaKejadian` (aturan validasi konsol) tanpa galat dan tanpa peringatan, dan lolos skema isi kejadian konsol (`skemaIsiKejadian`).
 
 ## Tokoh dan properti per kejadian
 
@@ -110,6 +117,11 @@ Sampai PB-3b, pilihan benar "Siapa yang benar?" menjadi yang terpanjang di 0 dar
 | K-64 | Z3 | Pemilik motor (warga dewasa) | motor (`obj_motor`); penumpang dan ibu yang menggendong bayi hanya disebut di teks |
 | K-65 | Z4 | Kuli angkut muda (warga dewasa) | pemilik toko dan karung hanya disebut di teks |
 | K-66 | Z4 | Anak SD (pembeli), teman (siswa SMP umum) | penjual dan susu kotak hanya disebut di teks |
+| K-67 | Z5 | Dimas | jaksa, polisi, dan pencuri hanya disebut di teks |
+| K-68 | Z5 | Warga (warga dewasa), Pak Made | selokan, pengumuman, dan perangkat desa hanya disebut di teks |
+| K-69 | Z6 | Teman (siswa SMP umum) | karang dan teman lain hanya disebut di teks |
+| K-70 | Z6 | Nara, Gita | saluran, ikan, dan warga lain hanya disebut di teks |
+| K-71 | Z6 | Warga yang menyetrum ikan (warga dewasa) | alat, ikan, dan teman hanya disebut di teks |
 
 ## Set tokoh dan latar titik
 
@@ -127,8 +139,13 @@ Kunci `setTokoh` adalah nama berkas aset Disetujui tanpa `.png` (daftar `KUNCI_A
 | K-64 | Z3 | `npc_warga3_bawah_diam`, `obj_motor` | Halte dekat sekolah | Warga 3 juga dipakai K-25 (Z3); motor belum dipakai kejadian mana pun |
 | K-65 | Z4 | `npc_warga2_bawah_diam` | Depan toko di pasar | Warga 2 belum di Z4 |
 | K-66 | Z4 | `npc_anak1_bawah_diam`, `npc_siswa2_bawah_diam` | Lapak dekat pintu pasar | Anak SD 1 juga dipakai K-27 (Z4); S2 juga dipakai K-08 (Z4) |
+| K-67 | Z5 | `npc_dimas_bawah_diam` | Balai warga | Dimas belum di Z5; polisi tidak masuk set karena sudah dipakai K-45 (Z5) |
+| K-68 | Z5 | `npc_warga3_bawah_diam`, `npc_made_bawah_diam` | Balai warga | Warga 3 juga dipakai K-29 (Z5); Pak Made belum di Z5 |
+| K-69 | Z6 | `npc_siswa4_bawah_diam` | Bangku taman | S4 juga dipakai K-11 (Z6) |
+| K-70 | Z6 | `npc_nara_bawah_diam`, `npc_gita_bawah_diam` | Tepi sungai di taman | Nara belum di Z6; Gita juga dipakai K-12 (Z6) |
+| K-71 | Z6 | `npc_warga3_bawah_diam` | Tepi sungai | Warga 3 belum di Z6; juga dipakai K-68 (Z5) |
 
-Di Paket variasi 40, Z1 memuat warga 1 menunjuk (K-41), warga 2 dan ibu menggendong bayi (K-55), Nara, Gita, dan S1 (K-01), warga 3 dan anak SD 2 (K-57), serta Pak Made dan nenek (K-58), tanpa tokoh kembar. Z2 memuat S6 (K-42), Bu Ratih dan Sinta (K-51), Nara dan Dimas (K-59), Komang (K-60), dan S5 (K-61), juga tanpa tokoh kembar. Z3 memuat Sinta, Wayan, dan nenek (K-43), Gita dan anak SD 2 (K-47), warga 1 menunjuk (K-62), S2 (K-63), serta warga 3 dan motor (K-64), tanpa tokoh kembar. Z4 memuat S4 (K-44), Wayan dan pedagang (K-52), Bayu, pedagang, warga 1 menunjuk, dan tiang kamera (K-07), warga 2 (K-65), serta anak SD 1 dan S2 (K-66); pedagang kembar di K-07 dan K-52, seperti yang sudah tercatat di Plan PB-3. Tokoh yang kembar di Paket lengkap kelak (bila semua kejadian zona itu digabung) dicatat di kolom Catatan.
+Di Paket variasi 40, Z1 memuat warga 1 menunjuk (K-41), warga 2 dan ibu menggendong bayi (K-55), Nara, Gita, dan S1 (K-01), warga 3 dan anak SD 2 (K-57), serta Pak Made dan nenek (K-58), tanpa tokoh kembar. Z2 memuat S6 (K-42), Bu Ratih dan Sinta (K-51), Nara dan Dimas (K-59), Komang (K-60), dan S5 (K-61), juga tanpa tokoh kembar. Z3 memuat Sinta, Wayan, dan nenek (K-43), Gita dan anak SD 2 (K-47), warga 1 menunjuk (K-62), S2 (K-63), serta warga 3 dan motor (K-64), tanpa tokoh kembar. Z4 memuat S4 (K-44), Wayan dan pedagang (K-52), Bayu, pedagang, warga 1 menunjuk, dan tiang kamera (K-07), warga 2 (K-65), serta anak SD 1 dan S2 (K-66); pedagang kembar di K-07 dan K-52, seperti yang sudah tercatat di Plan PB-3. Z5 memuat polisi dan warga 2 (K-45), Bayu dan warga 1 (K-53), Sinta, S4, dan meja panitia (K-09), Dimas (K-67), serta warga 3 dan Pak Made (K-68), tanpa tokoh kembar. Z6 memuat S1 dan warga 2 (K-48), Komang dan warga 1 (K-49), S4 (K-69), Nara dan Gita (K-70), serta warga 3 (K-71), juga tanpa tokoh kembar. Tokoh yang kembar di Paket lengkap kelak (bila semua kejadian zona itu digabung) dicatat di kolom Catatan.
 
 ## Paket variasi 40
 
@@ -155,10 +172,17 @@ Teks mengikuti gaya KT-B4, dan nomor JR masih sementara (usulan 9 Plan PB-3). Ba
 | JR-64 | UU No. 22 Tahun 2009 tentang LLAJ, Pasal 28 ayat (2) dan Pasal 45 ayat (1) | UU 22/2009 | Baru | K-64 | 18 Des 2026, salinan teks JDIH Kemenkeu dan pasal.id (K-64.md) | Perlu verifikasi |
 | JR-65 | Pasal 28D ayat (2) UUD NRI 1945 | UUD Perubahan Kedua | Baru | K-65 | 18 Des 2026, dari teks gabungan (K-65.md) | Perlu verifikasi |
 | JR-66 | UU No. 8 Tahun 1999, Pasal 4 huruf a dan Pasal 7 huruf d | UU 8/1999 | Baru | K-66 | 18 Des 2026, salinan teks JDIH Kemenkeu (K-66.md) | Perlu verifikasi |
+| JR-67 | UU No. 16 Tahun 2004, Pasal 30 ayat (1) huruf a | UU 16/2004 | Baru | K-67 | 18 Des 2026, pasal.id dan salinan UU 11/2021 di peraturan.go.id (K-67.md) | Perlu verifikasi |
+| JR-68 | Pasal 24 ayat (1) UUD NRI 1945 | UUD Perubahan Ketiga | Baru | K-67 | 18 Des 2026, dari ingatan (K-67.md) | Perlu verifikasi |
+| JR-69 | UU No. 6 Tahun 2014, Pasal 68 ayat (1) dan ayat (2) | UU 6/2014 | Baru | K-68 | 18 Des 2026, salinan teks JDIH Kemenkeu dan salinan UU 3/2024 di BPK (K-68.md) | Perlu verifikasi |
+| JR-70 | UU No. 32 Tahun 2009, Pasal 65 ayat (1), ayat (2), dan ayat (5) | UU 32/2009 | Baru | K-70 | 18 Des 2026, salinan teks JDIH Kemenkeu (K-70.md) | Perlu verifikasi |
+| JR-71 | UU No. 31 Tahun 2004, Pasal 8 ayat (1) | UU 31/2004 | Baru | K-71 | 18 Des 2026, salinan teks JDIH Kemenkeu dan kompilasi DPR (K-71.md) | Perlu verifikasi |
 
 Perubahan dari Plan: JR-58 bertambah "Pasal 2 huruf a" (hak memperoleh dokumen kependudukan, untuk kartu dampak K-57) dan tidak lagi memakai "sebagaimana telah diubah dengan UU No. 24 Tahun 2013", karena menurut salinan UU 24/2013 Pasal 2, 3, dan 15 tidak termasuk yang diubah (gaya JR-56). Teks JR-59 sampai JR-61 sama dengan Plan.
 
 Perubahan dari Plan di PB-3b: teks JR-62 sampai JR-64 memakai "UU No. 22 Tahun 2009 tentang LLAJ" seperti rujukan LLAJ di bank sebelumnya (pasalnya sama dengan Plan). JR-66 menjadi "Pasal 4 huruf a dan Pasal 7 huruf d" (Plan: "Pasal 4 huruf a dan Pasal 8 ayat (1) huruf g"), karena Pasal 8 ayat (1) huruf g melarang barang tanpa tanggal kedaluwarsa, sedangkan di K-66 tanggalnya tercantum; kewajiban penjual menjamin mutu barang ada di Pasal 7 huruf d. JR-65 sama dengan Plan.
+
+Perubahan dari Plan di PB-3c: teks JR-67 menjadi "UU No. 16 Tahun 2004, Pasal 30 ayat (1) huruf a" dan JR-71 menjadi "UU No. 31 Tahun 2004, Pasal 8 ayat (1)", tanpa "sebagaimana telah diubah", karena UU 11/2021 tidak mengubah Pasal 30 UU Kejaksaan dan Pasal 8 UU Perikanan tidak diubah UU 45/2009 maupun UU 6/2023. JR-69 dan JR-70 sama dengan Plan. JR-22 (rujukan lama) ditambahkan ke K-70, dan JR-13 ke K-71, untuk kartu kewajiban dan kartu hak.
 
 ### Rujukan yang dipakai ulang
 
@@ -168,7 +192,10 @@ Rujukan ini sudah ada di pustaka konsol. Cukup pastikan isinya cocok dengan keja
 |---|---|---|
 | JR-04 | Pasal 28J ayat (1) UUD NRI 1945 | K-59, K-62, K-65 |
 | JR-05 | Pasal 28G ayat (1) UUD NRI 1945 | K-59 |
-| JR-13 | Pasal 28H ayat (1) UUD NRI 1945 | K-58 |
+| JR-08 | Pasal 27 ayat (1) UUD NRI 1945 | K-67 |
+| JR-13 | Pasal 28H ayat (1) UUD NRI 1945 | K-58, K-69, K-71 |
+| JR-21 | UU No. 2 Tahun 2002 sebagaimana telah diubah terakhir dengan UU No. 5 Tahun 2026, Pasal 13 dan Pasal 14 ayat (1) huruf g | K-67 |
+| JR-22 | UU No. 32 Tahun 2009, Pasal 67 | K-69, K-70 |
 | JR-27 | UU No. 20 Tahun 2003, Pasal 12 ayat (2) huruf a | K-60 |
 | JR-54 | UU No. 8 Tahun 1999, Pasal 4 huruf c dan huruf g serta Pasal 7 huruf b dan huruf c | K-66 |
 
@@ -187,6 +214,11 @@ Isian pustaka rujukan konsol (spesifikasi JS-12, P-18): sumber berisi 1–3 alam
 | JR-64 | https://peraturan.bpk.go.id/Details/38654/uu-no-22-tahun-2009 · https://jdih.kemenkeu.go.id/fullText/2009/22TAHUN2009UU.htm · https://jdih.kemenkeu.go.id/api/download/fullText/2009/22TAHUN2009UUPenjel.htm | Yang dibutuhkan kejadian: daftar fasilitas pendukung (trotoar, lajur sepeda, tempat penyeberangan, halte, fasilitas khusus) di Pasal 45 ayat (1), dan larangan mengganggu fungsi perlengkapan jalan di Pasal 28 ayat (2) (K-64). Rujukan baru: pastikan lewat Pasal 25 ayat (1) huruf h dan penjelasannya bahwa halte termasuk perlengkapan jalan yang dimaksud Pasal 28 ayat (2). RUU Perubahan Ketiga UU LLAJ masih dibahas. |
 | JR-65 | https://peraturan.go.id/files/UUD+1945+Perubahan+Kedua.pdf | Yang dibutuhkan kejadian: setiap orang berhak untuk bekerja serta mendapat imbalan dan perlakuan yang adil dan layak dalam hubungan kerja (K-65). Rujukan baru: baca ayat (2) di naskah Perubahan Kedua (2000). |
 | JR-66 | https://peraturan.go.id/files/uu8-1999.pdf · https://jdih.kemenkeu.go.id/fulltext/1999/8TAHUN~1999UU.htm | Yang dibutuhkan kejadian: hak konsumen atas kenyamanan, keamanan, dan keselamatan dalam mengonsumsi barang (Pasal 4 huruf a), dan kewajiban pelaku usaha menjamin mutu barang yang diperdagangkan (Pasal 7 huruf d) (K-66). Rujukan baru: baca kedua huruf di naskah resmi. Pasal 8 sedang diuji di MK (perkara 123/PUU-XXIV/2026), dan RUU perubahan UU 8/1999 masih disusun DPR (catatan JR-31). |
+| JR-67 | https://pasal.id/peraturan/uu/uu-no-16-tahun-2004/pasal-30 · https://peraturan.go.id/files/uu11-2021bt.pdf · https://peraturan.bpk.go.id/Details/195550/uu-no-11-tahun-2021 | Yang dibutuhkan kejadian: di bidang pidana, kejaksaan bertugas dan berwenang melakukan penuntutan (K-67). Rujukan baru: baca Pasal 30 ayat (1) di naskah resmi UU 16/2004. UU 11/2021 hanya menyisipkan Pasal 30A sampai 30C. RUU Perubahan Kedua UU Kejaksaan dicabut dari Prolegnas Prioritas 2026 (27 November 2025). |
+| JR-68 | https://jdih.jabarprov.go.id/page/eksekusi_download/1/uud3-2006.pdf | Yang dibutuhkan kejadian: kekuasaan kehakiman merdeka untuk menyelenggarakan peradilan guna menegakkan hukum dan keadilan, di sini hakim yang memeriksa dan memutus perkara (K-67). Rujukan baru: baca ayat (1) di naskah Perubahan Ketiga (2001). Bila dinilai kurang tepat untuk "memeriksa dan memutus", pilihan lain UU 48/2009. |
+| JR-69 | https://peraturan.bpk.go.id/Details/38582/uu-no-6-tahun-2014 · https://jdih.kemenkeu.go.id/fulltext/2014/6TAHUN2014UU.htm · https://peraturan.bpk.go.id/Download/342639/UU%20Nomor%203%20Tahun%202024.pdf | Yang dibutuhkan kejadian: hak masyarakat desa menyampaikan aspirasi dan pendapat serta memperoleh pelayanan yang sama dan adil (ayat (1) huruf c dan b), dan kewajibannya memelihara lingkungan desa serta berpartisipasi dalam kegiatan desa (ayat (2) huruf a dan e) (K-68). Rujukan baru: baca Pasal 68 di naskah resmi; UU 3/2024 mengubah Pasal 67, bukan Pasal 68. |
+| JR-70 | https://peraturan.bpk.go.id/Details/38771/uu-no-32-tahun-2009 · https://jdih.kemenkeu.go.id/fullText/2009/32TAHUN2009UU.htm | Yang dibutuhkan kejadian: hak atas lingkungan hidup yang baik dan sehat (ayat (1)), akses informasi (ayat (2)), dan pengaduan dugaan pencemaran (ayat (5)) (K-70). Rujukan baru: baca Pasal 65 di naskah resmi, dan pastikan pasal ini tidak diubah UU 6/2023. |
+| JR-71 | https://jdih.kemenkeu.go.id/fullText/2004/31TAHUN2004UU.htm · https://berkas.dpr.go.id/puspanlakuu/kompilasi/kompilasi-public-516.pdf | Yang dibutuhkan kejadian: larangan menangkap ikan dengan bahan, alat, dan/atau cara yang membahayakan kelestarian sumber daya ikan dan lingkungannya (K-71); sungai termasuk wilayah pengelolaan perikanan (Pasal 5 ayat (1) huruf c). Rujukan baru: baca Pasal 8 ayat (1) di naskah resmi UU 31/2004. |
 
 ### Dokumen sumber
 
@@ -198,14 +230,19 @@ Isian pustaka rujukan konsol (spesifikasi JS-12, P-18): sumber berisi 1–3 alam
 | UUD Perubahan Kedua | https://peraturan.go.id/files/UUD+1945+Perubahan+Kedua.pdf |
 | UU 22/2009 | https://peraturan.bpk.go.id/Details/38654/uu-no-22-tahun-2009 · teks lengkap: https://jdih.kemenkeu.go.id/fullText/2009/22TAHUN2009UU.htm · penjelasan: https://jdih.kemenkeu.go.id/api/download/fullText/2009/22TAHUN2009UUPenjel.htm |
 | UU 8/1999 | https://peraturan.go.id/files/uu8-1999.pdf · teks lengkap: https://jdih.kemenkeu.go.id/fulltext/1999/8TAHUN~1999UU.htm |
+| UU 16/2004 dan UU 11/2021 | https://pasal.id/peraturan/uu/uu-no-16-tahun-2004/pasal-30 · UU 11/2021: https://peraturan.go.id/files/uu11-2021bt.pdf |
+| UUD Perubahan Ketiga | https://jdih.jabarprov.go.id/page/eksekusi_download/1/uud3-2006.pdf |
+| UU 6/2014 dan UU 3/2024 | teks lengkap UU 6/2014: https://jdih.kemenkeu.go.id/fulltext/2014/6TAHUN2014UU.htm · UU 3/2024: https://peraturan.bpk.go.id/Download/342639/UU%20Nomor%203%20Tahun%202024.pdf |
+| UU 32/2009 | https://peraturan.bpk.go.id/Details/38771/uu-no-32-tahun-2009 · teks lengkap: https://jdih.kemenkeu.go.id/fullText/2009/32TAHUN2009UU.htm |
+| UU 31/2004 | teks lengkap: https://jdih.kemenkeu.go.id/fullText/2004/31TAHUN2004UU.htm · kompilasi DPR: https://berkas.dpr.go.id/puspanlakuu/kompilasi/kompilasi-public-516.pdf |
 
 ### RUU yang sedang dibahas
 
-Daftar di `NASKAH-TAMBAHAN.md` dan `NASKAH-TAMBAHAN-2.md` tetap berlaku. Rujukan PB-3a yang terkait: JR-60 (RUU perubahan UU Sisdiknas, seperti JR-27). UU 23/2006, UU 18/2008, dan Pasal 27 ayat (3) UUD tidak tercatat di daftar itu. Rujukan PB-3b yang terkait: JR-62 sampai JR-64 (RUU Perubahan Ketiga UU LLAJ, yang dibahas Panja Komisi V sejak DIM diserahkan 30 September 2025; belum ditemukan kabar pengesahannya pada 18 Desember 2026) dan JR-66 (RUU perubahan UU 8/1999, masih disusun DPR; Pasal 8 UU itu juga sedang diuji di MK). Daftar ini diperbarui di giliran berikutnya.
+Daftar di `NASKAH-TAMBAHAN.md` dan `NASKAH-TAMBAHAN-2.md` tetap berlaku. Rujukan PB-3a yang terkait: JR-60 (RUU perubahan UU Sisdiknas, seperti JR-27). UU 23/2006, UU 18/2008, dan Pasal 27 ayat (3) UUD tidak tercatat di daftar itu. Rujukan PB-3b yang terkait: JR-62 sampai JR-64 (RUU Perubahan Ketiga UU LLAJ, yang dibahas Panja Komisi V sejak DIM diserahkan 30 September 2025; belum ditemukan kabar pengesahannya pada 18 Desember 2026) dan JR-66 (RUU perubahan UU 8/1999, masih disusun DPR; Pasal 8 UU itu juga sedang diuji di MK). Rujukan PB-3c yang terkait: JR-67 (RUU Perubahan Kedua UU Kejaksaan sudah dicabut dari Prolegnas Prioritas 2026, jadi tidak sedang dibahas) dan JR-70 (Pasal 65 UU 32/2009 tidak termasuk pasal yang dibahas di perkara MK tentang klaster lingkungan Cipta Kerja yang tercatat di Plan). KUHAP baru berlaku sejak 2 Januari 2026, tetapi tidak dirujuk. Daftar ini diperbarui di giliran berikutnya.
 
 ## Tangkapan layar pratinjau
 
-Diambil Sesi B dari halaman pratinjau sungguhan (`?pratinjau=1`, sama dengan bingkai pratinjau penyunting konsol), K-57 sampai K-66 pada 18 Desember 2026 di build salinan kerja `main` commit `1a1277a` (kode permainan v1.4), dengan Chromium, gerak dikurangi, dan isi setiap naskah dikirim seperti konsol mengirimnya (bentuk "lembar"). Ukuran: HP 915 × 356 piksel layar, yang sama dengan dunia 610 × 343, dengan sentuhan; dan laptop 1280 × 720. Gambar ada di folder [`pratinjau/`](pratinjau/).
+Diambil Sesi B dari halaman pratinjau sungguhan (`?pratinjau=1`, sama dengan bingkai pratinjau penyunting konsol), K-57 sampai K-71 pada 18 Desember 2026 di build salinan kerja `main` commit `1a1277a` (kode permainan v1.4), dengan Chromium, gerak dikurangi, dan isi setiap naskah dikirim seperti konsol mengirimnya (bentuk "lembar"). Ukuran: HP 915 × 356 piksel layar, yang sama dengan dunia 610 × 343, dengan sentuhan; dan laptop 1280 × 720. Gambar ada di folder [`pratinjau/`](pratinjau/).
 
 | Kode | HP 610 × 343: pilihan | HP 610 × 343: umpan balik jawaban benar | Laptop 1280 × 720: dialog Langkah 1 | Gulir tampilan pilihan di HP |
 |---|---|---|---|---|
@@ -219,7 +256,12 @@ Diambil Sesi B dari halaman pratinjau sungguhan (`?pratinjau=1`, sama dengan bin
 | K-64 | [gambar](pratinjau/K-64-hp-pilihan-610x343.png) | [gambar](pratinjau/K-64-hp-umpan-610x343.png) | [gambar](pratinjau/K-64-laptop-1280x720.png) | 0 px |
 | K-65 | [gambar](pratinjau/K-65-hp-pilihan-610x343.png) | [gambar](pratinjau/K-65-hp-umpan-610x343.png) | [gambar](pratinjau/K-65-laptop-1280x720.png) | 0 px |
 | K-66 | [gambar](pratinjau/K-66-hp-pilihan-610x343.png) | [gambar](pratinjau/K-66-hp-umpan-610x343.png) | [gambar](pratinjau/K-66-laptop-1280x720.png) | 0 px |
+| K-67 | [gambar](pratinjau/K-67-hp-pilihan-610x343.png) | [gambar](pratinjau/K-67-hp-umpan-610x343.png) | [gambar](pratinjau/K-67-laptop-1280x720.png) | 0 px |
+| K-68 | [gambar](pratinjau/K-68-hp-pilihan-610x343.png) | [gambar](pratinjau/K-68-hp-umpan-610x343.png) | [gambar](pratinjau/K-68-laptop-1280x720.png) | 0 px |
+| K-69 | [gambar](pratinjau/K-69-hp-pilihan-610x343.png) | [gambar](pratinjau/K-69-hp-umpan-610x343.png) | [gambar](pratinjau/K-69-laptop-1280x720.png) | 0 px |
+| K-70 | [gambar](pratinjau/K-70-hp-pilihan-610x343.png) | [gambar](pratinjau/K-70-hp-umpan-610x343.png) | [gambar](pratinjau/K-70-laptop-1280x720.png) | 0 px |
+| K-71 | [gambar](pratinjau/K-71-hp-pilihan-610x343.png) | [gambar](pratinjau/K-71-hp-umpan-610x343.png) | [gambar](pratinjau/K-71-laptop-1280x720.png) | 0 px |
 
-Urutkan, Susun kata, dan Pasangkan juga punya gambar HP di tengah proses: [K-57](pratinjau/K-57-hp-proses-610x343.png) dan [K-62](pratinjau/K-62-hp-proses-610x343.png) sesudah dua langkah diberi nomor, [K-61](pratinjau/K-61-hp-proses-610x343.png) dan [K-65](pratinjau/K-65-hp-proses-610x343.png) sesudah tiga kepingan ditempatkan, dan [K-64](pratinjau/K-64-hp-proses-610x343.png) sesudah pasangan pertama dibuat. Kelompokkan di HP menampilkan satu pernyataan sekaligus; gambar pernyataan kedua sesudah pernyataan pertama dikelompokkan: [K-60](pratinjau/K-60-hp-pernyataan2-610x343.png).
+Urutkan, Susun kata, dan Pasangkan juga punya gambar HP di tengah proses: [K-57](pratinjau/K-57-hp-proses-610x343.png) dan [K-62](pratinjau/K-62-hp-proses-610x343.png) sesudah dua langkah diberi nomor, [K-61](pratinjau/K-61-hp-proses-610x343.png), [K-65](pratinjau/K-65-hp-proses-610x343.png), dan [K-71](pratinjau/K-71-hp-proses-610x343.png) sesudah tiga kepingan ditempatkan, dan [K-64](pratinjau/K-64-hp-proses-610x343.png), [K-67](pratinjau/K-67-hp-proses-610x343.png), serta [K-70](pratinjau/K-70-hp-proses-610x343.png) sesudah pasangan pertama dibuat. Kelompokkan di HP menampilkan satu pernyataan sekaligus; gambar pernyataan kedua sesudah pernyataan pertama dikelompokkan: [K-60](pratinjau/K-60-hp-pernyataan2-610x343.png) dan [K-68](pratinjau/K-68-hp-pernyataan2-610x343.png).
 
-Di kesepuluh naskah, tombol "Kunci jawaban" terlihat tanpa digulir, dan umpan balik serta dialog laptop juga tidak bergulir. Setiap jawaban benar di pratinjau mendapat 40 poin ("Tepat"). Untuk K-65, susunan yang dicoba di pratinjau adalah susunan benar pertama ("adil dan layak"). Pratinjau tidak menampilkan baris arahan yang muncul saat siswa pertama kali bertemu sebuah bentuk dalam ronde (JS-27, P-20).
+Di kelima belas naskah, tombol "Kunci jawaban" terlihat tanpa digulir, dan umpan balik serta dialog laptop juga tidak bergulir. Setiap jawaban benar di pratinjau mendapat 40 poin ("Tepat"). Untuk K-65, susunan yang dicoba di pratinjau adalah susunan benar pertama ("adil dan layak"). Pratinjau tidak menampilkan baris arahan yang muncul saat siswa pertama kali bertemu sebuah bentuk dalam ronde (JS-27, P-20).
