@@ -2,7 +2,7 @@
 
 Daftar 19 kejadian baru untuk "Paket variasi 40", beserta status naskahnya, susunan paket, rencana posisi pilihan, pemantauan panjang, tokoh, set tokoh dan latar, pustaka rujukan JR-58 sampai JR-73, dan tangkapan layar pratinjau. Rencananya ada di `../STATUS.md`, bagian "Plan PB-3 (Paket variasi 40)", yang disetujui pemilik proyek pada 18 Desember 2026 ("Setuju: PB-3", semua saran a). Format naskah sama dengan `NASKAH-TAMBAHAN-2.md` (baris "Bentuk Langkah 1" di Ringkasan dan isi Langkah 1 menurut bentuknya).
 
-**Nomor sementara.** Kode K-57 sampai K-75 dan nomor JR-58 sampai JR-73 masih sementara, karena hasil pemeriksaan kode di konsol uji dan konsol produksi (usulan 9 Plan PB-3) belum dikirim. Bila nomor harus digeser, nama berkas, kode di naskah, nama gambar pratinjau, dan nomor JR di berkas ini diganti sebelum semai tambahan ketiga; belum ada yang disemai.
+**Nomor tetap.** Pada 18 Desember 2026 pemilik proyek memeriksa konsol uji dan konsol produksi (usulan 9 Plan PB-3, KT-B40): keduanya berhenti di K-56 dan JR-57, dan belum ada paket bernama "Paket variasi 40". Jadi kode K-57 sampai K-75 dan nomor JR-58 sampai JR-73 tetap, tanpa digeser. Semai tambahan ketiga diatur di `specs/JS-05-semai-tambahan-3.md`.
 
 Naskah di sini belum ada di basis data. Kejadian ini masuk ke basis data lewat semai tambahan ketiga (`server/jejak-setara/seed/bank-tambahan-3.json`), yang dikerjakan sesudah giliran PB-3d. Uji `naskah-tambahan-cocok` hanya membaca K-17 sampai K-40, dan `naskah-tambahan-2-cocok` hanya K-41 sampai K-56; uji pencocok untuk naskah ini dibuat bersama semai tambahan ketiga.
 
@@ -169,13 +169,13 @@ Disetujui di Plan PB-3 (usulan 8a). Disemai aktif bersama semai tambahan ketiga,
 |---|---|
 | Nama | Paket variasi 40 |
 | Deskripsi | Empat puluh kejadian dengan delapan cara menjawab, lima di setiap zona. |
-| Isi | K-01, K-07, K-09, K-14, K-16, K-41 sampai K-56, dan K-57 sampai K-75 (nomor sementara) |
+| Isi | K-01, K-07, K-09, K-14, K-16, K-41 sampai K-56, dan K-57 sampai K-75 |
 
-Rangkuman sesudah PB-3d: 40 kejadian, lima per zona, lima per bentuk (Pilih satu, Dua pilihan, Pilih kalimat, Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, Susun kata), tanpa dua bentuk sama di satu zona dan tanpa tokoh kembar di satu zona. Ke-19 naskah baru (K-57 sampai K-75) memakai 16 rujukan baru (JR-58 sampai JR-73, nomor sementara) dan 11 rujukan lama (JR-04, JR-05, JR-08, JR-11, JR-13, JR-14, JR-15, JR-21, JR-22, JR-27, JR-54). Benar atau salah hanya ada di K-41 dan K-45; ke-19 naskah baru tidak memakainya (batas JS-27: paling banyak separuh kejadian baru). Nomor K dan JR baru ditetapkan sesudah hasil pemeriksaan kode di kedua konsol (KT-B40) diterima, sebelum spesifikasi semai tambahan ketiga.
+Rangkuman sesudah PB-3d: 40 kejadian, lima per zona, lima per bentuk (Pilih satu, Dua pilihan, Pilih kalimat, Pilih beberapa, Kelompokkan, Urutkan, Pasangkan, Susun kata), tanpa dua bentuk sama di satu zona dan tanpa tokoh kembar di satu zona. Ke-19 naskah baru (K-57 sampai K-75) memakai 16 rujukan baru (JR-58 sampai JR-73) dan 11 rujukan lama (JR-04, JR-05, JR-08, JR-11, JR-13, JR-14, JR-15, JR-21, JR-22, JR-27, JR-54). Benar atau salah hanya ada di K-41 dan K-45; ke-19 naskah baru tidak memakainya (batas JS-27: paling banyak separuh kejadian baru). Nomor K dan JR ditetapkan 18 Desember 2026 sesudah pemeriksaan kedua konsol (KT-B40), tanpa digeser.
 
 ## Pustaka rujukan tambahan ketiga
 
-Teks mengikuti gaya KT-B4, dan nomor JR masih sementara (usulan 9 Plan PB-3). Baris ditambahkan per giliran.
+Teks mengikuti gaya KT-B4. Nomor JR tetap sejak pemeriksaan kedua konsol 18 Desember 2026 (KT-B40). Baris ditambahkan per giliran.
 
 | JR | Teks rujukan | Dokumen sumber | Padanan Sehari | Dipakai di | Pra-pemeriksaan agen | Status |
 |---|---|---|---|---|---|---|
