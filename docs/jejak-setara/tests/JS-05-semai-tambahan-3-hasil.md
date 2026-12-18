@@ -6,7 +6,7 @@ Nomor kode sudah dipastikan sebelum spesifikasi ditulis (KT-B40, 18 Desember 202
 
 Lingkungan: Linux, Node 22.23.5, dan wrangler 4.92.0. Semua perintah dijalankan sungguhan. Agen tidak pernah menjalankan `--remote` dan tidak menandai rujukan apa pun terverifikasi.
 
-**Keputusan: Lulus (menunggu AC-12).** AC-1 sampai AC-11 dan AC-13 lulus. AC-12 baru bisa dibuktikan sesudah pemilik proyek push, lewat daftar periksa manual di bawah dan balasan "Diterima: semai tambahan ketiga".
+**Keputusan: Lulus.** AC-1 sampai AC-13 lulus. AC-12 dikonfirmasi pemilik proyek 18 Desember 2026 dengan balasan "Diterima: semai tambahan ketiga".
 
 | Kriteria | Hasil | Bukti |
 |---|---|---|
@@ -21,7 +21,7 @@ Lingkungan: Linux, Node 22.23.5, dan wrangler 4.92.0. Semua perintah dijalankan 
 | AC-9 Uji lama | Lulus | Semua uji konten lama lulus. Satu-satunya yang diubah adalah uji "daftar bank tambahan" di `bank-tambahan-2.test.ts` menurut P-23: sekarang memeriksa dua entri pertama dengan `DAFTAR_TAMBAHAN.slice(0, 2)`, karena daftar kini berisi tiga entri |
 | AC-10 Perintah resmi | Lulus | Lihat "Perintah yang dijalankan" |
 | AC-11 Semai lokal sungguhan | Lulus | Lihat "Semai lokal sungguhan" |
-| AC-12 Sesudah push | Menunggu | Dibuktikan pemilik proyek dengan daftar periksa manual di bawah |
+| AC-12 Sesudah push | Lulus | Pemilik proyek mem-push Build sebagai commit `64cbcaa` ("JS-05: semai tambahan ketiga K-57 sampai K-75 (Sesi B)"), menjalankan daftar periksa manual di bawah, lalu membalas "Diterima: semai tambahan ketiga" (18 Desember 2026). Artinya alur kerja hijau dan isi konsol uji sesuai. Sesi B memastikan kesembilan berkas di commit itu sama persis dengan berkas Build |
 | AC-13 Batas berkas | Lulus | Berkas yang berubah hanya yang ada di daftar berkas spesifikasi (lihat "Berkas yang diserahkan"). SHA-256 `bank-awal.json`, `bank-tambahan-1.json`, dan `bank-tambahan-2.json` sama dengan "Catatan acuan", dan uji memeriksanya |
 
 ## Perintah yang dijalankan

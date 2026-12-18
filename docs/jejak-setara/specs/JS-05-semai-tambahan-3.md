@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Disetujui 18 Desember 2026 (Gerbang 2). **Dibangun dan diuji 18 Desember 2026** di atas `main` commit `1db80ad`, dengan keputusan Lulus ([tests/JS-05-semai-tambahan-3-hasil.md](../tests/JS-05-semai-tambahan-3-hasil.md)). **Menunggu "Diterima: semai tambahan ketiga"** sesudah push (AC-12) |
+| Status | Disetujui 18 Desember 2026 (Gerbang 2). **Dibangun dan diuji 18 Desember 2026** di atas `main` commit `1db80ad`, dengan keputusan Lulus ([tests/JS-05-semai-tambahan-3-hasil.md](../tests/JS-05-semai-tambahan-3-hasil.md)). Di-push sebagai commit `64cbcaa`. AC-12 dikonfirmasi pemilik proyek 18 Desember 2026 dengan balasan "Diterima: semai tambahan ketiga". **Selesai** |
 | Keputusan Gerbang 2 | Balasan "Spesifikasi disetujui: semai tambahan ketiga" (18 Des 2026): D-1 sampai D-5 dan penyesuaian satu uji lama di P-23 diterima tanpa perubahan |
 | Sesi | B (Naskah dan rujukan). Rencana dan status ada di `docs/jejak-setara/naskah/STATUS.md`, bagian "Plan PB-3" dan "Keputusan Plan PB-3", bukan di `PLAN.md` (AGENTS bagian 4.1) |
 | Asal | Permintaan PB-3 pemilik proyek (18 Des 2026): satu paket baru "Paket variasi 40" berisi 40 kejadian dengan delapan cara menjawab. Plan PB-3 disetujui 18 Des 2026 ("Setuju: PB-3", semua saran a); KT-B41 menetapkan cara semai ini. Naskah K-57 sampai K-75 disetujui per giliran pada 18 Des 2026: PB-3a, PB-3b, PB-3c (termasuk peninjauan khusus keselamatan anak K-71), dan PB-3d |
