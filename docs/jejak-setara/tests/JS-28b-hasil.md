@@ -16,7 +16,7 @@ Tidak ada deploy. Tidak ada rujukan yang ditandai terverifikasi di lingkungan uj
 | AC-22 Privasi | Lulus | Panel Privasi dari Menu layar masuk memakai teks latihan; sesudah latihan `sessionStorage` hanya memuat `jejak:token:latihan:{id}` dan `jejak:pengaturan`, `localStorage` kosong; tidak ada permintaan ke asal lain dan tidak ada galat konsol di seluruh uji latihan laptop |
 | AC-23 Ukuran | **Di atas batas T-1** (Temuan 1) | Bagian "Anggaran ukuran". Semua butir `anggaran.mjs` lulus |
 | AC-24 Dokumen | Lulus | Laporan ini; [`rilis/v1.4.md`](../rilis/v1.4.md); `PLAN.md`; status dan "Catatan Build JS-28b dan T-1" di spesifikasi; PRD, Architecture, dan Design System (AC-37) |
-| AC-25 Manual di lingkungan uji | **Menunggu pemilik proyek** | Daftar butir di bagian "Percobaan di HP (AC-25)" |
+| AC-25 Manual di lingkungan uji | Diterima pemilik proyek (18 Des 2026, `Diterima: JS-28b`) | Daftar butir di bagian "Percobaan di HP (AC-25)". Merek, tipe, dan peramban HP tidak dilaporkan |
 
 ## Kriteria Tambahan T-1
 
@@ -115,6 +115,6 @@ Sesudah commit ini di-push dan "Jejak: uji" hijau, di HP sungguhan (posisi menda
 11. Bila sempat, di laptop: mulai latihan, tekan `P` (peta besar terbuka, latihan tidak dijeda), tekan `P` lagi, lalu `J` (latihan dijeda).
 12. Catat merek, tipe, dan peramban HP.
 
-## Keputusan: Lulus dengan temuan
+## Keputusan: Lulus dengan temuan — diterima
 
-JS-28b dan T-1 siap dicoba di lingkungan uji. Penerimaan menunggu percobaan di HP (AC-25), jawaban Temuan 1, 3, dan 4, dan balasan `Diterima: JS-28b`.
+JS-28b dan T-1 di-commit sebagai `db97b54`. Pemilik proyek membalas `Diterima: JS-28b` (18 Des 2026). Temuan 1, 3, dan 4 tidak dijawab terpisah, jadi keadaan yang dibangun diterima apa adanya: ukuran kode seperti terukur di atas, teks QR konsol yang baru, dan teks layar "Latihan sudah berakhir" yang tetap. Ketiganya masih bisa diubah lewat perbaikan kecil bila pemilik proyek memintanya.
