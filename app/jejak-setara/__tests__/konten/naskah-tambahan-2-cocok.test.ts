@@ -41,11 +41,12 @@ function harapan(n: NaskahBentukTerurai, setTokoh: string[]) {
 }
 
 describe("daftar naskah tambahan kedua (P-21)", () => {
-  it("folder naskah/tambahan/ berisi K-41 sampai K-56, tanpa naskah K-41 ke atas lain", () => {
+  it("folder naskah/tambahan/ berisi K-41 sampai K-56 (naskah K-57 ke atas tidak dihitung)", () => {
     const berkas = readdirSync(jalurRepo(FOLDER_NASKAH_TAMBAHAN))
       .filter((n) => /^K-\d{2,3}\.md$/.test(n))
       .map((n) => n.slice(0, -3))
-      .filter((kode) => Number(kode.slice(2)) >= 41)
+      // Naskah K-57 ke atas (PB-3) dibaca uji tambahan ketiga, jadi hanya K-41 sampai K-56 dihitung di sini.
+      .filter((kode) => Number(kode.slice(2)) >= 41 && Number(kode.slice(2)) <= 56)
       .sort();
     expect(berkas).toEqual(KODE);
   });
