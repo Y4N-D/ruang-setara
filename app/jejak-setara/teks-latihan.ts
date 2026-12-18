@@ -1,0 +1,33 @@
+// Teks layar latihan sendiri yang hanya dipakai potongan dinamis LayarLatihan (spesifikasi JS-28, bagian "Teks yang
+// tampil (final)"; Tambahan T-1, P-T23). Berkas sendiri agar teks ini tidak ikut bundel utama layar pemain maupun
+// konsol (Catatan Build JS-28b). Teks latihan yang dipakai di luar potongan itu tetap di teks.ts (TEKS.latihan).
+export const TEKS_LATIHAN = {
+  labelKode: "Kode latihan",
+  petunjukKode: "Ketik 6 huruf atau angka dari gurumu.",
+  lanjut: "Lanjut",
+  kembali: "Kembali",
+  memeriksa: "Memeriksa kode…",
+  infoPaket: "{paket} · {n} kejadian",
+  dariGuru: "Dari gurumu: {label}",
+  kelompokLama: "Lama latihan",
+  lama: "{n} menit",
+  privasiSingkat: "Latihan tidak menyimpan nama, skor, atau jawabanmu.",
+  mulai: "Mulai latihan",
+  memulai: "Memulai latihan…",
+  selesaiJudul: "Latihan selesai",
+  akhirWaktu: "Waktu latihan habis.",
+  akhirPemain: "Kamu mengakhiri latihan.",
+  akhirJeda: "Waktu jeda habis, jadi latihan berakhir.",
+  ringkasJawab: "Dijawab {n} dari {jumlah} kejadian",
+  ringkasTepat: "Langkah 1 tepat: {n}",
+  pembahasanJudul: "Pembahasan kejadian yang kamu jawab ({n})",
+  belumJudul: "Belum kamu jawab ({n})",
+  belumIsi: "Coba di latihan berikutnya. Letaknya diacak lagi.",
+  tanpaJawaban: "Belum ada kejadian yang kamu jawab di latihan ini.",
+  lagi: "Latihan lagi",
+  selesai: "Selesai",
+  pitaBerakhir: "Latihan sudah berakhir. Rekapmu tetap tampil sampai halaman ini ditutup.",
+  berakhirJudul: "Latihan sudah berakhir",
+  berakhirIsi: "Mulai latihan baru dengan kode dari gurumu.",
+  punyaKode: "Punya kode dari guru?",
+} as const;

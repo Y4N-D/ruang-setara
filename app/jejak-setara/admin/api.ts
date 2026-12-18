@@ -43,11 +43,11 @@ import {
 } from "../inti/bank";
 import { skemaHasilRuang, skemaRiwayat, skemaRincianPeserta } from "../inti/hasil";
 import { skemaStatistik } from "../inti/statistik";
-import { skemaDaftarLatihan, skemaJawabanLatihan, type IsiLatihanBaru } from "../inti/latihan";
+import { skemaDaftarLatihan, skemaJawabanLatihan, skemaJawabanUmum, type IsiLatihanBaru } from "../inti/latihan";
 import { TEKS_KONSOL } from "../teks-konsol";
 
 /** JS-28: kode galat konsol latihan yang punya teks sendiri (TEKS_KONSOL.latihan.galat). */
-export const KODE_GALAT_LATIHAN_KONSOL = ["LATIHAN_TERLALU_BANYAK", "KODE_HABIS", "LATIHAN_TIDAK_ADA"] as const;
+export const KODE_GALAT_LATIHAN_KONSOL = ["LATIHAN_TERLALU_BANYAK", "KODE_HABIS", "LATIHAN_TIDAK_ADA", "LATIHAN_UMUM_TIDAK_BISA"] as const;
 export type KodeGalatLatihanKonsol = (typeof KODE_GALAT_LATIHAN_KONSOL)[number];
 
 export interface GalatApi {
@@ -161,6 +161,9 @@ export const api = {
   daftarLatihan: () => panggil("GET", "/api/latihan", undefined, skemaDaftarLatihan),
   buatLatihan: (isi: IsiLatihanBaru) => panggil("POST", "/api/latihan", isi, skemaJawabanLatihan),
   cabutLatihan: (id: string) => panggil("POST", `/api/latihan/${encodeURIComponent(id)}/cabut`, {}, skemaJawabanLatihan),
+  // JS-28 T-1 (P-T17, P-T18): latihan tanpa kode.
+  nyalakanUmum: (paketId: string) => panggil("PUT", "/api/latihan/umum", { paketId }, skemaJawabanUmum),
+  matikanUmum: () => panggil("POST", "/api/latihan/umum/matikan", {}, skemaJawabanUmum),
   // JS-13 (P-11, P-12): statistik per kejadian lintas ruang.
   statistikKejadian: (q: URLSearchParams) => panggil("GET", `/api/statistik/kejadian${q.toString() ? `?${q.toString()}` : ""}`, undefined, skemaStatistik),
   // JS-12 (P-24): bank kejadian, pustaka rujukan, dan paket.

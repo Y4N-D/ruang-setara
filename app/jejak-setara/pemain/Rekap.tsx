@@ -44,7 +44,8 @@ const baris1 = (b: ButirRekap) =>
     daftar((b.baris1 ?? []).map((x) => teksBaris1(b.bentuk1, x))),
   );
 
-function Butir({ b }: { b: ButirRekap }) {
+/** JS-11 dan JS-27; JS-28b (P-71): di rekap latihan, "Yang terjadi", hak, dan kewajiban sebelum Rujukan. */
+export function Butir({ b }: { b: ButirRekap }) {
   const t2 = b.tingkat2;
   return (
     <li className="js-rekap-butir">
@@ -63,6 +64,9 @@ function Butir({ b }: { b: ButirRekap }) {
         {baris(isiTeks(R.langkah, { n: 2 }), t2 ? tanda(t2, IKON_TINGKAT[t2], K.tingkat[t2]) : tanda("kabut", null, R.belumDijawab))}
         {b.pilihan2 === null ? null : baris(D.pilihanmu, b.pilihan2)}
         {t2 === "tepat" ? null : baris(K.pilihanTepat, b.opsiTepat2.length > 1 ? daftar(b.opsiTepat2) : b.opsiTepat2[0])}
+        {b.terjadi2 ? baris(K.terjadi, b.terjadi2) : null}
+        {b.hak !== undefined ? baris(K.hak, b.hak) : null}
+        {b.kewajiban !== undefined ? baris(K.kewajiban, b.kewajiban) : null}
         {baris(K.rujukan, daftar(b.rujukan))}
       </dl>
     </li>

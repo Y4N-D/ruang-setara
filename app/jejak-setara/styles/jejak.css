@@ -3113,3 +3113,208 @@ body {
   letter-spacing: 6px;
   color: var(--js-ink);
 }
+
+/* ---------------------------------------------------------------------------------------------
+   JS-28 Tambahan T-1 (P-T1 sampai P-T8; Design System 3.3 dan 10): beranda. Satu kolom di layar tinggi; dua kolom
+   (judul kiri, tombol kanan) di layar setinggi 500 px atau kurang. Latar mist sampai potret dunia tergambar. */
+.js-beranda {
+  --js-px: 2px;
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px;
+  background: var(--js-mist);
+}
+.js-beranda-latar {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.js-beranda-latar canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+}
+.js-beranda-panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 440px);
+  max-width: none;
+  display: grid;
+  gap: 12px;
+  padding: 20px 24px;
+}
+.js-beranda-kepala {
+  display: grid;
+  gap: 4px;
+}
+.js-beranda-panel .js-beranda-judul {
+  margin: 0;
+  font-family: var(--js-huruf-judul);
+  font-size-adjust: var(--js-huruf-judul-sesuai);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-align: center;
+}
+.js-beranda-judul:focus {
+  outline: none;
+}
+.js-beranda-pengantar {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+.js-beranda-tombol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.js-beranda-tombol .js-tombol {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+.js-beranda-tombol .js-tombol-utama {
+  font-size: 18px;
+}
+.js-beranda-tombol a.js-tombol:focus-visible {
+  outline: 4px solid var(--js-sun);
+  outline-offset: 2px;
+}
+.js-beranda-galat {
+  grid-column: 1 / -1;
+}
+@media (max-height: 500px) {
+  .js-beranda-panel {
+    width: min(100%, 600px);
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    align-items: center;
+    padding: 14px 18px;
+  }
+  .js-beranda-kepala {
+    gap: 10px;
+  }
+  .js-beranda-panel .js-beranda-judul {
+    font-size: 28px;
+  }
+  .js-beranda-pengantar {
+    font-size: 17px;
+  }
+  .js-beranda-tombol {
+    gap: 6px;
+  }
+}
+@media (max-width: 600px) and (min-height: 501px) {
+  .js-beranda-panel .js-beranda-judul {
+    font-size: 28px;
+  }
+  .js-beranda-pengantar {
+    font-size: 17px;
+  }
+}
+
+/* T-1 (P-T27): layar Kode, "Masuk dengan kode dari guru" dan "Kembali" berdampingan. */
+.js-baris-tombol-kode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.js-baris-tombol-kode .js-tombol {
+  flex: 1 1 auto;
+}
+.js-baris-tombol-kode:empty {
+  display: none;
+}
+
+/* JS-28b (P-67): tanda P di tombol "Jeda latihan" di Menu laptop. */
+.js-tanda-tombol {
+  margin-left: 8px;
+  padding: 2px 4px;
+  border: 2px solid var(--js-ink);
+  background: var(--js-sun);
+  font: 12px/1 var(--js-huruf-judul);
+  font-size-adjust: var(--js-huruf-judul-sesuai);
+}
+
+/* T-1 (P-T30, P-T31): bagian berjudul di panel Tentang dan dialog Cara bermain. */
+.js-atur-isi[role="region"]:focus-visible {
+  outline: 4px solid var(--js-sun);
+  outline-offset: 2px;
+}
+.js-bagian-lembar {
+  display: grid;
+  gap: 10px;
+  font: 16px/1.35 var(--js-huruf-teks);
+  font-size-adjust: var(--js-huruf-teks-sesuai);
+}
+.js-bagian-lembar h3 {
+  margin: 0 0 2px;
+  color: var(--js-dusk);
+  font: 13px/1.4 var(--js-huruf-judul);
+  font-size-adjust: var(--js-huruf-judul-sesuai);
+}
+.js-bagian-lembar p {
+  margin: 0;
+}
+.js-bagian-lembar ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.js-bagian-lembar .js-kredit {
+  margin: 0;
+}
+/* JS-28b (P-69): lapisan jeda latihan memakai lapisan jeda guru (ink 70%) dengan panel bingkai piksel di tengah. */
+.js-lapisan-latihan {
+  --js-px: 2px;
+}
+.js-jeda-latihan {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 440px);
+  padding: 16px 20px;
+  text-align: center;
+  font-size: 18px;
+}
+.js-jeda-latihan p,
+.js-jeda-latihan h2 {
+  margin: 0;
+}
+.js-jeda-latihan-sisa {
+  font-family: var(--js-huruf-judul);
+  font-size-adjust: var(--js-huruf-judul-sesuai);
+  font-size: 20px;
+}
+.js-jeda-latihan-tombol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.js-jeda-latihan-tombol .js-tombol {
+  text-align: center;
+}
+@media (max-height: 500px) {
+  .js-jeda-latihan {
+    gap: 4px;
+    padding: 10px 14px;
+    font-size: 16px;
+  }
+}

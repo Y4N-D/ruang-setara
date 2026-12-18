@@ -109,6 +109,7 @@ test("kode masuk ulang: guru membuat kode di konsol, HP baru masuk dengan nama y
   const b = await browser.newContext({ baseURL, ...HP });
   const pb = await b.newPage();
   await pb.goto("/");
+  await pb.getByRole("button", { name: "Mode kompetitif" }).click(); // JS-28 T-1 (P-T1): "/" membuka beranda
   await pb.getByRole("button", { name: "Masuk dengan kode dari guru" }).click({ timeout: 20_000 });
   await expect(pb.getByRole("heading", { name: "Masuk dengan kode dari guru" })).toBeVisible();
   await pb.getByLabel("Kode ruang").fill(kode);

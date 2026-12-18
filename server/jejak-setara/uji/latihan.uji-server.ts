@@ -116,6 +116,46 @@ describe("JS-28: latihan sendiri di server", () => {
     expect((daftar.isi.ringkasan as { permintaan: number }).permintaan).toBe(pakai.perkiraanPermintaan);
   }, 90_000);
 
+  it("T-1: latihan tanpa kode: mati 404, admin menyalakan, satu sesi umum dari mulai sampai tutup, hitungan kotak konsol, dan dimatikan lagi (AC-28, AC-30, AC-31)", async () => {
+    const periksaUmum = () => fetch(`${B}/api/publik/latihan/umum`);
+    expect((await periksaUmum()).status).toBe(404);
+    expect(await (await periksaUmum()).json()).toMatchObject({ galat: { kode: "LATIHAN_UMUM_MATI" } });
+    const nyala = await konsol("PUT", "/api/latihan/umum", { paketId: PAKET_INTI }, PORT);
+    expect(nyala.status, JSON.stringify(nyala.isi)).toBe(200);
+    expect(nyala.isi.umum).toMatchObject({ nyala: true, paket: { id: PAKET_INTI, nama: "Paket inti 16", siap: true }, harianMaks: 1000, aktifMaks: 1000, hariIni: 0 });
+    expect(await (await periksaUmum()).json()).toEqual({ ada: true, umum: true, label: "", paket: { nama: "Paket inti 16", jumlahKejadian: 16 }, durasi: [5, 10] });
+    // Baris khusus tidak tampil di tabel kode dan kodenya tidak bisa dipakai lewat jalur kode (P-T11, P-T13).
+    const daftar = await konsol("GET", "/api/latihan", undefined, PORT);
+    const idUmum = q<{ id: string; kode: string }>("SELECT l.id, l.kode FROM latihan l JOIN pengaturan p ON p.kunci = 'latihan_umum' AND json_extract(p.nilai_json, '$.latihanId') = l.id")[0];
+    expect((daftar.isi.latihan as Pesan[]).some((b) => b.id === idUmum.id)).toBe(false);
+    expect((await fetch(`${B}/api/publik/latihan/${idUmum.kode}`)).status).toBe(404);
+
+    const j = await fetch(`${B}/api/publik/latihan/umum/mulai`, { method: "POST", headers: { Origin: B, "Content-Type": "application/json" }, body: JSON.stringify({ durasiMenit: 10, avatar: 2 }) });
+    expect(j.status).toBe(201);
+    const sesiId = ((await j.json()) as { sesiId: string }).sesiId;
+    const k: Klien = await klien(sesiId, PORT, B, 3, "latihan");
+    k.kirim({ v: V, t: "halo", peran: "pemain" });
+    expect(await k.tunggu((p) => p.t === "selamat_datang")).toMatchObject({ latihan: { judulPaket: "Paket inti 16", jumlahKejadian: 16 } });
+    await k.tunggu((p) => p.t === "status_ruang" && p.status === "main", 8000);
+    k.kirim({ v: V, t: "latihan", aksi: "akhiri" });
+    await k.tunggu((p) => p.t === "selesai");
+    expect((await fetch(`${B}/api/uji/latihan/${sesiId}/tutup`, { method: "POST" })).status).toBe(200);
+    await tungguSampai(() => k.tutupKode, (c) => c === 4000, 5000, 50);
+    await tungguSampai(() => q<{ p: string | null }>(`SELECT pemakaian_json AS p FROM latihan_sesi WHERE id = '${sesiId}'`)[0]?.p ?? null, (p) => p !== null);
+    expect(q<{ latihan_id: string; durasi_menit: number }>(`SELECT latihan_id, durasi_menit FROM latihan_sesi WHERE id = '${sesiId}'`)[0]).toEqual({ latihan_id: idUmum.id, durasi_menit: 10 });
+
+    const lagi = await konsol("GET", "/api/latihan", undefined, PORT);
+    expect(lagi.isi.umum).toMatchObject({ nyala: true, hariIni: 1, tujuhHari: { mulai: 1, selesai: 1 } });
+    // Sesi umum ikut dalam ringkasan 30 hari dan kuota lingkungan (P-T14).
+    expect(lagi.isi.ringkasan).toMatchObject({ sesi: 2, hariIni: 2 });
+    const mati = await konsol("POST", "/api/latihan/umum/matikan", {}, PORT);
+    expect(mati.status).toBe(200);
+    expect(mati.isi.umum).toMatchObject({ nyala: false });
+    expect((await fetch(`${B}/api/publik/latihan/umum/mulai`, { method: "POST", headers: { Origin: B, "Content-Type": "application/json" }, body: JSON.stringify({ durasiMenit: 5, avatar: 1 }) })).status).toBe(404);
+    const audit = q<{ aksi: string }>("SELECT aksi FROM log_audit WHERE aksi LIKE 'latihan.umum%' ORDER BY waktu");
+    expect(audit.map((a) => a.aksi)).toEqual(["latihan.umum_nyala", "latihan.umum_mati"]);
+  }, 90_000);
+
   it("ruang kelas tidak berubah: sambungan ruang kelas dengan tambahan 0 tetap diterima, dan pesan latihan diabaikan", async () => {
     const r = await konsol("POST", "/api/ruang", { labelKelas: "Kelas", paketId: PAKET_INTI, durasiMenit: 15, batasPemain: 40, batasTerlambatMenit: 5, modeNomorAbsen: false, uji: true }, PORT);
     expect(r.status).toBe(201);

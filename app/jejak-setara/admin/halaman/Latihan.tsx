@@ -14,6 +14,7 @@ import {
   type KodeLatihan,
   type MasaLatihan,
   type RingkasanLatihan,
+  type UmumLatihan,
 } from "../../inti/latihan";
 import type { PilihanRuang } from "../../inti/ruang";
 import { isiTeks } from "../../teks";
@@ -35,7 +36,7 @@ interface PropsLatihan {
   umumkan: (pesan: string) => void;
 }
 
-type Dialognya = { jenis: "baru" } | { jenis: "qr"; kode: KodeLatihan } | { jenis: "cabut"; kode: KodeLatihan };
+type Dialognya = { jenis: "baru" } | { jenis: "qr"; kode: KodeLatihan } | { jenis: "cabut"; kode: KodeLatihan } | { jenis: "matikanUmum" };
 
 export default function Latihan({ akun, galatSesi, umumkan }: PropsLatihan) {
   const { muatan, muatUlang, segarkan } = useMuat(api.daftarLatihan, galatSesi);
@@ -62,10 +63,24 @@ export default function Latihan({ akun, galatSesi, umumkan }: PropsLatihan) {
     }
   }
 
+  // T-1 (P-T19): kotak latihan tanpa kode di bawah kalimat pengantar dan di atas tombol "Kode latihan baru".
+  const umum = muatan.jenis === "ada" ? muatan.data.umum : undefined;
   const kepala = (
     <>
+      <p className="js-latihan-pengantar">{t.pengantar}</p>
+      {umum ? (
+        <KotakUmum
+          umum={umum}
+          admin={admin}
+          galatSesi={galatSesi}
+          saatMatikan={(el) => buka({ jenis: "matikanUmum" }, el)}
+          berubah={(pesan) => {
+            umumkan(pesan);
+            segarkan();
+          }}
+        />
+      ) : null}
       <div className="js-konsol-baris-atas">
-        <p className="js-latihan-pengantar">{t.pengantar}</p>
         <button type="button" className="js-konsol-tombol js-konsol-tombol-utama" onClick={(e) => buka({ jenis: "baru" }, e.currentTarget)}>
           {t.baru}
         </button>
@@ -162,6 +177,18 @@ export default function Latihan({ akun, galatSesi, umumkan }: PropsLatihan) {
           berhasil={(k) => {
             setDialog(null);
             umumkan(isiTeks(t.dibuat, { kode: k.kode }));
+            segarkan();
+          }}
+        />
+      ) : null}
+      {dialog?.jenis === "matikanUmum" ? (
+        <DialogMatikanUmum
+          tutup={() => setDialog(null)}
+          kembaliKe={pembuka}
+          galatSesi={galatSesi}
+          berhasil={() => {
+            setDialog(null);
+            umumkan(t.umumDimatikan);
             segarkan();
           }}
         />
@@ -397,6 +424,149 @@ function DialogCabut({ kode, tutup, kembaliKe, galatSesi, berhasil }: PropsCabut
           </button>
           <button type="button" className="js-konsol-tombol js-konsol-tombol-bahaya" onClick={() => void cabut()} disabled={mengirim}>
             {t.cabutYa}
+          </button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+interface PropsUmum {
+  umum: UmumLatihan;
+  admin: boolean;
+  galatSesi: (galat: GalatApi) => boolean;
+  saatMatikan: (pembuka: HTMLElement) => void;
+  berubah: (pesan: string) => void;
+}
+
+/** T-1 (P-T19): kotak latihan tanpa kode; admin mengatur, guru hanya membaca satu baris. */
+function KotakUmum({ umum, admin, galatSesi, saatMatikan, berubah }: PropsUmum) {
+  const [pilihan, setPilihan] = useState<PilihanRuang["paket"] | null>(null);
+  const [paketId, setPaketId] = useState(umum.paket?.id ?? "");
+  const [mengirim, setMengirim] = useState(false);
+  const [galat, setGalat] = useState<string | null>(null);
+  const idPaket = useId();
+
+  useEffect(() => {
+    if (!admin) return;
+    let aktif = true;
+    api.pilihanRuang().then((h) => {
+      if (!aktif) return;
+      if (h.ok) {
+        setPilihan(h.data.paket);
+        setPaketId((lama) => lama || (h.data.paket.find((p) => p.siapRuangBiasa)?.id ?? ""));
+      } else if (!galatSesi(h)) setGalat(TEKS_KONSOL.galat.UMUM);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [admin, galatSesi]);
+
+  if (!admin) {
+    return (
+      <p className="js-latihan-umum-guru">
+        {umum.nyala && umum.paket ? isiTeks(t.umumGuruNyala, { paket: umum.paket.nama }) : t.umumGuruMati}
+      </p>
+    );
+  }
+
+  const server0 = umum.harianMaks === 0;
+  const berbeda = paketId !== "" && paketId !== umum.paket?.id;
+  async function simpan() {
+    if (!paketId || mengirim || server0 || (umum.nyala && !berbeda)) return;
+    setMengirim(true);
+    setGalat(null);
+    const h = await api.nyalakanUmum(paketId);
+    setMengirim(false);
+    if (h.ok) {
+      berubah(umum.nyala ? t.umumDiganti : t.umumDinyalakan);
+      return;
+    }
+    if (galatSesi(h)) return;
+    setGalat(h.kode === "PAKET_BELUM_SIAP" ? t.galat.PAKET_BELUM_SIAP : h.pesan);
+  }
+
+  const angka = new Intl.NumberFormat("id-ID");
+  return (
+    <section className="js-latihan-umum" aria-labelledby="js-latihan-umum-judul">
+      <div className="js-latihan-umum-kepala">
+        <h2 id="js-latihan-umum-judul">{t.umumJudul}</h2>
+        <span className={`js-konsol-tanda ${umum.nyala ? "js-konsol-tanda-aktif" : "js-konsol-tanda-belum"}`}>{umum.nyala ? t.umumNyala : t.umumMatiStatus}</span>
+      </div>
+      <p>{t.umumKet}</p>
+      {umum.nyala && umum.paket && !umum.paket.siap ? (
+        <p className="js-latihan-umum-peringatan" role="note">
+          <span aria-hidden="true">! </span>
+          {t.umumBelumSiap}
+        </p>
+      ) : null}
+      <div className="js-latihan-umum-baris">
+        <div className="js-konsol-kolom">
+          <label className="js-konsol-label" htmlFor={idPaket}>
+            {t.umumPaket}
+          </label>
+          <select id={idPaket} className="js-konsol-isian" value={paketId} onChange={(e) => setPaketId(e.target.value)} disabled={pilihan === null}>
+            {pilihan === null ? <option value={paketId}>{umum.paket?.nama ?? TEKS_KONSOL.dasbor.memuat}</option> : null}
+            {(pilihan ?? []).map((p) => (
+              <option key={p.id} value={p.id} disabled={!p.siapRuangBiasa}>
+                {p.siapRuangBiasa ? p.nama : isiTeks(t.paketBelum, { nama: p.nama })}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="js-konsol-tombol-baris">
+          {umum.nyala ? (
+            <>
+              <button type="button" className="js-konsol-tombol js-konsol-tombol-utama" aria-disabled={!berbeda || mengirim} onClick={() => void simpan()}>
+                {t.umumSimpan}
+              </button>
+              <button type="button" className="js-konsol-tombol js-latihan-cabut" onClick={(e) => saatMatikan(e.currentTarget)} disabled={mengirim}>
+                {t.umumMatikan}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="js-konsol-tombol js-konsol-tombol-utama" aria-disabled={server0 || !paketId || mengirim} aria-describedby={server0 ? "js-latihan-umum-server0" : undefined} onClick={() => void simpan()}>
+              {t.umumNyalakan}
+            </button>
+          )}
+        </div>
+      </div>
+      {server0 ? <p id="js-latihan-umum-server0">{t.umumServer0}</p> : null}
+      <PesanGalat pesan={galat} />
+      <ul>
+        <li>{isiTeks(t.umumHariIni, { n: angka.format(umum.hariIni ?? 0), maks: angka.format(umum.harianMaks), aktif: angka.format(umum.aktifMaks) })}</li>
+        <li>{isiTeks(t.umumTujuh, { mulai: angka.format(umum.tujuhHari?.mulai ?? 0), selesai: angka.format(umum.tujuhHari?.selesai ?? 0) })}</li>
+      </ul>
+    </section>
+  );
+}
+
+/** T-1 (P-T19): konfirmasi mematikan latihan tanpa kode. */
+function DialogMatikanUmum({ tutup, kembaliKe, galatSesi, berhasil }: { tutup: () => void; kembaliKe: HTMLElement | null; galatSesi: (galat: GalatApi) => boolean; berhasil: () => void }) {
+  const [mengirim, setMengirim] = useState(false);
+  const [galat, setGalat] = useState<string | null>(null);
+  async function matikan() {
+    setMengirim(true);
+    setGalat(null);
+    const h = await api.matikanUmum();
+    setMengirim(false);
+    if (h.ok) {
+      berhasil();
+      return;
+    }
+    if (!galatSesi(h)) setGalat(h.pesan);
+  }
+  return (
+    <Dialog judul={t.umumMatikanJudul} tutup={mengirim ? null : tutup} kembaliKe={kembaliKe}>
+      <div className="js-konsol-tumpuk">
+        <p>{t.umumMatikanIsi}</p>
+        <PesanGalat pesan={galat} />
+        <div className="js-konsol-tombol-baris">
+          <button type="button" className="js-konsol-tombol" onClick={tutup} disabled={mengirim} data-fokus-awal>
+            {batal}
+          </button>
+          <button type="button" className="js-konsol-tombol js-konsol-tombol-bahaya" onClick={() => void matikan()} disabled={mengirim}>
+            {t.umumMatikan}
           </button>
         </div>
       </div>

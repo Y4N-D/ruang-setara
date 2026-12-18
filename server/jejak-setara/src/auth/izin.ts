@@ -23,6 +23,8 @@ export const IZIN = {
   "statistik.lihat": ["admin", "guru"],
   // JS-28 (P-58): kode latihan; guru hanya kodenya sendiri (diperiksa di api/latihan.ts dan kueri).
   "latihan.kelola": ["admin", "guru"],
+  // JS-28 T-1 (P-T17, P-T18): menyalakan, mengganti paket, dan mematikan latihan tanpa kode.
+  "latihan.umum": ["admin"],
 } as const satisfies Record<string, readonly Peran[]>;
 
 export type Aksi = keyof typeof IZIN;

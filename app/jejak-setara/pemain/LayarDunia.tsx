@@ -132,6 +132,8 @@ export interface PropsLayarDunia {
   putarSuara: (nama: NamaSuara) => void;
   ketik: boolean;
   saatHurufKetik: (teks: string, dari: number, ke: number) => void;
+  /** JS-28b (P-65, P-66): latihan sendiri; tanpa panel lobi dan tanpa peringkat. */
+  latihan?: boolean;
 }
 
 /** JS-24 (P-2): ikon layar penuh di HUD menjalankan cara masuk P-1 tanpa aksi lain. */
@@ -788,7 +790,7 @@ export default function LayarDunia(props: PropsLayarDunia) {
         />
       </div>
       <div className="js-hud" style={hud}>
-        {lobi ? <PanelLobi kode={kode} nama={diri?.nama ?? ""} avatar={diri?.avatar ?? 0} jumlah={jumlahPemain} umumkan={umumkan} /> : null}
+        {lobi && !props.latihan ? <PanelLobi kode={kode} nama={diri?.nama ?? ""} avatar={diri?.avatar ?? 0} jumlah={jumlahPemain} umumkan={umumkan} /> : null}
         {tampilMenu ? (
           <KelompokMenuSuara
             ref={hudKiri}
@@ -802,7 +804,7 @@ export default function LayarDunia(props: PropsLayarDunia) {
         ) : null}
         {hitungMundur ? <LapisanHitungMundur mulaiPada={waktu.mulaiPada as number} selisihJam={selisihJam} saatAngka={() => putarSuara("hitung")} /> : null}
         {ronde ? (
-          <BilahAtas langit={langit} denyut={langit.duaMenit && !kurangiGerak && status === "main"} skor={skor} peringkat={peringkat} kurangiGerak={kurangiGerak} />
+          <BilahAtas langit={langit} denyut={langit.duaMenit && !kurangiGerak && status === "main"} skor={skor} peringkat={peringkat} kurangiGerak={kurangiGerak} tanpaPeringkat={props.latihan} />
         ) : null}
         {ronde && !petaBesar && !menuTerbuka && !(adaDialog && bentuk === "lembar") ? (
           <PetaMini kanvasRef={mini} rasio={layar.rasio} saatBuka={() => setPetaBesar(true)} teropong={teropong && p !== null} />

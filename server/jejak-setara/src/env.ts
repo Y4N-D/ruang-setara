@@ -32,6 +32,10 @@ export interface Env {
   LATIHAN_HARIAN_MAKS?: string;
   /** JS-28 (P-18): sesi latihan aktif sekaligus (bawaan 10). */
   LATIHAN_AKTIF_MAKS?: string;
+  /** T-1 (P-T15): sesi latihan tanpa kode per hari (0 atau kosong = tidak bisa dipakai), dijepit ke LATIHAN_HARIAN_MAKS. */
+  LATIHAN_UMUM_HARIAN_MAKS?: string;
+  /** T-1 (P-T15): sesi latihan tanpa kode aktif sekaligus, dijepit ke LATIHAN_AKTIF_MAKS. */
+  LATIHAN_UMUM_AKTIF_MAKS?: string;
   /** JS-28 (P-14): pembatas per alamat untuk memulai latihan. */
   BATAS_LATIHAN?: PembatasLaju;
 }

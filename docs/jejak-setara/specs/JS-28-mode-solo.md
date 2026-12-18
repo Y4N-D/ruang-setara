@@ -1,6 +1,6 @@
 # JS-28 — Mode solo ("Latihan sendiri")
 
-Status: **Disetujui (16 Des 2026, `Spesifikasi disetujui: JS-28`; D-1 sampai D-8 = a)**. Spesifikasi ditulis 14 Des 2026. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis (terpasang di produksi 17 Des 2026). JS-28a (server, protokol, dan konsol) dibangun dan diuji 17 Des 2026 di atas `main` commit `1d976b2` ([laporan](../tests/JS-28a-hasil.md); bagian "Catatan Build JS-28a" di akhir dokumen ini). JS-28b (layar pemain) menyusul. JS-28a diterima 18 Des 2026 (`Diterima: JS-28a`). **Tambahan T-1** (beranda dan latihan tanpa kode, di akhir dokumen ini) ditulis 18 Des 2026 dan menunggu `Spesifikasi disetujui: JS-28 T-1`; JS-28b dibangun bersama T-1.
+Status: **Disetujui (16 Des 2026, `Spesifikasi disetujui: JS-28`; D-1 sampai D-8 = a)**. Spesifikasi ditulis 14 Des 2026. Dasarnya Plan JS-28 yang disetujui 14 Des 2026 (`Setuju: JS-28`, jadi usulan 1 sampai 14 = a), ditambah jawaban awal pemilik proyek `1a 2b 3a 4a 5a 6a` (KT-21). Build dimulai sesudah v1.3 dirilis (terpasang di produksi 17 Des 2026). JS-28a (server, protokol, dan konsol) dibangun dan diuji 17 Des 2026 di atas `main` commit `1d976b2` ([laporan](../tests/JS-28a-hasil.md); bagian "Catatan Build JS-28a" di akhir dokumen ini). JS-28b (layar pemain) menyusul. JS-28a diterima 18 Des 2026 (`Diterima: JS-28a`). **Tambahan T-1** (beranda dan latihan tanpa kode, di akhir dokumen ini) ditulis 18 Des 2026 dan menunggu `Spesifikasi disetujui: JS-28 T-1`; JS-28b dibangun bersama T-1. T-1 disetujui 18 Des 2026 (`Spesifikasi disetujui: JS-28 T-1`; D-9 sampai D-26 = a). JS-28b dan T-1 dibangun dan diuji 18 Des 2026 dalam mode folder lokal di atas `main` commit `fce0def` ([laporan](../tests/JS-28b-hasil.md); bagian "Catatan Build JS-28b dan T-1" di akhir dokumen ini) dan menunggu percobaan di HP (AC-25) serta `Diterima: JS-28b`.
 
 ## Ringkasan
 
@@ -198,7 +198,7 @@ Tidak disentuh: berkas Sesi B dan Sesi C, Sehari Setara, galeri, `deploy-pages.y
 - **P-64. Memulai.** Mengetuk "Mulai latihan" menampilkan "Memulai latihan…", mengirim P-14, lalu menyambung ke `/ws/latihan/{sesiId}?tambahan=3` dengan `halo`. Token dari `selamat_datang` disimpan di `sessionStorage` tab itu di kunci khusus latihan, seperti token ruang. Galat P-13, P-14, dan P-17 tampil di layar masuk latihan dengan pita galat; pilihan siswa tetap.
 - **P-65. Hitung mundur dan bermain.** Sama dengan ruang kelas, tanpa lobi. Peta mini, peta besar, dialog, skill, Kompas, dan pita bekerja seperti di kelas.
 - **P-66. Bilah atas.** Skor tampil tanpa peringkat, dengan label pembaca layar "Skor {skor}".
-- **P-67. Menu.** Panel Menu latihan menambah dua tombol di baris kaki, di kiri "Tutup": "Jeda latihan" (di laptop dengan tanda `P`) dan "Akhiri latihan". Tombol `P` di laptop menjeda dari dunia saat tidak ada dialog atau panel yang terbuka.
+- **P-67. Menu.** Panel Menu latihan menambah dua tombol di baris kaki, di kiri "Tutup": "Jeda latihan" (di laptop dengan tanda `P`) dan "Akhiri latihan". Tombol `P` di laptop menjeda dari dunia saat tidak ada dialog atau panel yang terbuka. **Diubah saat Build:** tombolnya `J`, karena `P` sudah membuka peta besar sejak JS-07 (Catatan Build JS-28b dan T-1, butir 1).
 - **P-68. Akhiri.** "Akhiri latihan" membuka dialog konfirmasi. "Akhiri latihan" mengirim `latihan` `akhiri`, sedangkan "Lanjut berlatih" menutup dialog.
 - **P-69. Lapisan jeda.** Saat `status_ruang` `jeda` diterima di latihan, lapisan `ink` 70% menampilkan:
   - judul "Latihan dijeda";
@@ -962,3 +962,20 @@ Bila D-21 = b (Cara bermain di bundel utama), batas muatan awal menjadi ≤ +4,0
   5. Matikan latihan tanpa kode di konsol. Di HP, ketuk "Mulai latihan": layar kode latihan tampil dengan pita "Latihan tanpa kode sedang tidak tersedia…".
   6. Ketuk "Mode kompetitif": layar Kode berjudul "Mode kompetitif" dengan tombol "Kembali".
   7. Ketuk "Kembali ke Neraca Warga": halaman Neraca Warga terbuka di tab yang sama.
+
+## Catatan Build JS-28b dan T-1 (18 Des 2026)
+
+Penafsiran, keputusan, dan penyimpangan saat membangun layar pemain (P-60 sampai P-76) bersama Tambahan T-1. Rinciannya di [laporan JS-28b](../tests/JS-28b-hasil.md), bagian "Temuan".
+
+1. **Tombol jeda `J`, bukan `P` (keputusan pemilik proyek, 18 Des 2026).** P-67 meminta `P` untuk menjeda, padahal `P` membuka peta besar sejak JS-07 (Plan JS-07), sehingga satu tekanan menjalankan keduanya. Pemilik proyek memilih `J`: di latihan, `J` menjeda dari dunia saat tidak ada dialog, panel, atau peta besar yang terbuka, dan `P` tetap membuka peta seperti di mode kompetitif. Tombol "Jeda latihan" di Menu bertanda `J` dengan `aria-keyshortcuts="J"`. Dialog Cara bermain tidak memuat `J` (tabel D-22 tidak berubah).
+2. **Potret beranda (P-T4).** Pusat potret adalah pusat halaman lobi (`tengahLobi`) yang digeser 144 px ke atas, bukan pusat gerbang yang digeser 40 px, agar gedung sekolah tampak seperti di maket. Potret menggambar ubin pagi, objek, dan gerbang tertutup, tanpa tokoh.
+3. **Letak teks dan gaya.** Teks yang hanya dipakai potongan dinamis ada di `teks-latihan.ts` (`TEKS_LATIHAN`, layar latihan) dan `teks-cara.ts` (`TEKS_CARA`), bukan di `teks.ts`, agar tidak ikut bundel utama layar pemain dan konsol. Gayanya di `styles/latihan.css` dan `styles/cara.css`, ikut potongannya. Isi teksnya persis tabel final; `kerangka.test.ts` membandingkan ketiga berkas dengan tabel.
+4. **Alur sebelum bermain di potongan `LayarLatihan`.** Pemeriksaan kode, latihan tanpa kode, dan memulai sesi (`AlurLatihan`) ikut potongan dinamis. `App.tsx` hanya menyimpan keadaan sesi, sambungan, jeda, dan rekap.
+5. **Teks QR di konsol (P-54) diubah** karena tautan "Latihan sendiri" di layar Kode dihapus (P-T26): dari `Pindai untuk membuka latihan, atau ketik kodenya lewat "Latihan sendiri" di halaman Jejak Setara.` menjadi `Pindai untuk membuka latihan. Bisa juga lewat halaman Jejak Setara: ketuk "Mulai latihan", lalu "Punya kode dari guru?", dan ketik kodenya.` Menunggu persetujuan pemilik proyek (Temuan 3 laporan).
+6. **Layar galat di alur latihan.** Tombol "Kembali" di layar galat sambungan selama latihan menuju beranda (tabel P-T28 tidak menyebutnya).
+7. **`LayarMenghubungkan` memakai `role="status"`,** agar "Menghubungkan…" dibacakan pembaca layar.
+8. **`sim:beban --latihan-umum-batas n`** menyalakan latihan tanpa kode dengan batas tanpa kode harian dan serentak `n`. Server lokal diberi nilai itu lewat pilihan baru `server-lokal.mjs --var NAMA=NILAI`, yang menulis `dist-jejak/worker/.dev.vars` selama server berjalan dan menghapusnya saat berhenti.
+9. **Uji ujung ke ujung.** Uji beranda (AC-26, AC-27, AC-33, AC-34) ada di `latihan.uji.ts` bersama uji latihan, bukan di `beranda.uji.ts`, karena memakai server lokal yang sama (port 4312). Kotak latihan tanpa kode di konsol diuji di `latihan.uji.ts` (admin) dan `latihan-konsol.uji.ts` (guru dan admin).
+10. **Ukuran kode di atas batas T-1** (Temuan 1 laporan): layar pemain +5,28 KB dibanding v1.3 (batas +3,0), konsol +6,21 KB (batas +5,5), potongan `LayarLatihan` 3,75 KB (batas 3,5). Potongan `CaraBermain` 1,47 KB (batas 1,5). Semua butir `anggaran.mjs` lulus. Menunggu keputusan pemilik proyek.
+11. **Teks "Latihan sudah berakhir" (P-74).** Isinya tetap `Mulai latihan baru dengan kode dari gurumu.` sesuai tabel final, termasuk untuk sesi tanpa kode (Temuan 4 laporan).
+

@@ -3,7 +3,8 @@
 // kelompok Menu selama ronde (P-2); tombol "Layar penuh" di baris kaki panel Pengaturan (P-4, DRAF D-2 pilihan a).
 import { forwardRef, useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { IKON } from "../assets/manifest";
-import { TEKS } from "../teks";
+import { isiTeks, TEKS } from "../teks";
+import { VERSI_RILIS } from "../inti/versi";
 import { useBisaLayarPenuh } from "./layarPenuh";
 import type { PengaturanPemain } from "./pengaturan";
 import { klikPertama, useTekanHud } from "./tekanHud";
@@ -70,12 +71,38 @@ export const KelompokMenuSuara = forwardRef<
 
 const DAPAT_FOKUS = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-/** P-9 sampai P-11: lembar dialog dengan judul, jebakan Tab, Esc, dan fokus kembali ke pembukanya. */
-function Lembar({ id, judul, fokusJudul, tutup, children, kaki }: { id: string; judul: string; fokusJudul: boolean; tutup: () => void; children: ReactNode; kaki?: ReactNode }) {
+/**
+ * P-9 sampai P-11: lembar dialog dengan judul, jebakan Tab, Esc, dan fokus kembali ke pembukanya. JS-28: `wilayah`
+ * menjadikan isi wilayah bergulir yang bisa difokus (T-1 P-T30, P-T31), `tanpaTutup` membuang tombol Tutup bawaan
+ * (konfirmasi P-68), dan `kelas` menambah kelas panel (Cara bermain yang lebih lebar).
+ */
+export function Lembar({
+  id,
+  judul,
+  fokusJudul,
+  tutup,
+  children,
+  kaki,
+  wilayah,
+  tanpaTutup = false,
+  kelas = "",
+}: {
+  id: string;
+  judul: string;
+  fokusJudul: boolean;
+  tutup: () => void;
+  children: ReactNode;
+  kaki?: ReactNode;
+  wilayah?: string;
+  tanpaTutup?: boolean;
+  kelas?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   // Fokus kembali ke pembuka diatur pemanggil saat panel terakhir ditutup (P-10).
   useEffect(() => {
-    const awal = fokusJudul ? ref.current?.querySelector<HTMLElement>("h2") : ref.current?.querySelector<HTMLElement>('[aria-checked="true"]');
+    const awal = fokusJudul
+      ? ref.current?.querySelector<HTMLElement>("h2")
+      : (ref.current?.querySelector<HTMLElement>("[data-fokus-awal]") ?? ref.current?.querySelector<HTMLElement>('[aria-checked="true"]'));
     (awal ?? ref.current)?.focus();
   }, [fokusJudul]);
   const tombol = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -99,16 +126,24 @@ function Lembar({ id, judul, fokusJudul, tutup, children, kaki }: { id: string; 
   };
   return (
     <div className="js-atur-latar">
-      <div ref={ref} className="js-bingkai js-atur" role="dialog" aria-modal="true" aria-labelledby={id} onKeyDown={tombol}>
+      <div ref={ref} className={`js-bingkai js-atur ${kelas}`} role="dialog" aria-modal="true" aria-labelledby={id} onKeyDown={tombol}>
         <h2 id={id} tabIndex={-1}>
           {judul}
         </h2>
-        <div className="js-atur-isi">{children}</div>
+        {wilayah ? (
+          <div className="js-atur-isi" role="region" aria-label={wilayah} tabIndex={0}>
+            {children}
+          </div>
+        ) : (
+          <div className="js-atur-isi">{children}</div>
+        )}
         <div className="js-atur-kaki">
           {kaki}
-          <button type="button" className="js-tombol js-tombol-utama" onClick={tutup}>
-            {T.tutup}
-          </button>
+          {tanpaTutup ? null : (
+            <button type="button" className="js-tombol js-tombol-utama" onClick={tutup}>
+              {T.tutup}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -163,7 +198,7 @@ function PilihanDua<N extends string | boolean>({
   );
 }
 
-export type JenisLembar = "pengaturan" | "privasi" | "tentang";
+export type JenisLembar = "pengaturan" | "privasi" | "tentang" | "cara" | "akhiri";
 
 /**
  * P-9: empat pengaturan, lalu Privasi, Tentang, dan Tutup. JS-24 (P-4): "Layar penuh" paling kiri di baris kaki selama
@@ -177,6 +212,7 @@ export function PanelPengaturan({
   tutup,
   buka,
   saatLayarPenuh,
+  latihan,
 }: {
   p: PengaturanPemain;
   ubah: (u: Partial<PengaturanPemain>) => void;
@@ -185,6 +221,8 @@ export function PanelPengaturan({
   tutup: () => void;
   buka: (j: Exclude<JenisLembar, "pengaturan">) => void;
   saatLayarPenuh?: () => void;
+  /** JS-28b (P-67): latihan sendiri: "Jeda latihan" (bila bisa dijeda) dan "Akhiri latihan" di kiri Tutup. */
+  latihan?: { saatJeda: (() => void) | null; saatAkhiri: () => void; laptop: boolean };
 }) {
   const bisaLayarPenuh = useBisaLayarPenuh();
   const matiNyala = [
@@ -210,6 +248,22 @@ export function PanelPengaturan({
           <button type="button" className="js-tombol" onClick={() => buka("tentang")}>
             {T.tentang}
           </button>
+          {latihan?.saatJeda ? (
+            <button type="button" className="js-tombol" onClick={latihan.saatJeda} aria-keyshortcuts={latihan.laptop ? "J" : undefined}>
+              {TEKS.latihan.menuJeda}
+              {/* Temuan Build JS-28b: P sudah membuka peta besar sejak JS-07, jadi jeda memakai J (pilihan pemilik proyek). */}
+              {latihan.laptop ? (
+                <kbd className="js-tanda-tombol" aria-hidden="true">
+                  J
+                </kbd>
+              ) : null}
+            </button>
+          ) : null}
+          {latihan ? (
+            <button type="button" className="js-tombol" onClick={latihan.saatAkhiri}>
+              {TEKS.latihan.menuAkhiri}
+            </button>
+          ) : null}
         </>
       }
     >
@@ -249,12 +303,23 @@ const BUTIR_PRIVASI = [
   [P.perangkatJudul, P.perangkat],
 ] as const;
 
-/** P-11 dan P-16: enam butir privasi; fokus awal di judul. */
-export function PanelPrivasi({ tutup }: { tutup: () => void }) {
+const PL = TEKS.privasiLatihan;
+/** JS-28 (P-75): butir privasi selama latihan sendiri. */
+const BUTIR_PRIVASI_LATIHAN = [
+  [P.disimpanJudul, PL.disimpan],
+  [P.untukJudul, PL.untuk],
+  [P.melihatJudul, PL.melihat],
+  [P.lamaJudul, PL.lama],
+  [P.tidakJudul, PL.tidak],
+  [P.perangkatJudul, P.perangkat],
+] as const;
+
+/** P-11 dan P-16: enam butir privasi; fokus awal di judul. JS-28 (P-75): teks latihan selama latihan dan rekapnya. */
+export function PanelPrivasi({ tutup, latihan = false }: { tutup: () => void; latihan?: boolean }) {
   return (
     <Lembar id="js-privasi-judul" judul={P.judul} fokusJudul tutup={tutup}>
       <dl className="js-privasi">
-        {BUTIR_PRIVASI.map(([judul, isi]) => (
+        {(latihan ? BUTIR_PRIVASI_LATIHAN : BUTIR_PRIVASI).map(([judul, isi]) => (
           <div key={judul}>
             <dt>{judul}</dt>
             <dd>{isi}</dd>
@@ -266,16 +331,70 @@ export function PanelPrivasi({ tutup }: { tutup: () => void }) {
 }
 
 /** P-12: isi Tentang dengan tiga kalimat kredit Design System 15. */
-export function PanelTentang({ tutup }: { tutup: () => void }) {
+export function PanelTentang({ tutup, saatPrivasi }: { tutup: () => void; saatPrivasi: () => void }) {
   const t = TEKS.tentang;
+  // JS-28 T-1 (P-T31; D-23 a): Tujuan, Privasi, Versi, dan Kredit, lalu tombol Privasi dan Tutup.
   return (
-    <Lembar id="js-tentang-judul" judul={t.judul} fokusJudul tutup={tutup}>
-      <p className="js-isi">{t.isi}</p>
-      <ul className="js-kredit">
-        <li>{t.kreditAset}</li>
-        <li>{t.kreditSuara}</li>
-        <li>{t.kreditHuruf}</li>
-      </ul>
+    <Lembar
+      id="js-tentang-judul"
+      judul={t.judul}
+      fokusJudul
+      tutup={tutup}
+      wilayah={t.wilayah}
+      kaki={
+        <button type="button" className="js-tombol" onClick={saatPrivasi}>
+          {t.tombolPrivasi}
+        </button>
+      }
+    >
+      <div className="js-bagian-lembar">
+        <section aria-labelledby="js-tentang-tujuan">
+          <h3 id="js-tentang-tujuan">{t.tujuanJudul}</h3>
+          <p>{t.tujuan}</p>
+        </section>
+        <section aria-labelledby="js-tentang-privasi">
+          <h3 id="js-tentang-privasi">{t.privasiJudul}</h3>
+          <p>{t.privasi}</p>
+        </section>
+        <section aria-labelledby="js-tentang-versi">
+          <h3 id="js-tentang-versi">{t.versiJudul}</h3>
+          <p>{isiTeks(t.versi, { versi: VERSI_RILIS })}</p>
+        </section>
+        <section aria-labelledby="js-tentang-kredit">
+          <h3 id="js-tentang-kredit">{t.kreditJudul}</h3>
+          <ul className="js-kredit">
+            <li>{t.kreditAset}</li>
+            <li>{t.kreditSuara}</li>
+            <li>{t.kreditHuruf}</li>
+          </ul>
+        </section>
+      </div>
+    </Lembar>
+  );
+}
+
+/** JS-28b (P-68): konfirmasi "Akhiri latihan?"; fokus awal dan Esc di "Lanjut berlatih". */
+export function DialogAkhiriLatihan({ tutup, saatAkhiri }: { tutup: () => void; saatAkhiri: () => void }) {
+  const L = TEKS.latihan;
+  return (
+    <Lembar
+      id="js-akhiri-judul"
+      judul={L.akhiriJudul}
+      fokusJudul={false}
+      tutup={tutup}
+      tanpaTutup
+      kaki={
+        <>
+          <button type="button" className="js-tombol" onClick={tutup} data-fokus-awal>
+            {L.akhiriTidak}
+          </button>
+          <button type="button" className="js-tombol js-tombol-utama" onClick={saatAkhiri}>
+            {L.akhiriYa}
+          </button>
+        </>
+      }
+    >
+      <p className="js-isi">{L.akhiriIsi}</p>
     </Lembar>
   );
 }

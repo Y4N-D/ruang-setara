@@ -12,7 +12,8 @@ const UKURAN = [
   { nama: "1920x1080", width: 1920, height: 1080, hp: false },
 ] as const;
 
-// Sejak JS-03 halaman pemain adalah alur gabung (gabung.uji.ts); uji penanda server di "/" tetap di bawah.
+// Sejak JS-03 halaman pemain adalah alur gabung (gabung.uji.ts); uji penanda server di "/" tetap di bawah. Sejak JS-28
+// T-1, "/" membuka beranda, jadi uji itu mengetuk "Mode kompetitif" lebih dulu (penanda server ada di layar Kode).
 // Sejak JS-04 konsol "/admin/" membuka halaman masuk (spesifikasi JS-04, P-39); alurnya diuji di konsol.uji.ts.
 const HALAMAN = [
   {
@@ -110,6 +111,7 @@ test("memeriksa: penanda tampil selama jawaban server ditahan (AC-6)", async ({ 
   });
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
+  await page.getByRole("button", { name: "Mode kompetitif" }).click(); // JS-28 T-1 (P-T1): "/" membuka beranda
   const penanda = page.getByRole("status");
   await expect(penanda).toHaveText("Memeriksa server…");
   await expect(penanda).toHaveAttribute("data-keadaan", "memeriksa");
@@ -131,6 +133,7 @@ for (const [nama, jawab] of KEGAGALAN) {
     await page.route("**/api/sehat", jawab);
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/");
+    await page.getByRole("button", { name: "Mode kompetitif" }).click(); // JS-28 T-1 (P-T1): "/" membuka beranda
     const penanda = page.getByRole("status");
     await expect(penanda).toHaveText("! Server belum tersambung");
     await expect(penanda).toHaveAttribute("data-keadaan", "belum");
@@ -144,6 +147,7 @@ test("belum tersambung: tidak ada jawaban dalam batas waktu (AC-6)", async ({ pa
   });
   const mulai = Date.now();
   await page.goto("/");
+  await page.getByRole("button", { name: "Mode kompetitif" }).click(); // JS-28 T-1 (P-T1): "/" membuka beranda
   await expect(page.getByRole("status")).toHaveText("Memeriksa server…");
   await expect(page.getByRole("status")).toHaveText("! Server belum tersambung", { timeout: 6000 });
   expect(Date.now() - mulai).toBeGreaterThanOrEqual(4500);
@@ -151,6 +155,7 @@ test("belum tersambung: tidak ada jawaban dalam batas waktu (AC-6)", async ({ pa
 
 test("penanda ber-role status; tanda ✓ dan ! tersembunyi dari pembaca layar (AC-6)", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Mode kompetitif" }).click(); // JS-28 T-1 (P-T1): "/" membuka beranda
   const penanda = page.getByRole("status");
   await expect(penanda).toHaveText("✓ Server siap");
   await expect(penanda.locator('span[aria-hidden="true"]')).toHaveText("✓");
@@ -158,6 +163,7 @@ test("penanda ber-role status; tanda ✓ dan ! tersembunyi dari pembaca layar (A
 
   await page.route("**/api/sehat", (route) => route.abort());
   await page.reload();
+  await page.getByRole("button", { name: "Mode kompetitif" }).click(); // JS-28 T-1 (P-T1)
   await expect(penanda).toHaveText("! Server belum tersambung");
   await expect(penanda.locator('span[aria-hidden="true"]')).toHaveText("!");
   await expect(penanda).toMatchAriaSnapshot("- status: Server belum tersambung");
@@ -197,6 +203,7 @@ test("dua konteks bersamaan sama-sama menampilkan server siap (AC-7)", async ({ 
   const [satu, dua] = await Promise.all([browser.newContext({ baseURL }), browser.newContext({ baseURL })]);
   const [halamanSatu, halamanDua] = await Promise.all([satu.newPage(), dua.newPage()]);
   await Promise.all([halamanSatu.goto("/"), halamanDua.goto("/admin/")]);
+  await halamanSatu.getByRole("button", { name: "Mode kompetitif" }).click(); // JS-28 T-1 (P-T1)
   await Promise.all([
     expect(halamanSatu.getByRole("status")).toHaveText("✓ Server siap"),
     expect(halamanDua.getByRole("status")).toHaveText("✓ Server siap"),

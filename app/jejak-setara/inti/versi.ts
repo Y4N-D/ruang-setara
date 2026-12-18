@@ -14,3 +14,5 @@ export const PROTOKOL_VERSI = 6;
 // Tambahan 3 sejak JS-28: rute latihan, pesan `latihan`, dan isian latihan di `selamat_datang`, `status_ruang`, dan
 // `selesai`. Hanya ruang latihan yang memerlukan tambahan 3; layar pemain menyambung dengan `?tambahan=3`.
 export const PROTOKOL_TAMBAHAN = 3;
+// JS-28 T-1 (P-T31): versi rilis yang tampil di panel Tentang; dinaikkan di setiap catatan rilis `rilis/vX.Y.md`.
+export const VERSI_RILIS = "1.4";

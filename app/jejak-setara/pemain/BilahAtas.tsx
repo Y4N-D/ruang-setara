@@ -31,9 +31,11 @@ export interface PropsBilahAtas {
   skor: number;
   peringkat: number;
   kurangiGerak: boolean;
+  /** JS-28b (P-66): latihan sendiri; skor tanpa peringkat. */
+  tanpaPeringkat?: boolean;
 }
 
-export default function BilahAtas({ langit, denyut, skor, peringkat, kurangiGerak }: PropsBilahAtas) {
+export default function BilahAtas({ langit, denyut, skor, peringkat, kurangiGerak, tanpaPeringkat = false }: PropsBilahAtas) {
   const matahari = titikBusur(langit.kemajuan);
   const sisa = formatSisa(langit.sisaMs);
   // Skor melayang (P-58): "+selisih" naik 4 piksel dalam dua langkah selama 240 ms, lalu hilang sesudah 1 detik.
@@ -50,7 +52,11 @@ export default function BilahAtas({ langit, denyut, skor, peringkat, kurangiGera
       window.clearTimeout(hilang);
     };
   }, [skor, kurangiGerak]);
-  const label = skor > 0 ? isiTeks(TEKS.skor.label, { skor, n: peringkat }) : isiTeks(TEKS.skor.labelTanpaPeringkat, { skor });
+  const label = tanpaPeringkat
+    ? isiTeks(TEKS.latihan.skor, { skor })
+    : skor > 0
+      ? isiTeks(TEKS.skor.label, { skor, n: peringkat })
+      : isiTeks(TEKS.skor.labelTanpaPeringkat, { skor });
   return (
     <div className="js-bilah" data-masa={langit.masa}>
       <div className="js-bilah-kiri">
@@ -81,12 +87,14 @@ export default function BilahAtas({ langit, denyut, skor, peringkat, kurangiGera
       <span className="js-sisa" data-dua-menit={langit.duaMenit ? "ya" : undefined} aria-label={isiTeks(TEKS.dunia.sisaWaktu, { waktu: sisa })}>
         <span aria-hidden="true">{sisa}</span>
       </span>
-      <span className="js-skor" aria-label={label} data-skor={skor} data-peringkat={skor > 0 ? peringkat : "-"}>
+      <span className="js-skor" aria-label={label} data-skor={skor} data-peringkat={tanpaPeringkat ? undefined : skor > 0 ? peringkat : "-"}>
         <span className="js-bintang" aria-hidden="true" style={{ backgroundImage: `url(${IKON.ikon_bintang.url})` }} />
         <span aria-hidden="true">{skor}</span>
-        <span className="js-peringkat" aria-hidden="true">
-          #{skor > 0 ? peringkat : <span className="js-tanpa-peringkat">–</span>}
-        </span>
+        {tanpaPeringkat ? null : (
+          <span className="js-peringkat" aria-hidden="true">
+            #{skor > 0 ? peringkat : <span className="js-tanpa-peringkat">–</span>}
+          </span>
+        )}
         {melayang ? (
           <span key={melayang.kunci} className="js-skor-melayang" aria-hidden="true">
             {isiTeks(TEKS.dialog.poin, { poin: melayang.n })}

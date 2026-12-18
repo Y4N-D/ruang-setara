@@ -6,10 +6,13 @@ import {
   hariWita,
   hariWitaMundur,
   KODE_AKTIF_GURU_MAKS,
+  KUNCI_PENGATURAN_UMUM,
   LATIHAN_AKTIF_DIHITUNG_MS,
   LATIHAN_SESI_LAMA_MS,
   LATIHAN_SIMPAN_MS,
+  skemaPenandaUmum,
   statusLatihan,
+  type PenandaUmum,
   type KodeLatihan,
   type RingkasanLatihan,
 } from "../../../../app/jejak-setara/inti/latihan";
@@ -95,11 +98,12 @@ interface BarisHitungan {
  * P-5 dan P-10: kode milik `pemilik` (null = semua, untuk admin) yang aktif, atau berakhir dan dicabut kurang dari 30 hari
  * lalu; aktif dulu, lalu yang terbaru dibuat. Hitungan hari ini dan 7 hari terakhir memakai tanggal WITA.
  */
-export async function daftarLatihan(db: D1Database, pemilik: string | null, sekarang: number): Promise<KodeLatihan[]> {
+export async function daftarLatihan(db: D1Database, pemilik: string | null, sekarang: number, kecuali: string | null = null): Promise<KodeLatihan[]> {
   const syarat = "((l.dicabut_pada IS NULL AND l.berlaku_sampai > ?1 - ?2) OR l.dicabut_pada > ?1 - ?2)";
+  // T-1 (P-T11): baris tanpa kode tidak tampil di tabel kode.
   const baris = await db
-    .prepare(`${PILIH_LATIHAN}WHERE ${syarat} AND (?3 IS NULL OR l.pemilik_id = ?3) ORDER BY l.dibuat_pada DESC LIMIT 500`)
-    .bind(sekarang, LATIHAN_SIMPAN_MS, pemilik)
+    .prepare(`${PILIH_LATIHAN}WHERE ${syarat} AND (?3 IS NULL OR l.pemilik_id = ?3) AND (?4 IS NULL OR l.id <> ?4) ORDER BY l.dibuat_pada DESC LIMIT 500`)
+    .bind(sekarang, LATIHAN_SIMPAN_MS, pemilik, kecuali)
     .all<BarisLatihan>();
   const daftar = baris.results ?? [];
   const hariIni = hariWita(sekarang);
@@ -211,10 +215,103 @@ export async function cariSesiAktif(db: D1Database, id: string): Promise<{ id: s
 export async function bersihkanLatihan(db: D1Database, sekarang: number): Promise<{ sesiDitutup: number; kodeDihapus: number; sesiDihapus: number }> {
   const batas = sekarang - LATIHAN_SIMPAN_MS;
   const lama = "SELECT id FROM latihan WHERE (dicabut_pada IS NOT NULL AND dicabut_pada <= ?1) OR (dicabut_pada IS NULL AND berlaku_sampai <= ?1)";
-  const [tutup, sesi, kode] = await db.batch([
+  const [tutup, sesi, kode, umum] = await db.batch([
     db.prepare("UPDATE latihan_sesi SET ditutup_pada = ?1 WHERE ditutup_pada IS NULL AND dibuat_pada < ?2").bind(sekarang, sekarang - LATIHAN_SESI_LAMA_MS),
     db.prepare(`DELETE FROM latihan_sesi WHERE latihan_id IN (${lama})`).bind(batas),
     db.prepare(`DELETE FROM latihan WHERE id IN (${lama})`).bind(batas),
+    // T-1 (P-T20): baris tanpa kode tidak pernah berakhir, jadi sesinya dihapus 30 hari sesudah dibuat.
+    db.prepare(`DELETE FROM latihan_sesi WHERE latihan_id = (${ID_UMUM}) AND dibuat_pada <= ?1`).bind(batas),
   ]);
-  return { sesiDitutup: tutup.meta?.changes ?? 0, sesiDihapus: sesi.meta?.changes ?? 0, kodeDihapus: kode.meta?.changes ?? 0 };
+  return {
+    sesiDitutup: tutup.meta?.changes ?? 0,
+    sesiDihapus: (sesi.meta?.changes ?? 0) + (umum.meta?.changes ?? 0),
+    kodeDihapus: kode.meta?.changes ?? 0,
+  };
+}
+
+// -------------------------------------------------------------------------------------------
+// T-1: latihan tanpa kode (P-T10 sampai P-T20)
+
+/** Id baris tanpa kode dari penanda di `pengaturan`, sebagai subkueri. */
+const ID_UMUM = `SELECT json_extract(nilai_json, '$.latihanId') FROM pengaturan WHERE kunci = '${KUNCI_PENGATURAN_UMUM}'`;
+
+/** P-T10: penanda latihan tanpa kode; null bila tidak ada atau tidak sah. */
+export async function bacaPenandaUmum(db: D1Database): Promise<PenandaUmum | null> {
+  const r = await db.prepare("SELECT nilai_json FROM pengaturan WHERE kunci = ?1").bind(KUNCI_PENGATURAN_UMUM).first<{ nilai_json: string }>();
+  if (!r) return null;
+  try {
+    const hasil = skemaPenandaUmum.safeParse(JSON.parse(r.nilai_json));
+    return hasil.success ? hasil.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function tulisPenandaUmum(db: D1Database, penanda: PenandaUmum): D1PreparedStatement {
+  return db
+    .prepare("INSERT INTO pengaturan (kunci, nilai_json) VALUES (?1, ?2) ON CONFLICT(kunci) DO UPDATE SET nilai_json = excluded.nilai_json")
+    .bind(KUNCI_PENGATURAN_UMUM, JSON.stringify(penanda));
+}
+
+/** P-T17: paket baris tanpa kode diganti di baris yang sama, agar hitungan hari itu tetap. */
+export function gantiPaketUmum(db: D1Database, id: string, paketId: string): D1PreparedStatement {
+  return db.prepare("UPDATE latihan SET paket_id = ?2 WHERE id = ?1").bind(id, paketId);
+}
+
+/** P-T10 dan P-T12: penanda dan baris tanpa kode; `baris` null bila penanda menunjuk baris yang tidak ada. */
+export async function bacaUmum(db: D1Database): Promise<{ penanda: PenandaUmum; baris: BarisLatihan | null } | null> {
+  const penanda = await bacaPenandaUmum(db);
+  if (!penanda) return null;
+  return { penanda, baris: await cariLatihanId(db, penanda.latihanId) };
+}
+
+/** P-T16: hitungan hari ini dan 7 hari terakhir satu baris latihan. */
+export async function hitunganSesi(db: D1Database, latihanId: string, sekarang: number): Promise<{ hariIni: number; tujuhHari: { mulai: number; selesai: number } }> {
+  const r = await db
+    .prepare(
+      "SELECT SUM(CASE WHEN hari = ?2 THEN 1 ELSE 0 END) AS hari_ini, COUNT(*) AS mulai, " +
+        "SUM(CASE WHEN selesai_pada IS NOT NULL THEN 1 ELSE 0 END) AS selesai FROM latihan_sesi WHERE latihan_id = ?1 AND hari >= ?3 AND hari <= ?2",
+    )
+    .bind(latihanId, hariWita(sekarang), hariWitaMundur(sekarang, 6))
+    .first<{ hari_ini: number | null; mulai: number | null; selesai: number | null }>();
+  return { hariIni: Number(r?.hari_ini ?? 0), tujuhHari: { mulai: Number(r?.mulai ?? 0), selesai: Number(r?.selesai ?? 0) } };
+}
+
+export interface BatasUmum {
+  harianMaks: number;
+  aktifMaks: number;
+  umumHarianMaks: number;
+  umumAktifMaks: number;
+}
+
+/**
+ * P-T14: sisipan atomik sesi tanpa kode dengan empat syarat dalam satu pernyataan: batas harian dan serentak
+ * lingkungan, serta batas harian dan serentak bagian tanpa kode. Batas per kode (P-16) tidak dipakai.
+ */
+export async function sisipkanSesiUmum(db: D1Database, s: SesiBaruD1, b: BatasUmum): Promise<boolean> {
+  const hari = hariWita(s.dibuatPada);
+  const aktifSejak = s.dibuatPada - LATIHAN_AKTIF_DIHITUNG_MS;
+  const hasil = await db
+    .prepare(
+      "INSERT INTO latihan_sesi (id, latihan_id, do_id, durasi_menit, dibuat_pada, hari) SELECT ?1, ?2, ?3, ?4, ?5, ?6 " +
+        "WHERE (SELECT COUNT(*) FROM latihan_sesi WHERE hari = ?6) < ?7 " +
+        "AND (SELECT COUNT(*) FROM latihan_sesi WHERE ditutup_pada IS NULL AND dibuat_pada >= ?8) < ?9 " +
+        "AND (SELECT COUNT(*) FROM latihan_sesi WHERE latihan_id = ?2 AND hari = ?6) < ?10 " +
+        "AND (SELECT COUNT(*) FROM latihan_sesi WHERE latihan_id = ?2 AND ditutup_pada IS NULL AND dibuat_pada >= ?8) < ?11",
+    )
+    .bind(s.id, s.latihanId, s.doId, s.durasiMenit, s.dibuatPada, hari, b.harianMaks, aktifSejak, b.aktifMaks, b.umumHarianMaks, b.umumAktifMaks)
+    .run();
+  return (hasil.meta?.changes ?? 0) > 0;
+}
+
+/** P-T14: hitungan untuk memilih galat sesudah sisipan tanpa kode ditolak. */
+export async function hitungBatasUmum(db: D1Database, latihanId: string, sekarang: number): Promise<{ harian: number; umumHarian: number }> {
+  const r = await db
+    .prepare(
+      "SELECT (SELECT COUNT(*) FROM latihan_sesi WHERE hari = ?2) AS harian, " +
+        "(SELECT COUNT(*) FROM latihan_sesi WHERE latihan_id = ?1 AND hari = ?2) AS umum_harian",
+    )
+    .bind(latihanId, hariWita(sekarang))
+    .first<{ harian: number; umum_harian: number }>();
+  return { harian: Number(r?.harian ?? 0), umumHarian: Number(r?.umum_harian ?? 0) };
 }

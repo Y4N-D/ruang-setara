@@ -23,6 +23,7 @@ describe("tabel izin JS-04 (P-20)", () => {
       "paket.kelola": ["admin"],
       "statistik.lihat": ["admin", "guru"],
       "latihan.kelola": ["admin", "guru"], // JS-28 (P-58)
+      "latihan.umum": ["admin"], // JS-28 T-1 (P-T17, P-T18)
     });
   });
 

@@ -65,7 +65,7 @@ Bila Sehari Setara adalah "bermain dan memutuskan bersama", Jejak Setara adalah 
 - Laptop guru tersambung ke proyektor 1024×768 atau 1280×720 untuk **layar kelas**.
 - Wifi sekolah yang bisa lambat, atau data seluler siswa.
 - Kelas ramai, sehingga suara di HP pemain mati secara bawaan.
-- Sejak JS-28 (v1.4): siswa juga bisa **berlatih sendiri di luar sesi kelas**, misalnya di rumah dengan data seluler, memakai kode latihan dari guru (bagian 7 K; KT-21).
+- Sejak JS-28 (v1.4): siswa juga bisa **berlatih sendiri di luar sesi kelas**, misalnya di rumah dengan data seluler, memakai kode latihan dari guru atau, bila admin menyalakannya, tanpa kode dari tombol "Mulai latihan" di beranda (bagian 7 K; KT-21; JS-28 Tambahan T-1).
 
 ## 5. Kaitan dengan tujuan pembelajaran
 
@@ -110,7 +110,9 @@ flowchart LR
   K8 --> K9[Kembali menjelajah]
 ```
 
-Satu latihan sendiri (JS-28, bagian 7 K): guru membuat kode latihan di konsol dan membagikan tautannya → siswa membuka tautan atau mengetik kode lewat "Latihan sendiri" → memilih lama latihan (5 atau 10 menit) dan avatar → hitung mundur → menjelajah dan menjawab kejadian sendirian, dengan Jeda bila perlu → rekap latihan dengan pembahasan per kejadian → "Latihan lagi" atau selesai. Tidak ada lobi, layar kelas, peringkat, atau hasil yang disimpan.
+Beranda (JS-28 T-1, v1.4): alamat Jejak Setara tanpa kode membuka beranda dengan tombol "Mulai latihan", "Mode kompetitif" (layar Kode ruang kelas), "Cara bermain", "Tentang", dan "Kembali ke Neraca Warga". Tautan ruang (`?kode=`) dan tautan latihan (`?latihan=`) tetap langsung ke layarnya.
+
+Satu latihan sendiri (JS-28, bagian 7 K): siswa mengetuk "Mulai latihan" di beranda (latihan tanpa kode dengan paket pilihan admin), atau membuka tautan kode latihan dari guru, atau mengetik kode lewat "Punya kode dari guru?" → memilih lama latihan (5 atau 10 menit) dan avatar → hitung mundur → menjelajah dan menjawab kejadian sendirian, dengan Jeda bila perlu → rekap latihan dengan pembahasan per kejadian → "Latihan lagi" atau selesai. Tidak ada lobi, layar kelas, peringkat, atau hasil yang disimpan.
 
 ## 7. Kebutuhan fungsional
 
@@ -227,11 +229,12 @@ Prioritas: **P0** wajib ada di versi pertama, **P1** sebaiknya ada, **P2** nanti
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
-| JFR-58 | Guru atau admin membuat kode latihan 6 karakter: label, paket yang siap untuk ruang biasa, masa berlaku 1, 3, 7, atau 14 hari, dan batas 10–200 sesi per hari; menyalin tautan, menampilkan QR, dan mencabut kode; melihat jumlah sesi per hari tanpa nama, skor, atau jawaban. Guru paling banyak punya 5 kode aktif | P1 |
-| JFR-59 | Siswa membuka tautan latihan atau mengetik kode latihan tanpa akun dan tanpa nama, memilih lama latihan 5 atau 10 menit dan avatar, lalu memulai latihan | P1 |
+| JFR-58 | Guru atau admin membuat kode latihan 6 karakter: label, paket yang siap untuk ruang biasa, masa berlaku 1, 3, 7, atau 14 hari, dan batas 10–200 sesi per hari; menyalin tautan, menampilkan QR, dan mencabut kode; melihat jumlah sesi per hari tanpa nama, skor, atau jawaban. Guru paling banyak punya 5 kode aktif. Admin menyalakan, mengganti paket, dan mematikan **latihan tanpa kode** dengan satu paket yang siap, dan melihat hitungannya; guru hanya melihat keadaannya (T-1) | P1 |
+| JFR-59 | Siswa memulai latihan tanpa akun dan tanpa nama: lewat "Mulai latihan" di beranda bila latihan tanpa kode menyala, lewat tautan latihan, atau dengan mengetik kode latihan ("Punya kode dari guru?"); memilih lama latihan 5 atau 10 menit dan avatar, lalu memulai latihan | P1 |
 | JFR-60 | Latihan sendiri memakai peta, kejadian, kedelapan bentuk Langkah 1, skill, kotak, dan aturan skor yang sama dengan ruang kelas, tanpa pemain lain, peringkat, dan layar kelas. Siswa bisa menjeda dan melanjutkan (total jeda paling lama 5 menit); latihan dijeda otomatis saat sambungan putus | P1 |
 | JFR-61 | Rekap latihan: skor, jumlah kejadian yang dijawab, Langkah 1 tepat, pembahasan per kejadian yang dijawab beserta kartu dampak, daftar kejadian yang belum dijawab tanpa kunci, refleksi, dan "Latihan lagi". Hasil tidak disimpan di server dan tidak masuk statistik | P1 |
-| JFR-62 | Pengaman biaya latihan: batas sesi per kode per hari, batas sesi latihan per hari dan serentak per lingkungan (terpisah dari batas ruang kelas), pembatas per alamat, dan masa hidup sesi | P1 |
+| JFR-62 | Pengaman biaya latihan: batas sesi per kode per hari, batas sesi latihan per hari dan serentak per lingkungan (terpisah dari batas ruang kelas), bagian latihan tanpa kode dari batas itu (produksi 60 per hari dan 20 serentak, sehingga kode guru selalu kebagian), pembatas per alamat, dan masa hidup sesi | P1 |
+| JFR-63 | Beranda di alamat Jejak Setara tanpa kode: judul, kalimat pengantar, latar kampung, dan tombol "Mulai latihan", "Mode kompetitif", "Cara bermain", "Tentang", serta "Kembali ke Neraca Warga"; tanpa gulir di HP mendatar dan laptop; bisa dijalankan dengan papan ketik (T-1) | P1 |
 
 ## 8. Aturan permainan
 
@@ -463,7 +466,7 @@ Pemain adalah anak di bawah umur. Prinsipnya: **kumpulkan sesedikit mungkin, sim
 - Tidak ada analitik, pelacak, atau iklan.
 - Guru menyampaikan pemberitahuan privasi kepada siswa dan, bila sekolah memintanya, kepada orang tua. Pemakaian data mengikuti UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi dan ketentuan sekolah; pihak sekolah sebaiknya dilibatkan sebelum mode nomor absen dipakai.
 - Admin dapat menghapus data satu ruang kapan saja, dan data yang melewati masa simpan dihapus otomatis.
-- Latihan sendiri (JS-28) tidak mengumpulkan data siswa: tanpa nama, tanpa nomor absen, dan tanpa hasil yang disimpan. Karena itu guru tidak perlu izin tambahan dari sekolah untuk membagikan kode latihan; pemberitahuan privasi di layar latihan menyebut apa yang tidak disimpan.
+- Latihan sendiri (JS-28) tidak mengumpulkan data siswa: tanpa nama, tanpa nomor absen, dan tanpa hasil yang disimpan. Karena itu guru tidak perlu izin tambahan dari sekolah untuk membagikan kode latihan; pemberitahuan privasi di layar latihan menyebut apa yang tidak disimpan. Latihan tanpa kode (T-1) sama: server hanya mencatat satu baris per sesi tanpa data pemain, dan hitungannya hanya terlihat oleh admin.
 
 ## 14. Server dan biaya
 
@@ -479,7 +482,7 @@ Pemain adalah anak di bawah umur. Prinsipnya: **kumpulkan sesedikit mungkin, sim
 - Paket gratis tidak dipakai untuk kelas sungguhan: satu sesi 40 pemain memakai sekitar 14% kuota harian Durable Objects, sehingga hanya sekitar tujuh sesi muat dalam sehari, dan uji beban penuh tidak bisa dijalankan di lingkungan uji (Architecture bagian 13.4).
 - Domain sendiri (misalnya `jejak.namadomain.id`) disarankan agar tautan pendek dan mudah diketik siswa (KT-06). Biayanya tahunan dan bergantung pada ekstensi domain.
 - Sisa anggaran di bawah Rp 500.000 menjadi cadangan bila pemakaian melonjak.
-- Latihan sendiri (JS-28): satu latihan 10 menit memakai sekitar 259 permintaan dan 78 GB-detik Durable Object, atau sekitar Rp 18 bila di luar kuota. Kuota langganan cukup untuk sekitar 4.900 latihan 10 menit per bulan. Dengan batas produksi 120 sesi per hari, hitungan terburuk menambah sekitar US$0,5 per bulan (Plan JS-28; Architecture 13).
+- Latihan sendiri (JS-28): satu latihan 10 menit memakai sekitar 259 permintaan dan 78 GB-detik Durable Object, atau sekitar Rp 18 bila di luar kuota. Kuota langganan cukup untuk sekitar 4.900 latihan 10 menit per bulan. Dengan batas produksi 120 sesi per hari, hitungan terburuk menambah sekitar US$0,5 per bulan (Plan JS-28; Architecture 13). Latihan tanpa kode (T-1) memakai bagian dari batas yang sama, paling banyak 60 sesi per hari, jadi hitungan terburuknya tidak bertambah.
 
 ## 15. Aset yang dibutuhkan (ringkas)
 
@@ -515,7 +518,7 @@ Sejak JS-28, siswa bisa berlatih sendiri di antara dua sesi kelas, sehingga kena
 - **Versi 1.1:** musik latar layar kelas (JS-21), peta bermedan di peta mini, peta besar, dan peta kelas (JS-23), serta Teropong dan Angkot (JFR-25, JS-18), dirilis sebelum uji coba kelas (Gerbang 1 rencana v1.1, 25 Nov 2026; KT-15).
 - **Versi 1.2 (rencana v1.2, disetujui 28 Nov 2026):** kontrol sentuh dan tombol layar penuh (JS-24) serta waktu main 5 menit (JS-25), dirilis sebelum uji coba kelas (KT-19).
 - **Versi 1.3 (Plan JS-27, disetujui 12 Des 2026, usulan 14a):** variasi cara menjawab Langkah 1 (JS-27, dibangun dalam empat bagian JS-27a sampai JS-27d dan dirilis bersama sesudah uji coba kelas, KT-20).
-- **Versi 1.4 (Plan JS-28, disetujui 14 Des 2026, usulan 12a):** latihan sendiri (JFR-58 sampai JFR-62, JS-28, dibangun dalam dua bagian JS-28a dan JS-28b), dirilis sesudah v1.3.
+- **Versi 1.4 (Plan JS-28, disetujui 14 Des 2026, usulan 12a):** latihan sendiri (JFR-58 sampai JFR-62, JS-28, dibangun dalam dua bagian JS-28a dan JS-28b) serta beranda dan latihan tanpa kode (JFR-63, JS-28 Tambahan T-1, disetujui 18 Des 2026), dirilis sesudah v1.3.
 - **Versi 1.5:** P1 lainnya: bantuan gerak dan daftar "Kejadian terdekat" (JFR-13, JS-26), log audit, pengaturan umum, ruang uji, dan impor-ekspor bank (JS-19), serta statistik kelas dan per siswa dan cetak ringkasan (JS-20).
 - **Nanti (P2):** rekap pribadi sebagai gambar, mode tim, dan paket kejadian tambahan. Mode latihan mandiri tanpa ruang dikerjakan sebagai JS-28 (v1.4).
 
@@ -575,7 +578,7 @@ Pembuatan aset dan penulisan naskah kejadian berjalan paralel sejak M1.
 | KT-18 | Halte di sisi barat | Dijawab pemilik proyek (25 Nov 2026): tetap empat halte untuk v1.1; ditinjau lagi sesudah uji coba kelas |
 | KT-19 | Lingkup v1.2 dan nomor bantuan gerak | Dijawab pemilik proyek (28 Nov 2026, Gerbang 1 rencana v1.2): v1.2 berisi JS-24 (kontrol sentuh dan tombol layar penuh) dan JS-25 (waktu main 5 menit); bantuan gerak dan daftar "Kejadian terdekat" (JFR-13) menjadi JS-26 di v1.3 bersama JS-19 dan JS-20 |
 | KT-20 | Waktu rilis JS-27 (variasi cara menjawab) terhadap uji coba kelas | Dijawab pemilik proyek (12 Des 2026, Gerbang 1 JS-27): sesudah uji coba kelas. Uji coba memakai v1.2; Plan, Specify, Build, dan Test JS-27 berjalan di lingkungan uji selama itu, dan hanya rilis produksi v1.3 yang menunggu |
-| KT-21 | Mode latihan sendiri (JS-28): pemakai, cara masuk, isi, lama, skor, dan penyimpanan hasil | Dijawab pemilik proyek (14 Des 2026, Plan JS-28: `1a 2b 3a 4a 5a 6a`): siswa berlatih sendiri di luar sesi kelas; masuk dengan kode latihan dari guru; hanya kejadian terbit dengan rujukan terverifikasi dari paket pilihan guru, termasuk ketujuh bentuk JS-27; 5 atau 10 menit dengan skill, kotak, dan Jeda; skor tanpa peringkat dengan pembahasan per kejadian; hasil tidak disimpan dan tidak masuk statistik |
+| KT-21 | Mode latihan sendiri (JS-28): pemakai, cara masuk, isi, lama, skor, dan penyimpanan hasil | Dijawab pemilik proyek (14 Des 2026, Plan JS-28: `1a 2b 3a 4a 5a 6a`): siswa berlatih sendiri di luar sesi kelas; masuk dengan kode latihan dari guru; hanya kejadian terbit dengan rujukan terverifikasi dari paket pilihan guru, termasuk ketujuh bentuk JS-27; 5 atau 10 menit dengan skill, kotak, dan Jeda; skor tanpa peringkat dengan pembahasan per kejadian; hasil tidak disimpan dan tidak masuk statistik. **Jawaban 2 diubah menjadi campuran** (18 Des 2026, JS-28 Tambahan T-1, D-9 a): selain kode dari guru, siswa bisa berlatih tanpa kode dengan paket pilihan admin, yang mati sampai admin menyalakannya |
 
 ## 21. Catatan keputusan
 
@@ -634,3 +637,5 @@ Pembuatan aset dan penulisan naskah kejadian berjalan paralel sejak M1.
 | 13 Des 2026 | JS-16d (panduan guru satu halaman, tautan galeri, dan catatan uji coba) dibatalkan pemilik proyek karena tidak terlalu dibutuhkan saat ini. Uji coba kelas berjalan 4 Des 2026 dengan v1.2 produksi (satu sesi, 40 peserta dalam satu ruang, wifi kampus; semuanya aman). `Diterima: JS-27`: AC-19 lulus di HP sungguhan |
 | 14 Des 2026 | Gerbang 1 JS-28 (`Setuju: JS-28`, usulan 1 sampai 14 = a; KT-21 dijawab `1a 2b 3a 4a 5a 6a`): latihan sendiri dengan kode latihan dari guru, satu Durable Object per sesi, tanpa nama, peringkat, dan hasil tersimpan; rekap dengan pembahasan; `PROTOKOL_TAMBAHAN` 3; migrasi `0003_latihan.sql`; rilis v1.4, sehingga JS-26, JS-19, dan JS-20 bergeser ke v1.5. Kebutuhan JFR-58 sampai JFR-62 ditulis di Specify JS-28 |
 | 16 Des 2026 | Gerbang 2 JS-28 (`Spesifikasi disetujui: JS-28`, D-1 sampai D-8 = a): nama "Latihan sendiri", lama latihan 5 menit terpilih, hari berganti 00.00 WITA, ringkasan pemakaian untuk admin, ruang latihan ditutup 5 menit sesudah rekap, "Latihan lagi" mempertahankan pilihan, baris kode dan sesi disimpan 30 hari sesudah kode berakhir, dan masa berlaku 1, 3, 7, atau 14 hari. Build menunggu rilis v1.3 |
+| 18 Des 2026 | Gerbang 2 JS-28 Tambahan T-1 (`Spesifikasi disetujui: JS-28 T-1`, D-9 sampai D-26 = a): beranda di alamat tanpa kode (JFR-63), latihan tanpa kode dengan satu paket pilihan admin yang mati sampai dinyalakan, bagian kuota tanpa kode 60 per hari dan 20 serentak di produksi, tanpa migrasi baru, layar Kode berjudul "Mode kompetitif" tanpa tautan "Latihan sendiri", dialog Cara bermain, dan isi Tentang baru dengan "Versi 1.4" |
+| 18 Des 2026 | Build JS-28b dan T-1: tombol jeda latihan di laptop adalah `J`, bukan `P`, karena `P` sudah membuka peta besar (keputusan pemilik proyek saat Build) |

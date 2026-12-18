@@ -64,6 +64,9 @@ function tengahLobi(): { x: number; y: number } {
   return { x: x * 16 + 8, y: y * 16 + 12 };
 }
 
+/** JS-28 T-1 (P-T4): pergeseran pusat potret beranda ke atas dari tengah lobi, piksel logis. */
+export const GESER_POTRET = 144;
+
 export class MesinDunia {
   status: StatusRuang = "lobi";
   waktu: WaktuRuangKlien = { status: "lobi", mulaiPada: null, berakhirPada: null, jedaSejak: null };
@@ -500,6 +503,20 @@ export class MesinDunia {
     const tutup = this.status === "lobi" || this.status === "hitung_mundur";
     const g = this.aset.objek.get(tutup ? "gerbang_tutup" : "gerbang_buka");
     return g ? { x: GERBANG.x, y: GERBANG.y, bawah: g.bawah, atas: g.atas } : null;
+  }
+
+  /**
+   * JS-28 T-1 (P-T4): potret pandangan 320 × 180 untuk latar beranda: lembar ubin masa pagi, objek peta, dan gerbang
+   * lobi tertutup, tanpa pemain, penanda, kotak, atau label. Pusatnya halaman lobi digeser ke atas agar gedung sekolah
+   * tampak. False bila aset belum termuat.
+   */
+  potret(ctx: CanvasRenderingContext2D): boolean {
+    if (!this.potongan || !this.aset) return false;
+    const t = tengahLobi();
+    const kamera = kameraPusat({ x: t.x, y: t.y - GESER_POTRET }, UKURAN_PETA.lebarPx, UKURAN_PETA.tinggiPx);
+    const g = this.aset.objek.get("gerbang_tutup");
+    gambarBingkai(ctx, kamera, this.potongan, "pagi", g ? { x: GERBANG.x, y: GERBANG.y, bawah: g.bawah, atas: g.atas } : null, [], null, null);
+    return true;
   }
 
   /** Menggambar bingkai yang sudah diperbarui ke kanvas logis 320 × 180. */

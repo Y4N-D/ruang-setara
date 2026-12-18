@@ -27,6 +27,14 @@ export function alamatSambungan(protokolHalaman: string, host: string, kode: str
   return `${protokolHalaman === "https:" ? "wss:" : "ws:"}//${host}/ws/ruang/${kode}?tambahan=${PROTOKOL_TAMBAHAN}`;
 }
 
+/** JS-28b (P-64): alamat WebSocket sesi latihan sendiri, dengan tambahan 3 yang diminta rute latihan (P-38). */
+export function alamatSambunganLatihan(protokolHalaman: string, host: string, sesiId: string): string {
+  return `${protokolHalaman === "https:" ? "wss:" : "ws:"}//${host}/ws/latihan/${encodeURIComponent(sesiId)}?tambahan=${PROTOKOL_TAMBAHAN}`;
+}
+
+/** JS-28b (P-64): kunci token sesi latihan di sessionStorage tab, terpisah dari token ruang. */
+export const kunciLatihan = (sesiId: string): string => `latihan:${sesiId}`;
+
 export function jedaPercobaan(percobaan: number): number {
   return JADWAL_SAMBUNG_ULANG_MS[Math.min(Math.max(0, percobaan), JADWAL_SAMBUNG_ULANG_MS.length - 1)];
 }

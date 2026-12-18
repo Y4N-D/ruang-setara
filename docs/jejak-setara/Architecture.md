@@ -191,6 +191,7 @@ JS-04 (spesifikasi JS-04, P-33): variabel `ITERASI_SANDI` (`4000` di `lokal` dan
 - Permintaan `/api/*` dan `/ws/*` selalu ditangani Worker. Selain itu, aset statis disajikan langsung (gratis dan tidak dihitung kuota).
 - Stub ruang diambil dengan `env.RUANG.get(id, { locationHint: "apac" })` (JA-13; dikoreksi di Build JS-03).
 - JS-28 (spesifikasi JS-28, P-18): variabel `LATIHAN_HARIAN_MAKS` dan `LATIHAN_AKTIF_MAKS` (lokal 1.000 dan 1.000, `uji` 30 dan 10, `produksi` 120 dan 40), dan pembatas `BATAS_LATIHAN` (namespace 3004, 3104, dan 3204; 300 per menit di lokal, 30 per menit di `uji` dan `produksi`).
+- JS-28 Tambahan T-1 (P-T15): variabel `LATIHAN_UMUM_HARIAN_MAKS` dan `LATIHAN_UMUM_AKTIF_MAKS` (lokal 1.000 dan 1.000, `uji` 15 dan 5, `produksi` 60 dan 20), bagian latihan tanpa kode dari batas latihan lingkungan.
 
 ### 4.3 Skrip `package.json` (tambahan)
 
@@ -237,6 +238,7 @@ Uji Jejak Setara yang memerlukan runtime Workers **tidak** masuk `pnpm test`, ag
 | `RUANG_AKTIF_MAKS` | Variabel Worker | Batas ruang aktif sekaligus di lingkungan itu: `lokal` 1000 (agar uji dan simulasi beban bisa membuat banyak ruang), `uji` 3, `produksi` 20; nilai tidak sah dianggap 3 (JS-10, P-4). `KUNCI_COBA` (JS-03) tidak dipakai lagi sejak JS-10 Sejak JS-15: `uji` 12, agar uji beban 10 ruang serentak muat (P-1). |
 | `DARURAT` | Rahasia Worker | Hanya ada selama "Jejak: hentikan" aktif. Worker menjawab 503 `LAYANAN_BERHENTI` untuk semua `/api/*` (kecuali `/api/sehat`) dan `/ws/*`, dan setiap Durable Object yang bangun menjalankan berhenti paksa (JS-22) |
 | `LATIHAN_HARIAN_MAKS`, `LATIHAN_AKTIF_MAKS` | Variabel Worker | Batas sesi latihan sendiri per hari (tanggal WITA) dan serentak di lingkungan itu, terpisah dari `RUANG_AKTIF_MAKS`: `lokal` 1.000 dan 1.000, `uji` 30 dan 10, `produksi` 120 dan 40; kosong atau tidak sah berarti 30 dan 10; `LATIHAN_HARIAN_MAKS` 0 mematikan latihan (JS-28, P-18) |
+| `LATIHAN_UMUM_HARIAN_MAKS`, `LATIHAN_UMUM_AKTIF_MAKS` | Variabel Worker | Bagian latihan tanpa kode dari batas latihan harian dan serentak (JS-28 T-1, P-T14 dan P-T15): `lokal` 1.000 dan 1.000, `uji` 15 dan 5, `produksi` 60 dan 20; nilai di atas batas lingkungan dijepit ke batas lingkungan; kosong, tidak sah, atau 0 mematikan latihan tanpa kode |
 | `LINGKUNGAN` | Variabel Worker | `lokal` (pengembangan dan uji di mesin agen), `uji`, atau `produksi` |
 | `ITERASI_SANDI` | Variabel Worker | Jumlah iterasi PBKDF2 untuk hash baru: 4.000 selama paket gratis (diturunkan dari 15.000 di penutupan JS-04, bagian 10.3), 100.000 sesudah paket berbayar aktif (JS-04) Sejak JS-15: `uji` 100.000, karena Workers Paid aktif (P-1). Sejak JS-16a: `produksi` 100.000. |
 
@@ -347,7 +349,7 @@ Tipe tambahan ditetapkan di JS-02 (spesifikasi JS-02, bagian "Data, protokol, AP
 | `ruang` | `id`, `kode`, `pemilik_id`, `label_kelas`, `paket_id`, `pengaturan_json`, `benih`, `status`, `uji`, `do_id`, `dibuat_pada`, `mulai_pada`, `selesai_pada`, `ringkasan_json` | `kode` unik di antara ruang yang belum `ditutup`. `ringkasan_json` berisi `pemakaian` (JS-22) dan, untuk ruang yang dimainkan, `hasil` (JS-11) |
 | `peserta` | `id`, `ruang_id`, `nama_samaran`, `avatar`, `warna_tas`, `nomor_absen`, `skor`, `waktu_skor_ms`, `langkah1_benar`, `jumlah_kejadian`, `gabung_pada`, `peringkat_akhir`, `dikeluarkan` | `nomor_absen` kosong bila mode nomor absen mati. `dikeluarkan` 0 atau 1 (JS-11); pemain yang dikeluarkan tidak punya `peringkat_akhir`. Sejak JS-14 kolom `nama_samaran` berisi nama pemain, termasuk nama buatan siswa |
 | `jawaban` | `id`, `ruang_id`, `peserta_id`, `kejadian_versi_id`, `urutan_opsi_json`, `langkah1_opsi`, `langkah1_benar`, `petunjuk_dipakai`, `langkah2_opsi`, `tingkat`, `poin`, `dibuka_pada`, `langkah1_pada`, `langkah2_pada` | Satu baris per pemain per kejadian |
-| `pengaturan` | `kunci`, `nilai_json` | Nilai bawaan ruang, daftar nama samaran, masa simpan data, mode pemeliharaan |
+| `pengaturan` | `kunci`, `nilai_json` | Nilai bawaan ruang, daftar nama samaran, masa simpan data, mode pemeliharaan; sejak JS-28 T-1 kunci `latihan_umum` (`{ latihanId, nyala }`) menandai baris `latihan` khusus untuk latihan tanpa kode, yang tidak tampil di tabel kode dan kodenya tidak bisa dipakai |
 | `log_audit` | `id`, `pengguna_id`, `aksi`, `sasaran`, `rincian_json`, `waktu` | Tanpa sandi dan tanpa token |
 | `latihan` | `id`, `kode` (6 karakter, unik di antara yang belum dicabut), `pemilik_id`, `label`, `paket_id`, `batas_harian`, `dibuat_pada`, `berlaku_sampai`, `dicabut_pada` | Kode latihan sendiri (JS-28) |
 | `latihan_sesi` | `id` (juga di alamat `/ws/latihan/{id}`), `latihan_id`, `do_id`, `durasi_menit`, `dibuat_pada`, `hari` (tanggal WITA), `selesai_pada`, `ditutup_pada`, `pemakaian_json` | Satu baris per sesi latihan, tanpa data pemain (JS-28, P-9); dihapus bersama kodenya 30 hari sesudah kode berakhir atau dicabut |
@@ -690,6 +692,7 @@ export function bandingkanPeringkat(a: DataPeringkat, b: DataPeringkat): number 
 - **Label nama:** kanvas lapisan kedua dengan resolusi perangkat, agar teks tajam; paling banyak 8 label; huruf 13 px atau 17 px CSS menurut pengaturan (JS-14).
 - **Pramuat:** aset pemain dimuat sebelum tombol "Masuk" aktif; lembar ubin masa berikutnya dimuat di latar belakang.
 - **Tanpa penyimpanan lain:** hanya `token` dan, sejak JS-14, pengaturan pemain (`jejak:pengaturan`) di `sessionStorage` tab itu.
+- **Beranda dan latihan (JS-28b, T-1):** `/` tanpa `?kode=` atau `?latihan=` membuka beranda (`pemain/Beranda.tsx`) dengan latar potret dunia: kanvas 320 × 180 yang digambar sekali oleh `mesin.potret()` (ubin pagi, objek, dan gerbang tertutup di sekitar halaman sekolah) sesudah aset siap. Layar latihan, alur sebelum bermain, dan dialog Cara bermain adalah potongan dinamis (`LayarLatihan`, `CaraBermain`) beserta teks (`teks-latihan.ts`, `teks-cara.ts`) dan gayanya. Sesi latihan memakai `/ws/latihan/{sesiId}` dan token di `sessionStorage` dengan kunci `jejak:token:latihan:{sesiId}`. Di laptop, `J` menjeda latihan dan `P` tetap membuka peta besar. Alamat Neraca Warga ditulis sekali di `tautan-neraca-warga.ts`, dan versi rilis di `inti/versi.ts` (`VERSI_RILIS`).
 - **Suara (JS-14):** pemutar Web Audio dengan pola Sehari Setara (satu `GainNode` 60%); berkas WAV di `SUARA` baru diunduh saat pemain menyalakan suara, dan konteks dibuat pada ketukan itu.
 - **Kejadian (JS-08):** penanda, tokoh, dan properti digambar di titik yang sudah terlihat. Tokoh dan properti `setTokoh` ditata otomatis di ruang 3 × 3 sekitar titik dan bisa dilewati. Tombol Periksa tampil di perangkat sentuh, dan ajakan `E` di laptop. Dialog memakai komponen `bersama/` dengan mode ringkas bila tinggi area dialog kurang dari 560 px CSS. Angka fps tampil bila alamat diakhiri `#fps`.
 
@@ -728,6 +731,7 @@ Semua API memakai JSON. Galat berbentuk `{ "galat": { "kode": "...", "pesan": ".
 | `GET /api/bank/ekspor`; `POST /api/bank/impor` | Ekspor dan impor JSON bank | Admin |
 | `GET` · `POST /api/latihan`; `POST /api/latihan/{id}/cabut` | Daftar kode latihan dengan hitungan hari ini dan 7 hari (admin juga ringkasan 30 hari), buat, dan cabut (JS-28, P-2 sampai P-11) | Admin (semua), guru (miliknya); izin `latihan.kelola` |
 | `GET /api/publik/latihan/{KODE}`; `POST /api/publik/latihan/{KODE}/mulai` | Periksa kode latihan; mulai sesi latihan (`Origin`, `BATAS_LATIHAN`, sisipan atomik; JS-28, P-13 sampai P-17) | Umum, dibatasi frekuensinya |
+| `PUT /api/latihan/umum`; `POST /api/latihan/umum/matikan`; `GET /api/publik/latihan/umum`; `POST /api/publik/latihan/umum/mulai` | Latihan tanpa kode (JS-28 T-1, P-T10 sampai P-T18): menyalakan atau mengganti paket dan mematikan (log audit `latihan.umum_nyala`, `latihan.umum_paket`, `latihan.umum_mati` dengan id paket saja); periksa dan mulai tanpa kode dengan sisipan atomik yang juga memeriksa bagian tanpa kode. `GET /api/latihan` memuat `umum` (hitungan hanya untuk admin) | Konsol: admin, izin `latihan.umum`; publik: umum, dibatasi frekuensinya |
 | `GET /api/publik/ruang/{KODE}` | Apakah kode ada, apakah mode nomor absen aktif, dan mode nama awal ruang (JS-14); dibaca dari D1 tanpa memanggil ruang (JS-03) | Umum, dibatasi frekuensinya |
 | `GET /api/ruang/pilihan`; `POST /api/ruang/{id}/kelola` | Paket aktif untuk dialog ruang baru; kunci, buka kunci, keluarkan, dan tutup dari konsol (JS-10), kode masuk ulang (JS-16b; jawaban `kode` dan `berlakuSampai`, log audit `ruang.kode_masuk_ulang` tanpa kode), serta ganti nama dan ganti semua nama (JS-14) | Admin, guru (miliknya) |
 | `/api/uji/ruang/{KODE}/statistik` · `/putuskan` · `/kejadian` · `/pindahkan` · `/pengaman` | Kait uji lokal (JS-07, JS-08); hanya di `lokal`, 404 di lingkungan lain. Pengganti kait ruang coba sejak JS-10 | Uji |
@@ -745,7 +749,7 @@ Semua API memakai JSON. Galat berbentuk `{ "galat": { "kode": "...", "pesan": ".
 
 ### 10.4 Izin
 
-Matriks izin di PRD bagian 11.1 dijalankan di satu fungsi penjaga di `auth/izin.ts` yang dipanggil setiap rute API. Guru hanya bisa mengakses ruang miliknya. Setiap perubahan konten, akun, pengaturan, dan penghapusan data dicatat di `log_audit`. JS-04 mengisi aksi `dasbor.lihat` dan `sandi.sendiri` (admin dan guru) serta `akun.kelola` (admin), dan menulis log audit `admin_awal`, `akun.buat`, `akun.ubah`, `akun.atur_ulang_sandi`, dan `sandi.ganti` tanpa sandi, hash, token, atau alamat IP. Admin tidak bisa menurunkan peran, menonaktifkan, atau mengatur ulang sandi akunnya sendiri, dan sedikitnya satu admin aktif selalu ada. JS-11 menambah aksi `ruang.hapus` (admin saja, keputusan D-3 JS-11) dan log audit `ruang.hapus` berisi kode, label kelas, waktu dibuat, serta jumlah baris peserta dan jawaban yang dihapus, tanpa nama samaran.
+Matriks izin di PRD bagian 11.1 dijalankan di satu fungsi penjaga di `auth/izin.ts` yang dipanggil setiap rute API. JS-28 menambah `latihan.kelola` (admin dan guru) dan T-1 menambah `latihan.umum` (admin saja). Guru hanya bisa mengakses ruang miliknya. Setiap perubahan konten, akun, pengaturan, dan penghapusan data dicatat di `log_audit`. JS-04 mengisi aksi `dasbor.lihat` dan `sandi.sendiri` (admin dan guru) serta `akun.kelola` (admin), dan menulis log audit `admin_awal`, `akun.buat`, `akun.ubah`, `akun.atur_ulang_sandi`, dan `sandi.ganti` tanpa sandi, hash, token, atau alamat IP. Admin tidak bisa menurunkan peran, menonaktifkan, atau mengatur ulang sandi akunnya sendiri, dan sedikitnya satu admin aktif selalu ada. JS-11 menambah aksi `ruang.hapus` (admin saja, keputusan D-3 JS-11) dan log audit `ruang.hapus` berisi kode, label kelas, waktu dibuat, serta jumlah baris peserta dan jawaban yang dihapus, tanpa nama samaran.
 
 ### 10.5 Bank kejadian dan versi
 
@@ -911,6 +915,7 @@ Rincian di PRD bagian 13. Ketentuan teknisnya:
 - Pemicu harian menghapus ruang, peserta, dan jawaban yang melewati masa simpan (365 hari, dibangun di JS-14; bisa diatur di JS-19), juga sesi dan catatan pembatas yang kedaluwarsa.
 - Pengaturan pemain di `sessionStorage` (JS-14) tidak memuat data pribadi dan hilang saat tab ditutup.
 - Latihan sendiri (JS-28) tidak menyimpan hasil, nama, atau avatar. D1 hanya menyimpan kode latihan dan satu baris per sesi tanpa data pemain, yang dihapus pemicu harian 30 hari sesudah kodenya berakhir atau dicabut. Pemicu yang sama menandai sesi yang lebih tua dari 1 jam dan belum ditutup sebagai ditutup.
+- Latihan tanpa kode (JS-28 T-1) memakai tabel yang sama: satu baris `latihan` khusus dan baris `latihan_sesi` tanpa data pemain. Pemicu harian menghapus sesi tanpa kode yang lebih dari 30 hari, tanpa menghapus baris khusus dan penandanya.
 
 ## 13. Kinerja, kapasitas, dan biaya
 
@@ -1002,6 +1007,7 @@ Diukur di Plan JS-28 (14 Desember 2026) dengan satu bot di Worker lokal: 8,48 pe
 
 - Di luar kuota, satu sesi 10 menit sekitar US$0,001 (±Rp 18). Sesudah perkiraan 100 sesi kelas, kuota durasi bulanan masih cukup untuk sekitar 4.900 latihan 10 menit.
 - Hitungan terburuk dengan `LATIHAN_HARIAN_MAKS` produksi 120: 3.600 sesi sebulan, semuanya 10 menit dengan jeda terpanjang, menambah sekitar US$0,5. Di atas sekitar 180 sesi per hari, hitungan terburuk melewati peringatan anggaran 3 USD.
+- Latihan tanpa kode (T-1) memakai bagian dari batas yang sama: paling banyak 60 sesi per hari dan 20 serentak di produksi, sehingga kode guru selalu punya sedikitnya 60 dan 20. Bila hanya latihan tanpa kode yang penuh setiap hari (1.800 sesi sebulan), tambahannya sekitar US$0,07; hitungan terburuk seluruh batas tetap sekitar US$0,5. Sisipan sesi memeriksa keempat batas (lingkungan dan tanpa kode, harian dan serentak) dalam satu pernyataan `INSERT … SELECT … WHERE`.
 - Ringkasan admin di halaman Latihan (JS-28, P-11) menjumlahkan `pemakaian_json` sesi 30 hari terakhir untuk memantau angka ini.
 
 ## 14. Pengujian

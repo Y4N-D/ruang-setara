@@ -41,6 +41,9 @@
 // ringkasan mencatat pesan naik, data turun, sesi yang ditolak per kode galat, dan pemakaian dari latihan_sesi.pemakaian_json.
 // --latihan-jeda: setiap bot menjeda sekali selama 20 detik pada saat acak di paruh pertama, lalu melanjutkan.
 // --latihan-batas <10–200>: batas sesi per hari kode latihan (bawaan 200), untuk melihat galat P-17 dihitung.
+// JS-28 T-1: --latihan-umum <n> (atau --latihan <n> --latihan-umum) memakai latihan tanpa kode (admin menyalakannya dengan paket inti, lalu bot memulai lewat
+// /api/publik/latihan/umum/mulai). --latihan-umum-batas <n> menyalakan Worker lokal dengan LATIHAN_UMUM_HARIAN_MAKS dan
+// LATIHAN_UMUM_AKTIF_MAKS n (lewat --var server-lokal.mjs), untuk melihat galat P-T14 dihitung.
 // Paket inti dibuat siap untuk ruang biasa di D1 lokal sekali pakai milik simulasi ini (versi kerja diterbitkan dan
 // rujukan ditandai terverifikasi), karena latihan hanya memakai paket yang siap (P-3).
 import { spawn, spawnSync } from "node:child_process";
@@ -89,9 +92,15 @@ const UJI_PUTUS_DETIK = Number(ambil("--uji-putus-bot", "0"));
 // Hanya untuk menguji sambung ulang layar kelas tiruan (D-8 a).
 const UJI_PUTUS_KELAS_DETIK = Number(ambil("--uji-putus-kelas", "0"));
 // JS-28 (P-90): latihan sendiri.
-const LATIHAN = Number(ambil("--latihan", "0"));
+// JS-28 T-1: `--latihan-umum <n>` sama dengan `--latihan <n> --latihan-umum` (bentuk di spesifikasi T-1).
+const ANGKA_UMUM = /^\d+$/.test(ambil("--latihan-umum", "")) ? ambil("--latihan-umum", "0") : "0";
+const LATIHAN = Number(ambil("--latihan", ANGKA_UMUM));
 const LATIHAN_JEDA = arg.includes("--latihan-jeda");
 const LATIHAN_BATAS = Number(ambil("--latihan-batas", "200"));
+const LATIHAN_UMUM = arg.includes("--latihan-umum") || arg.includes("--latihan-umum-batas"); // JS-28 T-1
+const LATIHAN_UMUM_BATAS = arg.includes("--latihan-umum-batas") ? Number(ambil("--latihan-umum-batas", "0")) : null;
+if (LATIHAN_UMUM_BATAS !== null && !(Number.isInteger(LATIHAN_UMUM_BATAS) && LATIHAN_UMUM_BATAS >= 1)) throw new Error("--latihan-umum-batas harus bilangan bulat 1 ke atas");
+if (LATIHAN_UMUM && LATIHAN === 0) throw new Error("--latihan-umum perlu jumlah sesi: --latihan-umum <n>");
 if (LATIHAN > 0 && SASARAN !== "lokal") throw new Error("--latihan hanya untuk Worker lokal");
 if (LATIHAN > 0 && !(Number.isInteger(LATIHAN_BATAS) && LATIHAN_BATAS >= 10 && LATIHAN_BATAS <= 200)) throw new Error("--latihan-batas harus 10 sampai 200");
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -163,6 +172,7 @@ if (SASARAN === "uji") {
 } else {
   const opsi = ["scripts/jejak-setara/server-lokal.mjs", "--port", String(PORT)];
   if (arg.includes("--tanpa-build")) opsi.push("--tanpa-build");
+  if (LATIHAN_UMUM_BATAS !== null) opsi.push("--var", `LATIHAN_UMUM_HARIAN_MAKS=${LATIHAN_UMUM_BATAS}`, "--var", `LATIHAN_UMUM_AKTIF_MAKS=${LATIHAN_UMUM_BATAS}`);
   server = spawn(process.execPath, opsi, { cwd: akar, stdio: "ignore", env: process.env });
   for (let i = 0; i < 400; i++) {
     try {
@@ -950,15 +960,24 @@ async function jalankanLatihan() {
     "INSERT OR IGNORE INTO kejadian_versi (id, kejadian_id, nomor, isi_json, jenis, dibuat_pada) SELECT 'terbit-' || kejadian_id, kejadian_id, 1, isi_json, 'terbit', 1 " +
       "FROM kejadian_versi WHERE jenis = 'kerja'; UPDATE kejadian SET status = 'terbit', versi_terbit_id = 'terbit-' || id; UPDATE rujukan SET status = 'terverifikasi';",
   );
-  const k = await fetch(`${alamat}/api/latihan`, { method: "POST", headers: tajukKonsol(), body: JSON.stringify({ label: "Uji beban", paketId: PAKET_INTI, masaHari: 1, batasHarian: LATIHAN_BATAS }) });
-  if (k.status !== 201) throw await galatJawaban("kode latihan", k);
-  const { latihan } = await k.json();
+  let jalurMulai;
+  if (LATIHAN_UMUM) {
+    // JS-28 T-1 (P-T17): admin menyalakan latihan tanpa kode dengan paket inti.
+    const u = await fetch(`${alamat}/api/latihan/umum`, { method: "PUT", headers: tajukKonsol(), body: JSON.stringify({ paketId: PAKET_INTI }) });
+    if (u.status !== 200) throw await galatJawaban("latihan tanpa kode", u);
+    jalurMulai = `${alamat}/api/publik/latihan/umum/mulai`;
+  } else {
+    const k = await fetch(`${alamat}/api/latihan`, { method: "POST", headers: tajukKonsol(), body: JSON.stringify({ label: "Uji beban", paketId: PAKET_INTI, masaHari: 1, batasHarian: LATIHAN_BATAS }) });
+    if (k.status !== 201) throw await galatJawaban("kode latihan", k);
+    const { latihan } = await k.json();
+    jalurMulai = `${alamat}/api/publik/latihan/${latihan.kode}/mulai`;
+  }
   const ditolak = {};
   const bot = [];
   const janji = [];
   const mulaiGabung = Date.now();
   for (let i = 0; i < LATIHAN; i++) {
-    const j = await fetch(`${alamat}/api/publik/latihan/${latihan.kode}/mulai`, {
+    const j = await fetch(jalurMulai, {
       method: "POST",
       headers: { Origin: alamat, "Content-Type": "application/json", "CF-Connecting-IP": `10.1.${Math.floor(i / 250)}.${(i % 250) + 1}` },
       body: JSON.stringify({ durasiMenit: 10, avatar: i % 8 }),
@@ -1018,7 +1037,9 @@ async function jalankanLatihan() {
     latihan: LATIHAN,
     detik: DETIK,
     latihanJeda: LATIHAN_JEDA,
-    batasKode: LATIHAN_BATAS,
+    latihanUmum: LATIHAN_UMUM,
+    batasUmum: LATIHAN_UMUM_BATAS,
+    batasKode: LATIHAN_UMUM ? null : LATIHAN_BATAS,
     sesiBerhasil: bot.length,
     sesiDitolak: ditolak,
     lamaGabungMs: lamaGabung,
@@ -1052,7 +1073,7 @@ async function jalankanLatihan() {
     rttMsP95: persen(bot.flatMap((b) => b.rtt), 0.95),
   };
   mkdirSync(join(akar, "test-results-jejak"), { recursive: true });
-  const berkas = KELUARAN || join(akar, "test-results-jejak", `beban-latihan-${LATIHAN}${LATIHAN_JEDA ? "-jeda" : ""}-${Date.now()}.json`);
+  const berkas = KELUARAN || join(akar, "test-results-jejak", `beban-latihan-${LATIHAN_UMUM ? "umum-" : ""}${LATIHAN}${LATIHAN_JEDA ? "-jeda" : ""}-${Date.now()}.json`);
   writeFileSync(berkas, JSON.stringify(hasil, null, 2));
   console.log(JSON.stringify(hasil, null, 2));
   for (const b of bot) b.ws.close();

@@ -27,6 +27,7 @@ import {
   type KeadaanDialog,
 } from "../bersama/dialogKeadaan";
 import { normalkanKode, normalkanKodeMasukUlang, POLA_KODE_MASUK_ULANG, POLA_KODE_RUANG } from "../inti/aturan";
+import { normalkanKodeLatihan, POLA_KODE_LATIHAN } from "../inti/latihan";
 import type { KodeGalat, PesanPemain, PesanServerPemain } from "../inti/protokol";
 import { PROTOKOL_VERSI } from "../inti/versi";
 import type { SkillId, StatusRuang, WarnaTas } from "../inti/tipe";
@@ -39,19 +40,36 @@ import { perangkatSentuh } from "./dunia/masukan";
 import { MesinDunia } from "./dunia/mesin";
 import { VERSI_PETA } from "./dunia/petaKampung";
 import { bunyiSkill } from "./dunia/skill";
-import { LayarAbsen, LayarIdentitas, LayarIdentitasBebas, LayarKode, LayarMasukUlang, LayarMenghubungkan } from "./Gabung";
+import Beranda, { type TombolBeranda } from "./Beranda";
+import { LayarAbsen, LayarIdentitas, LayarIdentitasBebas, LayarKode, LayarMasukUlang, LayarMenghubungkan, Panel } from "./Gabung";
 import { masukLayarPenuh } from "./layarPenuh";
-import { KelompokMenuSuara, PanelPengaturan, PanelPrivasi, PanelTentang, type JenisLembar } from "./PanelPengaturan";
+import { DialogAkhiriLatihan, KelompokMenuSuara, PanelPengaturan, PanelPrivasi, PanelTentang, type JenisLembar } from "./PanelPengaturan";
 import { LABEL_HURUF, useKurangiGerak, usePengaturan } from "./pengaturan";
 import { buatPemutarSuara, bunyiTeksJatuh, LAJU_TEKS, type NamaSuara } from "./suara";
-import { alamatSambungan, ketergantunganPeramban, KlienRuang, type KeadaanKlien, KODE_LAYANAN_BERHENTI, KODE_PUTUS_LAMA } from "./jaringan";
+import {
+  alamatSambungan,
+  alamatSambunganLatihan,
+  ketergantunganPeramban,
+  KlienRuang,
+  kunciLatihan,
+  type KeadaanKlien,
+  KODE_LAYANAN_BERHENTI,
+  KODE_PUTUS_LAMA,
+} from "./jaringan";
 import LayarDunia, { areaDialog } from "./LayarDunia";
-import { LapisanJeda, LapisanMenyambung } from "./LayarMenyambung";
+import { LapisanJeda, LapisanJedaLatihan, LapisanMenyambung } from "./LayarMenyambung";
 import { LayarDitutup, LayarGalat, type SkorAkhir, type WaktuStatus, LayarBerhenti } from "./LayarRonde";
 import { LayarRekap } from "./Rekap";
 import { akhirRekap, penyebabDariKode, type AkhirRekap, type ButirRekap, type PenyebabBerakhir } from "./rekapKeadaan";
 
-type NamaLayar = "kode" | "masukUlang" | "absen" | "menghubungkan" | "identitas" | "dunia" | "ronde" | "ditutup" | "galat";
+type NamaLayar = "beranda" | "latihan" | "kode" | "masukUlang" | "absen" | "menghubungkan" | "identitas" | "dunia" | "ronde" | "ditutup" | "galat";
+
+// JS-28b dan T-1: alur latihan sendiri di layar pemain (P-60 sampai P-76; P-T22 sampai P-T28). Layar sebelum bermain
+// ada di potongan dinamis LayarLatihan (komponen AlurLatihan); App menyambung, bermain, dan menampilkan rekap.
+type ModulLatihan = typeof import("./LayarLatihan");
+type ModulCara = typeof import("./CaraBermain");
+type AwalLatihan = import("./LayarLatihan").AwalLatihan;
+type PilihanLatihan = import("./LayarLatihan").PilihanLatihan;
 
 interface PemainLobi {
   nama: string;
@@ -88,7 +106,33 @@ function usePengumuman(): [string, (teks: string) => void] {
 
 export default function App() {
   const [kodeAwal] = useState(() => normalkanKode(new URLSearchParams(window.location.search).get("kode") ?? "").slice(0, 5));
-  const [layar, setLayar] = useState<NamaLayar>("kode");
+  // P-62 dan T-1 (P-T1): ?latihan= langsung ke latihan, ?kode= langsung ke layar Kode, selain itu beranda.
+  const [latihanAwal] = useState(() => new URLSearchParams(window.location.search).get("latihan"));
+  const layarAwal: NamaLayar = latihanAwal !== null ? "latihan" : kodeAwal ? "kode" : "beranda";
+  const [layar, setLayar] = useState<NamaLayar>(layarAwal);
+  // T-1 (P-T2, P-T6, P-T22): beranda.
+  const [fokusBeranda, setFokusBeranda] = useState<{ target: TombolBeranda | null; kunci: number }>({ target: null, kunci: 0 });
+  const [galatBeranda, setGalatBeranda] = useState<string | null>(null);
+  const [menyiapkan, setMenyiapkan] = useState(false);
+  // JS-28b: modul latihan (P-76) dan Cara bermain (T-1 P-T30) yang dimuat dinamis.
+  const [modLatihan, setModLatihan] = useState<ModulLatihan | null>(null);
+  const [modCara, setModCara] = useState<ModulCara | null>(null);
+  const [alur, setAlur] = useState<{ awal: AwalLatihan; kunci: number }>({ awal: { jenis: "umum" }, kunci: 0 });
+  /** Pilihan sesi latihan terakhir: avatar untuk mesin dunia (P-21) dan "Latihan lagi" (P-72, D-6). */
+  const pilihanLatihan = useRef<PilihanLatihan | null>(null);
+  const tahapLatihan = useRef<string>("menyiapkan");
+  const saatTahap = useCallback((t: string) => {
+    tahapLatihan.current = t;
+  }, []);
+  const mulaiAlur = useCallback((awal: AwalLatihan) => setAlur((a) => ({ awal, kunci: a.kunci + 1 })), []);
+  /** JS-28b: sambungan saat ini ke sesi latihan sendiri. */
+  const [modeLatihan, setModeLatihan] = useState(false);
+  const modeLatihanRef = useRef(false);
+  const [jumlahLatihan, setJumlahLatihan] = useState(1);
+  const [jedaLatihan, setJedaLatihan] = useState<{ sisaMs: number; alasan: "pemain" | "putus"; diterimaPada: number } | null>(null);
+  const alasanJedaRef = useRef<"pemain" | "putus" | null>(null);
+  const [akhirLatihan, setAkhirLatihan] = useState<"waktu" | "pemain" | "jeda">("waktu");
+  const [belumLatihan, setBelumLatihan] = useState<string[]>([]);
   const [kode, setKode] = useState("");
   const [memeriksa, setMemeriksa] = useState(false);
   const [galatForm, setGalatForm] = useState<string | null>(null);
@@ -118,7 +162,8 @@ export default function App() {
   useEffect(() => {
     lembarRef.current = lembar;
   }, [lembar]);
-  const lembarDariMenu = useRef(false);
+  /** Lembar yang dibuka dari lembar lain (Menu → Privasi, Tentang → Privasi); Tutup kembali ke lembar sebelumnya. */
+  const tumpukLembar = useRef<JenisLembar[]>([]);
   const pembukaLembar = useRef<HTMLElement | null>(null);
   const [modeNama, setModeNama] = useState<"daftar" | "bebas">("daftar");
   const laptop = useMemo(() => !perangkatSentuh(window), []);
@@ -134,7 +179,7 @@ export default function App() {
   const pemainId = useRef<string | null>(null);
   const beridentitas = useRef(false);
   const statusRef = useRef<StatusRuang>("lobi");
-  const layarRef = useRef<NamaLayar>("kode");
+  const layarRef = useRef<NamaLayar>(layarAwal);
   const terputusRef = useRef<number | null>(null);
   // JS-08: dialog kejadian, skor dan peringkat pribadi, skor akhir, dan periksa yang menunggu jawaban server.
   const [dialog, setDialogState] = useState<KeadaanDialog | null>(null);
@@ -222,20 +267,38 @@ export default function App() {
   // P-8 sampai P-11: panel Menu; fokus kembali ke pembukanya sesudah panel terakhir ditutup (P-10).
   const bukaLembar = useCallback((j: JenisLembar) => {
     if (lembarRef.current === null) pembukaLembar.current = document.activeElement as HTMLElement | null;
-    lembarDariMenu.current = false;
+    tumpukLembar.current = [];
+    lembarRef.current = j;
+    setLembar(j);
+  }, []);
+  /** Membuka lembar dari lembar yang sedang terbuka; Tutup lembar baru kembali ke lembar itu. */
+  const bukaDariLembar = useCallback((j: JenisLembar) => {
+    if (lembarRef.current !== null) tumpukLembar.current.push(lembarRef.current);
+    lembarRef.current = j;
     setLembar(j);
   }, []);
   const tutupLembar = useCallback(() => {
-    if (lembarRef.current !== "pengaturan" && lembarDariMenu.current) {
-      lembarDariMenu.current = false;
-      setLembar("pengaturan");
+    const sebelum = tumpukLembar.current.pop();
+    if (sebelum) {
+      lembarRef.current = sebelum;
+      setLembar(sebelum);
       return;
     }
+    lembarRef.current = null;
     setLembar(null);
     const p = pembukaLembar.current;
     pembukaLembar.current = null;
     if (p && document.contains(p)) window.setTimeout(() => p.focus(), 0);
   }, []);
+  /** Menutup semua lembar sekaligus (sesudah "Akhiri latihan" atau "Jeda latihan" dari Menu). */
+  const tutupSemuaLembar = useCallback(() => {
+    tumpukLembar.current = [];
+    lembarRef.current = null;
+    setLembar(null);
+    pembukaLembar.current = null;
+  }, []);
+  /** JS-28b (P-24, P-25, P-29): pesan `latihan` ke sesi latihan. */
+  const kirimLatihan = useCallback((aksi: "jeda" | "lanjut" | "akhiri") => klien.current?.kirim({ v: PROTOKOL_VERSI, t: "latihan", aksi }) ?? false, []);
   // P-20: suara yang sudah nyala dari tab ini dihidupkan pada ketukan atau tombol pertama sesudah halaman dimuat.
   useEffect(() => {
     if (!atur.suara || pemutar.nyala()) return;
@@ -258,14 +321,33 @@ export default function App() {
         balikSuara();
         return;
       }
-      if (e.key === "Escape" && !e.repeat && !e.defaultPrevented && !mengetik && lembarRef.current === null && (layarRef.current === "identitas" || layarRef.current === "ronde")) {
+      // JS-28b (P-63): Esc juga membuka Menu di layar masuk latihan, yang punya tombol Menu di baris kaki.
+      const layarMenu = layarRef.current === "identitas" || layarRef.current === "ronde" || (layarRef.current === "latihan" && tahapLatihan.current === "masuk");
+      if (e.key === "Escape" && !e.repeat && !e.defaultPrevented && !mengetik && lembarRef.current === null && layarMenu) {
         e.preventDefault();
         bukaLembar("pengaturan");
+        return;
+      }
+      // JS-28b (P-67): J menjeda latihan dari dunia saat tidak ada dialog atau panel yang terbuka. Spesifikasi menulis P,
+      // tetapi P sudah membuka peta besar sejak JS-07; pemilik proyek memilih J (Temuan Build JS-28b).
+      if (
+        e.code === "KeyJ" &&
+        document.querySelector(".js-peta-besar") === null &&
+        !e.repeat &&
+        !mengetik &&
+        modeLatihanRef.current &&
+        layarRef.current === "dunia" &&
+        statusRef.current === "main" &&
+        lembarRef.current === null &&
+        dialogRef.current === null
+      ) {
+        e.preventDefault();
+        kirimLatihan("jeda");
       }
     };
     window.addEventListener("keydown", tekan);
     return () => window.removeEventListener("keydown", tekan);
-  }, [balikSuara, bukaLembar]);
+  }, [balikSuara, bukaLembar, kirimLatihan]);
 
   const tanganiPesan = useCallback(
     (p: PesanServerPemain) => {
@@ -286,6 +368,17 @@ export default function App() {
           setPengaturan({ durasiMenit: p.pengaturan.durasiMenit, batasPemain: p.pengaturan.batasPemain });
           setModeNama(p.pengaturan.modeNama); // JS-14 (P-34)
           setWaktu((w) => ({ ...w, status: p.status }));
+          if (p.latihan) {
+            // JS-28b (P-21, P-40, P-65): pemain latihan langsung berkeidentitas; server tidak mengirim pemain_baru, jadi
+            // mesin dunia diberi tahu avatar sendiri dari pilihan di layar masuk.
+            const diri = { nama: "", avatar: pilihanLatihan.current?.avatar ?? 0, warnaTas: "sun" as WarnaTas };
+            mesin.terima({ v: PROTOKOL_VERSI, t: "pemain_baru", id: p.pemainId, nama: "Kamu", avatar: diri.avatar, warnaTas: diri.warnaTas }, Date.now(), 0);
+            setPemain({ [p.pemainId]: diri });
+            setJumlahLatihan(p.latihan.jumlahKejadian);
+            beridentitas.current = true;
+            gantiLayar(layarUntuk(p.status));
+            break;
+          }
           if (p.saranNama.length > 0) {
             beridentitas.current = false;
             setSaran(p.saranNama);
@@ -297,6 +390,18 @@ export default function App() {
           const sebelum = statusRef.current;
           statusRef.current = p.status;
           setWaktu({ status: p.status, mulaiPada: p.mulaiPada, berakhirPada: p.berakhirPada, jedaSejak: p.jedaSejak });
+          // JS-28b (P-69, P-70): sisa jeda dan alasan jeda latihan; diumumkan sekali saat jeda dimulai atau alasannya berubah.
+          if (modeLatihanRef.current && p.status === "jeda" && p.sisaJedaMs !== undefined) {
+            const alasan = p.alasanJeda ?? "pemain";
+            if (beridentitas.current && (sebelum !== "jeda" || alasanJedaRef.current !== alasan)) {
+              umumkan(`${TEKS.latihan.jedaJudul}. ${alasan === "putus" ? TEKS.latihan.jedaPutus : TEKS.latihan.jedaPemain}`);
+            }
+            alasanJedaRef.current = alasan;
+            setJedaLatihan({ sisaMs: p.sisaJedaMs, alasan, diterimaPada: Date.now() });
+          } else if (p.status !== "jeda") {
+            alasanJedaRef.current = null;
+            setJedaLatihan(null);
+          }
           if (p.status === "selesai" || p.status === "pembahasan" || p.status === "ditutup") {
             aturDialog(null);
             hentiMenunggu();
@@ -309,7 +414,7 @@ export default function App() {
           }
           if (beridentitas.current && p.status !== sebelum) {
             if (p.status === "main") umumkan(sebelum === "jeda" ? TEKS.pengumuman.lanjut : TEKS.pengumuman.mulai);
-            else if (p.status === "jeda") umumkan(TEKS.pengumuman.jeda);
+            else if (p.status === "jeda" && !modeLatihanRef.current) umumkan(TEKS.pengumuman.jeda);
             else if (p.status === "selesai") umumkan(TEKS.pengumuman.selesai);
           }
           break;
@@ -421,6 +526,11 @@ export default function App() {
           hentiMenunggu();
           setAkhir({ skor: p.skor, peringkat: p.peringkat, jumlah: p.jumlahPemain });
           setRekap(p.rekap); // JS-11, P-3
+          // JS-28b (P-41, P-71): alasan akhir dan kejadian yang belum dijawab di latihan.
+          if (modeLatihanRef.current) {
+            setAkhirLatihan(p.akhir ?? "waktu");
+            setBelumLatihan(p.belum ?? []);
+          }
           break;
         case "galat":
           if (p.kode === "NAMA_DIPAKAI" || p.kode === "NAMA_DITOLAK") {
@@ -469,6 +579,12 @@ export default function App() {
       terputusRef.current = null;
       setTerputusSejak(null);
       if (k === "berhenti" && tahanRekap(penyebabDariKode(kodeTutup))) return; // JS-11, P-8
+      // JS-28b (P-74): sesi latihan berakhir sebelum rekap: layar "Latihan sudah berakhir".
+      if (k === "berhenti" && modeLatihanRef.current && kodeTutup === 4000 && layarRef.current !== "galat") {
+        mulaiAlur({ jenis: "berakhir" });
+        gantiLayar("latihan");
+        return;
+      }
       if (k === "berhenti" && layarRef.current !== "galat" && layarRef.current !== "ditutup") {
         if (kodeTutup === 4000) gantiLayar("ditutup");
         else if (kodeTutup === KODE_LAYANAN_BERHENTI || kodeTutup === KODE_PUTUS_LAMA) {
@@ -486,11 +602,15 @@ export default function App() {
         }
       }
     },
-    [aturDialog, gantiLayar, hentiMenunggu, tahanRekap, umumkan],
+    [aturDialog, gantiLayar, hentiMenunggu, tahanRekap, umumkan, mulaiAlur],
   );
 
+  /**
+   * Sambungan ke ruang (JS-03) atau, dengan `latihan`, ke sesi latihan sendiri (JS-28b P-64): `/ws/latihan/{sesiId}`
+   * dengan tambahan 3, token di kunci khusus latihan, dan tanpa pemeriksaan ruang (P-74 berlaku sesudah 2 menit).
+   */
   const sambungkan = useCallback(
-    (k: string, nomorAbsen: number | null, kodeMasukUlang?: string) => {
+    (k: string, nomorAbsen: number | null, kodeMasukUlang?: string, latihan = false) => {
       klien.current?.berhenti();
       pemainId.current = null;
       beridentitas.current = false;
@@ -502,18 +622,25 @@ export default function App() {
       hapusRekap();
       pribadiRef.current = { skor: 0, peringkat: 1 };
       setPribadi(pribadiRef.current);
+      modeLatihanRef.current = latihan;
+      setModeLatihan(latihan);
+      setJedaLatihan(null);
+      alasanJedaRef.current = null;
+      setBelumLatihan([]);
+      setAkhirLatihan("waktu");
       // JS-25 (P-8): `tambahan` menyatakan kode ini mengenal ronde 5 menit; ruang 5 menit menolak kode tanpa angka ini.
-      const alamat = alamatSambungan(window.location.protocol, window.location.host, k);
+      const alamat = (latihan ? alamatSambunganLatihan : alamatSambungan)(window.location.protocol, window.location.host, k);
+      const dep = latihan ? { ...ketergantunganPeramban(), periksaRuang: undefined } : ketergantunganPeramban();
       const c: KlienRuang = new KlienRuang(
         alamat,
-        k,
+        latihan ? kunciLatihan(k) : k,
         nomorAbsen,
-        ketergantunganPeramban(),
+        dep,
         (p) => {
           if (klien.current === c) tanganiPesan(p);
         },
-        (s, kt) => {
-          if (klien.current === c) tanganiKeadaan(s, kt);
+        (st, kt) => {
+          if (klien.current === c) tanganiKeadaan(st, kt);
         },
         { versiPeta: VERSI_PETA, kodeMasukUlang },
       );
@@ -603,6 +730,114 @@ export default function App() {
       setMemeriksa(false);
     }
   };
+
+  // -------------------------------------------------------------------------------------------
+  // JS-28b dan T-1: latihan sendiri dan beranda
+
+  /** P-76: potongan LayarLatihan; false bila gagal dimuat. */
+  const muatLatihan = useCallback(async (): Promise<boolean> => {
+    if (modLatihan) return true;
+    try {
+      setModLatihan(await import("./LayarLatihan"));
+      return true;
+    } catch {
+      return false;
+    }
+  }, [modLatihan]);
+
+  /** Menghentikan sambungan dan membuang rekap, lalu menuju beranda (T-1 P-T28); fokus ke tombol pembuka (P-T6). */
+  const keBeranda = useCallback(
+    (fokus: TombolBeranda | null) => {
+      klien.current?.berhenti();
+      klien.current = null;
+      pemainId.current = null;
+      beridentitas.current = false;
+      terputusRef.current = null;
+      setTerputusSejak(null);
+      setPemain({});
+      setGalatForm(null);
+      setGalatKode(null);
+      setGalatTeks(null);
+      setBerhentiJenis(null);
+      hapusRekap();
+      modeLatihanRef.current = false;
+      setModeLatihan(false);
+      setJedaLatihan(null);
+      setGalatBeranda(null);
+      setMenyiapkan(false);
+      gantiLayar("beranda");
+      setFokusBeranda((f) => ({ target: fokus, kunci: f.kunci + 1 }));
+    },
+    [gantiLayar, hapusRekap],
+  );
+
+  /** T-1 (P-T22): "Mulai latihan" di beranda. */
+  const mulaiDariBeranda = useCallback(async () => {
+    if (menyiapkan) return;
+    setGalatBeranda(null);
+    setMenyiapkan(true);
+    const ada = await muatLatihan();
+    setMenyiapkan(false);
+    if (!ada) {
+      setGalatBeranda(TEKS.kode.galatJaringan);
+      return;
+    }
+    mulaiAlur({ jenis: "umum" });
+    gantiLayar("latihan");
+  }, [gantiLayar, menyiapkan, mulaiAlur, muatLatihan]);
+
+  /** P-72 dan T-1 (P-T25): Latihan lagi dengan sumber dan pilihan yang sama. */
+  const latihanLagi = useCallback(() => {
+    klien.current?.berhenti();
+    klien.current = null;
+    hapusRekap();
+    setAkhir(null);
+    modeLatihanRef.current = false;
+    setModeLatihan(false);
+    mulaiAlur(pilihanLatihan.current ? { jenis: "lagi", pilihan: pilihanLatihan.current } : { jenis: "umum" });
+    gantiLayar("latihan");
+  }, [gantiLayar, hapusRekap, mulaiAlur]);
+
+  /** T-1 (P-T30): Cara bermain dimuat dinamis; bila gagal, pita galat jaringan di beranda. */
+  const bukaCara = useCallback(async () => {
+    const pembuka = document.activeElement as HTMLElement | null;
+    try {
+      const m = modCara ?? (await import("./CaraBermain"));
+      setModCara(m);
+      pembukaLembar.current = pembuka;
+      tumpukLembar.current = [];
+      lembarRef.current = "cara";
+      setLembar("cara");
+    } catch {
+      setGalatBeranda(TEKS.kode.galatJaringan);
+    }
+  }, [modCara]);
+
+  // P-62: ?latihan= dibaca sekali, lalu dihapus dari alamat agar memuat ulang tidak memeriksa ulang diam-diam.
+  const latihanAwalDibaca = useRef(false);
+  useEffect(() => {
+    if (latihanAwal === null || latihanAwalDibaca.current) return;
+    latihanAwalDibaca.current = true;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("latihan");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    void (async () => {
+      if (!(await muatLatihan())) {
+        keBeranda(null);
+        setGalatBeranda(TEKS.kode.galatJaringan);
+        return;
+      }
+      const k = normalkanKodeLatihan(latihanAwal);
+      mulaiAlur(POLA_KODE_LATIHAN.test(k) ? { jenis: "kode", kode: k } : { jenis: "kodeSalah", kode: k });
+    })();
+  }, [keBeranda, latihanAwal, mulaiAlur, muatLatihan]);
+
+  // P-74: sesi latihan yang gagal disambung ulang lebih dari 2 menit dianggap berakhir.
+  useEffect(() => {
+    if (!modeLatihan || terputusSejak === null) return;
+    const id = window.setTimeout(() => klien.current?.berhenti(4000), Math.max(0, terputusSejak + 120_000 - Date.now()));
+    return () => window.clearTimeout(id);
+  }, [modeLatihan, terputusSejak]);
 
   const kembali = () => {
     klien.current?.berhenti();
@@ -783,11 +1018,65 @@ export default function App() {
 
   let isi: ReactNode;
   switch (layar) {
+    case "beranda":
+      isi = (
+        <Beranda
+          mesin={mesin}
+          asetSiap={asetSiap}
+          fokus={fokusBeranda.target}
+          fokusKunci={fokusBeranda.kunci}
+          galat={galatBeranda}
+          menyiapkan={menyiapkan}
+          saatLatihan={() => void mulaiDariBeranda()}
+          saatKompetitif={() => {
+            setGalatForm(null);
+            setGalatBeranda(null);
+            gantiLayar("kode");
+          }}
+          saatCara={() => void bukaCara()}
+          saatTentang={() => bukaLembar("tentang")}
+        />
+      );
+      break;
+    case "latihan":
+      isi = modLatihan ? (
+        <modLatihan.AlurLatihan
+          key={alur.kunci}
+          awal={alur.awal}
+          kaki={menuSuara("js-kaki-menu")}
+          saatSesi={(sesiId, pilihan) => {
+            pilihanLatihan.current = pilihan;
+            setKode("");
+            sambungkan(sesiId, null, undefined, true);
+          }}
+          saatKembali={() => keBeranda("latihan")}
+          umumkan={umumkan}
+          saatTahap={saatTahap}
+        />
+      ) : (
+        <Panel judul={TEKS.latihan.judul}>
+          <p className="js-isi" role="status">
+            {TEKS.latihan.menyiapkan}
+          </p>
+        </Panel>
+      );
+      break;
     case "kode":
-      isi = <LayarKode awal={kodeAwal} memeriksa={memeriksa} siap={asetSiap} galat={galatForm} saatKirim={kirimKode} saatPrivasi={() => bukaLembar("privasi")} saatMasukUlang={() => {
+      isi = (
+        <LayarKode
+          awal={kodeAwal}
+          memeriksa={memeriksa}
+          siap={asetSiap}
+          galat={galatForm}
+          saatKirim={kirimKode}
+          saatPrivasi={() => bukaLembar("privasi")}
+          saatMasukUlang={() => {
             setGalatForm(null);
             gantiLayar("masukUlang");
-          }} />;
+          }}
+          saatKembali={() => keBeranda("kompetitif")}
+        />
+      );
       break;
     case "masukUlang":
       isi = (
@@ -809,7 +1098,7 @@ export default function App() {
       isi = <LayarAbsen galat={galatForm} saatKirim={kirimAbsen} />;
       break;
     case "menghubungkan":
-      isi = <LayarMenghubungkan />;
+      isi = <LayarMenghubungkan latihan={modeLatihan} />;
       break;
     case "identitas":
       isi =
@@ -881,10 +1170,29 @@ export default function App() {
           putarSuara={putar}
           ketik={atur.ketik}
           saatHurufKetik={hurufKetik}
+          latihan={modeLatihan}
         />
       );
       break;
     case "ronde":
+      if (modeLatihan && modLatihan) {
+        // JS-28b (P-71 sampai P-74): rekap latihan.
+        isi = (
+          <modLatihan.LayarRekapLatihan
+            skor={akhir?.skor ?? pribadi.skor}
+            rekap={rekap}
+            akhir={akhirLatihan}
+            belum={belumLatihan}
+            jumlah={jumlahLatihan}
+            menyambung={koneksi === "menyambung_ulang" && rekapBerakhir === null}
+            berakhir={rekapBerakhir !== null}
+            kepala={menuSuara("js-rekap-menu")}
+            saatLagi={latihanLagi}
+            saatSelesai={() => keBeranda("latihan")}
+          />
+        );
+        break;
+      }
       isi = (
         <LayarRekap
           akhir={akhir}
@@ -901,14 +1209,30 @@ export default function App() {
       isi = <LayarDitutup saatKembali={kembali} />;
       break;
     case "galat":
-      isi = berhentiJenis ? <LayarBerhenti jenis={berhentiJenis} /> : <LayarGalat kode={galatTeks ? null : (galatKode ?? "VERSI_BERBEDA")} teks={galatTeks ?? undefined} saatKembali={kembali} />;
+      isi = berhentiJenis ? (
+        <LayarBerhenti jenis={berhentiJenis} />
+      ) : (
+        <LayarGalat kode={galatTeks ? null : (galatKode ?? "VERSI_BERBEDA")} teks={galatTeks ?? undefined} saatKembali={modeLatihan ? () => keBeranda("latihan") : kembali} />
+      );
       break;
   }
 
   return (
     <>
       {isi}
-      {layar === "dunia" && waktu.status === "jeda" ? <LapisanJeda /> : null}
+      {layar === "dunia" && waktu.status === "jeda" ? (
+        modeLatihan && jedaLatihan ? (
+          <LapisanJedaLatihan
+            sisaMs={jedaLatihan.sisaMs}
+            diterimaPada={jedaLatihan.diterimaPada}
+            alasan={jedaLatihan.alasan}
+            saatLanjut={() => kirimLatihan("lanjut")}
+            saatAkhiri={() => bukaLembar("akhiri")}
+          />
+        ) : modeLatihan ? null : (
+          <LapisanJeda />
+        )
+      ) : null}
       {tampilMenyambung ? <LapisanMenyambung sejak={terputusSejak} /> : null}
       {lembar === "pengaturan" ? (
         <PanelPengaturan
@@ -917,16 +1241,39 @@ export default function App() {
           gerakPerangkat={gerak.perangkat}
           saatSuara={aturSuara}
           tutup={tutupLembar}
-          buka={(j) => {
-            lembarDariMenu.current = true;
-            setLembar(j);
-          }}
+          buka={bukaDariLembar}
           // JS-24 (P-4, DRAF D-3 pilihan a): panel tertutup begitu layar penuh dimulai; bila ditolak, panel tetap terbuka.
           saatLayarPenuh={() => void masukLayarPenuh(tutupLembar)}
+          // JS-28b (P-67): Jeda latihan (hanya saat main) dan Akhiri latihan di Menu selama ronde latihan.
+          latihan={
+            modeLatihan && layar === "dunia" && (waktu.status === "main" || waktu.status === "jeda")
+              ? {
+                  saatJeda:
+                    waktu.status === "main"
+                      ? () => {
+                          kirimLatihan("jeda");
+                          tutupSemuaLembar();
+                        }
+                      : null,
+                  saatAkhiri: () => bukaDariLembar("akhiri"),
+                  laptop,
+                }
+              : undefined
+          }
         />
       ) : null}
-      {lembar === "privasi" ? <PanelPrivasi tutup={tutupLembar} /> : null}
-      {lembar === "tentang" ? <PanelTentang tutup={tutupLembar} /> : null}
+      {lembar === "privasi" ? <PanelPrivasi tutup={tutupLembar} latihan={modeLatihan || layar === "latihan"} /> : null}
+      {lembar === "tentang" ? <PanelTentang tutup={tutupLembar} saatPrivasi={() => bukaDariLembar("privasi")} /> : null}
+      {lembar === "cara" && modCara ? <modCara.default tutup={tutupLembar} /> : null}
+      {lembar === "akhiri" ? (
+        <DialogAkhiriLatihan
+          tutup={tutupLembar}
+          saatAkhiri={() => {
+            kirimLatihan("akhiri");
+            tutupSemuaLembar();
+          }}
+        />
+      ) : null}
       <div className="js-sr" aria-live="polite">
         {pengumuman}
       </div>

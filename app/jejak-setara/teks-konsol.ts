@@ -798,7 +798,8 @@ export const TEKS_KONSOL = {
     buat: "Buat kode",
     dibuat: "Kode latihan {kode} dibuat.",
     qrJudul: "Kode latihan {kode}",
-    qrIsi: 'Pindai untuk membuka latihan, atau ketik kodenya lewat "Latihan sendiri" di halaman Jejak Setara.',
+    // T-1 (P-T26): tautan "Latihan sendiri" di layar Kode dihapus, jadi petunjuknya mengikuti jalur beranda.
+    qrIsi: 'Pindai untuk membuka latihan. Bisa juga lewat halaman Jejak Setara: ketuk "Mulai latihan", lalu "Punya kode dari guru?", dan ketik kodenya.',
     tutup: "Tutup",
     cabutJudul: "Cabut kode {kode}?",
     cabutIsi: "Siswa tidak bisa memulai latihan baru dengan kode ini. Latihan yang sedang berjalan tetap sampai selesai.",
@@ -816,7 +817,28 @@ export const TEKS_KONSOL = {
       LATIHAN_TERLALU_BANYAK: "Kamu sudah punya 5 kode latihan aktif. Cabut salah satu dulu.",
       KODE_HABIS: "Gagal membuat kode latihan. Coba lagi.",
       LATIHAN_TIDAK_ADA: "Kode latihan tidak ditemukan.",
+      LATIHAN_UMUM_TIDAK_BISA: "Batas latihan tanpa kode di server bernilai 0, jadi latihan tanpa kode tidak bisa dinyalakan.", // T-1
     },
+    // JS-28 T-1 (P-T19): kotak latihan tanpa kode.
+    umumJudul: "Latihan tanpa kode",
+    umumKet: 'Siswa bisa berlatih lewat tombol "Mulai latihan" di halaman Jejak Setara tanpa kode. Kode dari guru tetap bisa dipakai.',
+    umumNyala: "Nyala",
+    umumMatiStatus: "Mati",
+    umumPaket: "Paket",
+    umumNyalakan: "Nyalakan",
+    umumSimpan: "Simpan paket",
+    umumMatikan: "Matikan",
+    umumHariIni: "Hari ini: {n} dari {maks} sesi tanpa kode. Serentak paling banyak {aktif}.",
+    umumTujuh: "7 hari terakhir: {mulai} dimulai, {selesai} selesai.",
+    umumBelumSiap: "Paket ini belum siap, jadi siswa belum bisa berlatih tanpa kode. Pilih paket lain.",
+    umumServer0: "Batas latihan tanpa kode di server bernilai 0, jadi latihan tanpa kode tidak bisa dinyalakan.",
+    umumGuruNyala: "Latihan tanpa kode sedang nyala dengan paket {paket}.",
+    umumGuruMati: "Latihan tanpa kode sedang mati.",
+    umumMatikanJudul: "Matikan latihan tanpa kode?",
+    umumMatikanIsi: "Siswa tidak bisa memulai latihan tanpa kode. Latihan yang sedang berjalan tetap sampai selesai. Kode dari guru tetap bisa dipakai.",
+    umumDinyalakan: "Latihan tanpa kode dinyalakan.",
+    umumDiganti: "Paket latihan tanpa kode diganti.",
+    umumDimatikan: "Latihan tanpa kode dimatikan.",
   },
   // JS-11: riwayat ruang (P-16 sampai P-19), hasil ronde (P-20 sampai P-25, P-30 sampai P-32), dan isi berkas CSV
   // (P-28, P-29; dipakai server).

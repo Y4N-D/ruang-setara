@@ -47,6 +47,10 @@ export const KODE_GALAT_LATIHAN = [
   "LATIHAN_GAGAL",
   "LATIHAN_BERAKHIR",
   "LATIHAN_TERLALU_BANYAK",
+  // T-1 (P-T12 sampai P-T17): latihan tanpa kode.
+  "LATIHAN_UMUM_MATI",
+  "LATIHAN_UMUM_PENUH",
+  "LATIHAN_UMUM_TIDAK_BISA",
 ] as const;
 export type KodeGalatLatihan = (typeof KODE_GALAT_LATIHAN)[number];
 
@@ -127,6 +131,26 @@ export function bacaBatasLatihan(nilai: string | undefined, bawaan: number): num
   return n <= 10_000 ? n : bawaan;
 }
 
+/**
+ * T-1 (P-T15): batas latihan tanpa kode; kosong atau tidak sah berarti 0 (tidak bisa dipakai). Nilai efektif dijepit ke
+ * batas lingkungan yang sepadan (P-T14), sehingga latihan tanpa kode tidak pernah melebihi batas lingkungan.
+ */
+export function batasUmumEfektif(nilai: string | undefined, lingkungan: number): number {
+  return Math.min(bacaBatasLatihan(nilai, 0), lingkungan);
+}
+
+// T-1 (P-T10 sampai P-T12): latihan tanpa kode.
+/** Kata di jalur publik `/api/publik/latihan/umum`; tidak pernah cocok dengan POLA_KODE_LATIHAN. */
+export const JALUR_UMUM = "umum";
+/** Kunci baris `pengaturan` yang menunjuk baris `latihan` khusus. */
+export const KUNCI_PENGATURAN_UMUM = "latihan_umum";
+export const LABEL_LATIHAN_UMUM = "Latihan tanpa kode";
+/** P-T10: baris tanpa kode berlaku 100 tahun sejak dibuat, jadi tidak pernah berakhir. */
+export const MASA_UMUM_MS = 100 * 365 * 86_400_000;
+export const skemaLatihanUmum = z.object({ paketId: z.string().min(1).max(64) }).strict();
+export const skemaPenandaUmum = z.object({ latihanId: z.string().min(1).max(64), nyala: z.boolean() }).strict();
+export type PenandaUmum = z.infer<typeof skemaPenandaUmum>;
+
 /** P-27: sisa jeda pada `sekarang`; `jedaMs` = jeda yang sudah selesai, `jedaSejak` = jeda yang sedang berjalan. */
 export function sisaJedaLatihan(jedaMs: number, jedaSejak: number | null, sekarang: number): number {
   const berjalan = jedaSejak === null ? 0 : Math.max(0, sekarang - jedaSejak);
@@ -175,13 +199,30 @@ export const skemaRingkasanLatihan = z.object({
 });
 export type RingkasanLatihan = z.infer<typeof skemaRingkasanLatihan>;
 
-export const skemaDaftarLatihan = z.object({ latihan: z.array(skemaKodeLatihan), ringkasan: skemaRingkasanLatihan.optional() });
+/** T-1 (P-T16): keadaan latihan tanpa kode di konsol; `hariIni` dan `tujuhHari` hanya untuk admin. */
+export const skemaUmumLatihan = z.object({
+  nyala: z.boolean(),
+  paket: z.object({ id: z.string(), nama: z.string(), siap: z.boolean() }).nullable(),
+  harianMaks: z.number().int().min(0),
+  aktifMaks: z.number().int().min(0),
+  hariIni: z.number().int().min(0).optional(),
+  tujuhHari: z.object({ mulai: z.number().int().min(0), selesai: z.number().int().min(0) }).optional(),
+});
+export type UmumLatihan = z.infer<typeof skemaUmumLatihan>;
+
+export const skemaDaftarLatihan = z.object({
+  latihan: z.array(skemaKodeLatihan),
+  ringkasan: skemaRingkasanLatihan.optional(),
+  umum: skemaUmumLatihan.optional(),
+});
+export const skemaJawabanUmum = z.object({ umum: skemaUmumLatihan });
 export type DaftarLatihan = z.infer<typeof skemaDaftarLatihan>;
 export const skemaJawabanLatihan = z.object({ latihan: skemaKodeLatihan });
 
 /** P-13: jawaban pemeriksaan kode untuk pemain. */
 export const skemaPeriksaLatihan = z.object({
   ada: z.literal(true),
+  umum: z.literal(true).optional(), // T-1 (P-T12)
   label: z.string(),
   paket: z.object({ nama: z.string(), jumlahKejadian: z.number().int().min(1) }),
   durasi: z.array(z.union([z.literal(5), z.literal(10)])),

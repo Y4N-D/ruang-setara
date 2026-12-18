@@ -1,0 +1,51 @@
+/* JS-28 T-1 (P-T30): dialog Cara bermain; ikut potongan dinamis CaraBermain (Catatan Build JS-28b). */
+.js-atur.js-lembar-lebar {
+  width: min(800px, 100%);
+  max-width: none;
+}
+.js-cara-kontrol {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px 16px;
+}
+@media (min-width: 536px) {
+  .js-cara-kontrol {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.js-cara dl {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+}
+.js-cara dl > div {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px;
+}
+.js-cara dt {
+  white-space: nowrap;
+}
+.js-cara dd {
+  margin: 0;
+}
+.js-cara kbd {
+  display: inline-block;
+  min-width: 14px;
+  padding: 0 4px;
+  border: 2px solid var(--js-ink);
+  background: var(--js-sun);
+  font: 13px/1.3 var(--js-huruf-judul);
+  font-size-adjust: var(--js-huruf-judul-sesuai);
+  text-align: center;
+}
+@media (min-width: 760px) and (min-height: 600px) {
+  .js-lembar-lebar .js-cara {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .js-lembar-lebar .js-cara-penuh {
+    grid-column: 1 / -1;
+  }
+}

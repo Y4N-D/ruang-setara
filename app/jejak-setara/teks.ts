@@ -13,7 +13,19 @@ export const TEKS = {
   serverBelum: "Server belum tersambung",
   tandaSiap: "✓",
   tandaBelum: "!",
+  // JS-28 T-1 (P-T2, P-T8; D-14 a, D-24 a): beranda.
+  beranda: {
+    pengantar: "Jelajahi kampung, periksa kejadian, dan pilih tindakan yang menghormati hak dan kewajiban.",
+    latihan: "Mulai latihan",
+    kompetitif: "Mode kompetitif",
+    cara: "Cara bermain",
+    tentang: "Tentang",
+    neraca: "Kembali ke Neraca Warga",
+    situsLain: "(situs lain)",
+  },
   kode: {
+    judul: "Mode kompetitif", // JS-28 T-1 (P-T27; D-18 a)
+    kembali: "Kembali", // JS-28 T-1 (P-T27)
     label: "Kode ruang",
     petunjuk: "Ketik 5 huruf atau angka dari layar guru.",
     tombol: "Masuk",
@@ -239,7 +251,27 @@ export const TEKS = {
   },
   // JS-28 (bagian "Teks yang tampil (final)"): galat latihan sendiri untuk pemain; dipakai server sejak JS-28a, layar
   // latihan menyusul di JS-28b.
+  // JS-28b (bagian "Teks yang tampil (final)") dan T-1 (P-T22 sampai P-T24).
   latihan: {
+    judul: "Latihan sendiri",
+    galatFormat: "Kode latihan berisi 6 huruf atau angka.",
+    menghubungkan: "Menghubungkan ke latihan…",
+    skor: "Skor {skor}",
+    menuJeda: "Jeda latihan",
+    menuAkhiri: "Akhiri latihan",
+    akhiriJudul: "Akhiri latihan?",
+    akhiriIsi: "Kejadian yang belum kamu jawab tidak dihitung. Rekap langsung tampil.",
+    akhiriYa: "Akhiri latihan",
+    akhiriTidak: "Lanjut berlatih",
+    jedaJudul: "Latihan dijeda",
+    jedaPemain: "Jam latihan berhenti.",
+    jedaPutus: "Latihan dijeda karena sambungan terputus.",
+    jedaSisa: "Sisa waktu jeda {waktu}",
+    jedaHabisKet: "Bila waktu jeda habis, latihan berakhir dan rekap tampil.",
+    lanjutkan: "Lanjutkan",
+    // T-1 (P-T22, P-T23; D-24 a)
+    menyiapkan: "Menyiapkan latihan…",
+    umumMati: "Latihan tanpa kode sedang tidak tersedia. Pakai kode latihan dari gurumu.",
     galat: {
       LATIHAN_TIDAK_ADA: "Kode latihan tidak ditemukan atau sudah tidak berlaku. Tanyakan kepada gurumu.",
       LATIHAN_BELUM_SIAP: "Latihan ini belum bisa dipakai. Beri tahu gurumu.",
@@ -249,7 +281,17 @@ export const TEKS = {
       LATIHAN_MATI: "Latihan sendiri sedang tidak tersedia. Coba lagi nanti.",
       LATIHAN_GAGAL: "Latihan gagal dimulai. Coba lagi.",
       LATIHAN_BERAKHIR: "Latihan ini sudah berakhir.",
+      LATIHAN_UMUM_MATI: "Latihan tanpa kode sedang tidak tersedia. Pakai kode latihan dari gurumu.", // T-1
+      LATIHAN_UMUM_PENUH: "Latihan tanpa kode sudah penuh hari ini. Coba lagi besok, atau pakai kode latihan dari gurumu.", // T-1
     },
+  },
+  // JS-28 (P-75): panel Privasi selama latihan; T-1 (P-T29) mengubah "Untuk apa".
+  privasiLatihan: {
+    disimpan: "Tidak ada. Nama, skor, dan jawabanmu tidak disimpan.",
+    untuk: "Rekap untukmu sendiri. Gurumu atau admin hanya melihat berapa kali latihan dipakai.",
+    melihat: "Hanya kamu, di layar ini.",
+    lama: "Rekap hilang saat halaman ditutup.",
+    tidak: "Foto, lokasi, obrolan, dan alamat IP. Nama lengkap juga tidak diminta.",
   },
   // JS-22 (P-8 sampai P-10): layar berhenti di HP pemain.
   berhenti: {
@@ -337,9 +379,21 @@ export const TEKS = {
     perangkatJudul: "Di perangkat ini",
     perangkat: "Hanya tanda masuk dan pengaturan di tab ini. Keduanya hilang saat tab ditutup.",
   },
+  // JS-14, diperluas JS-28 T-1 (P-T31; D-23 a).
   tentang: {
     judul: "Tentang",
-    isi: "Jejak Setara, bagian dari Ruang Setara.",
+    wilayah: "Isi tentang",
+    tujuanJudul: "Tujuan",
+    tujuan:
+      "Jejak Setara melatih siswa mengenali hak dan kewajiban warga negara dalam kejadian sehari-hari, lalu memilih tindakan yang adil. Permainan ini bagian dari Ruang Setara untuk Pendidikan Pancasila kelas IX.",
+    privasiJudul: "Privasi",
+    privasi:
+      "Jejak Setara tidak meminta nama lengkap, foto, atau lokasimu. Latihan tidak menyimpan nama, skor, atau jawaban. Di mode kompetitif, nama pemain, avatar, jawaban, dan skormu disimpan untuk gurumu paling lama 12 bulan.",
+    versiJudul: "Versi",
+    versi: "Versi {versi}",
+    kreditJudul: "Kredit",
+    tombolPrivasi: "Privasi",
+    tutup: "Tutup",
     kreditAset: "Aset visual digambar dengan kode oleh Claude (Anthropic) berdasarkan arahan dan persetujuan YAN.",
     kreditSuara: "Efek suara dibuat dengan kode oleh Claude (Anthropic) berdasarkan arahan dan persetujuan YAN.",
     kreditHuruf: "Huruf VT323, SIL Open Font License 1.1.",

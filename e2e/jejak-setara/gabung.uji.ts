@@ -94,6 +94,7 @@ test("layar Kode: format salah, kode tidak ada, keyboard saja, dan acak ulang na
   const catatan = await pantau(page, [/404 .*\/api\/publik\/ruang\/ZZZZZ/, /Failed to load resource.*404/]);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
+  await page.getByRole("button", { name: "Mode kompetitif" }).click(); // JS-28 T-1 (P-T1): "/" membuka beranda
   await expect(page.getByRole("status")).toHaveText("✓ Server siap");
   await fotoEmpat(page, "kode");
   const isian = page.getByLabel("Kode ruang");

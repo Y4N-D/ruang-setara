@@ -36,6 +36,7 @@ test("HP: privasi di layar Kode, Menu, Pengaturan, Tentang, pengaturan bertahan,
   });
   // P-15, P-16: kalimat privasi dan panel Privasi dengan fokus awal di judul.
   await page.goto("/");
+  await page.getByRole("button", { name: "Mode kompetitif" }).tap(); // JS-28 T-1 (P-T1): "/" membuka beranda
   await expect(page.getByText("Jejak Setara tidak meminta nama lengkap, foto, atau lokasimu.")).toBeVisible();
   await page.screenshot({ path: `${FOTO}/kode-privasi-731x411.png` });
   await page.getByRole("button", { name: "Privasi" }).tap();

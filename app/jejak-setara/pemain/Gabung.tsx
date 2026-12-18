@@ -37,6 +37,7 @@ export function LayarKode({
   saatKirim,
   saatPrivasi,
   saatMasukUlang,
+  saatKembali,
 }: {
   awal: string;
   memeriksa: boolean;
@@ -48,11 +49,13 @@ export function LayarKode({
   saatPrivasi?: () => void;
   /** JS-16b (P-13): membuka layar masuk dengan kode dari guru. */
   saatMasukUlang?: () => void;
+  /** JS-28 T-1 (P-T27): kembali ke beranda. */
+  saatKembali?: () => void;
 }) {
   const [nilai, setNilai] = useState(awal);
   const sah = POLA_KODE_RUANG.test(normalkanKode(nilai));
   return (
-    <Panel judul={TEKS.judul}>
+    <Panel judul={TEKS.kode.judul}>
       <form
         className="js-formulir"
         noValidate
@@ -86,11 +89,19 @@ export function LayarKode({
           {TEKS.kode.tombol}
         </button>
       </form>
-      {saatMasukUlang ? (
-        <button type="button" className="js-tombol" onClick={saatMasukUlang}>
-          {TEKS.kode.masukUlang}
-        </button>
-      ) : null}
+      {/* JS-28 T-1 (P-T27): "Masuk dengan kode dari guru" dan "Kembali" berdampingan, membungkus bila tidak muat. */}
+      <div className="js-baris-tombol-kode">
+        {saatMasukUlang ? (
+          <button type="button" className="js-tombol" onClick={saatMasukUlang}>
+            {TEKS.kode.masukUlang}
+          </button>
+        ) : null}
+        {saatKembali ? (
+          <button type="button" className="js-tombol" onClick={saatKembali}>
+            {TEKS.kode.kembali}
+          </button>
+        ) : null}
+      </div>
       {saatPrivasi ? <PemberitahuanSingkat saatBuka={saatPrivasi} /> : null}
       <PenandaServer />
     </Panel>
@@ -218,10 +229,13 @@ export function LayarAbsen({ galat, saatKirim }: { galat: string | null; saatKir
   );
 }
 
-export function LayarMenghubungkan() {
+/** JS-03; JS-28b: "Menghubungkan ke latihan…" saat menyambung ke sesi latihan sendiri. */
+export function LayarMenghubungkan({ latihan = false }: { latihan?: boolean }) {
   return (
-    <Panel judul={TEKS.judul}>
-      <p className="js-isi">{TEKS.menghubungkan}</p>
+    <Panel judul={latihan ? TEKS.latihan.judul : TEKS.judul}>
+      <p className="js-isi" role="status">
+        {latihan ? TEKS.latihan.menghubungkan : TEKS.menghubungkan}
+      </p>
     </Panel>
   );
 }

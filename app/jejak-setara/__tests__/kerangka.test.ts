@@ -7,8 +7,12 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import worker from "../../../server/jejak-setara/src/index";
 import { PROTOKOL_VERSI } from "../inti/protokol";
+import { VERSI_RILIS } from "../inti/versi";
+import { ALAMAT_NERACA_WARGA } from "../tautan-neraca-warga";
 import { TEKS } from "../teks";
+import { TEKS_CARA } from "../teks-cara";
 import { TEKS_KONSOL } from "../teks-konsol";
+import { TEKS_LATIHAN } from "../teks-latihan";
 
 const AKAR = new URL("../../../", import.meta.url);
 // Akhir baris dinormalkan, agar uji tetap lulus di salinan Windows.
@@ -160,7 +164,12 @@ describe("Teks dan halaman", () => {
         ...Object.keys(kunciJs18().pemain),
         ...Object.keys(kunciJs25().pemain),
         ...Object.keys(kunciJs27a().pemain),
-        "latihan", // JS-28 (diperiksa di describe JS-28a)
+        "latihan", // JS-28 (diperiksa di describe JS-28)
+        "privasiLatihan", // JS-28b (diperiksa di describe JS-28)
+        "beranda", // JS-28 T-1 (diperiksa di describe JS-28)
+        "kode.judul", // JS-28 T-1 (P-T27)
+        "kode.kembali", // JS-28 T-1 (P-T27)
+        ...KUNCI_TENTANG_T1, // JS-28 T-1 (P-T31; diperiksa di describe JS-28)
       ]),
     ).toEqual({
       judulTabPemain: "Jejak Setara",
@@ -446,7 +455,11 @@ describe("Teks dan halaman", () => {
     const datarPemain = ratakanTeks(TEKS);
     const datarKonsol = ratakanTeks(TEKS_KONSOL);
     const js16b = kunciJs16b();
-    for (const [k, t] of Object.entries(pemain)) expect(datarPemain[k], k).toBe(js16b.pemain[k] ?? t);
+    for (const [k, t] of Object.entries(pemain)) {
+      // JS-28 T-1 (P-T31): isi Tentang JS-14 diganti bagian Tujuan, Privasi, Versi, dan Kredit.
+      if (k === "tentang.isi") expect(datarPemain[k], k).toBeUndefined();
+      else expect(datarPemain[k], k).toBe(js16b.pemain[k] ?? t);
+    }
     for (const [k, t] of Object.entries({ ...konsol, ...ubah })) {
       // JS-16b: kunci yang dihapus tidak ada lagi; kunci yang diubah memakai teks JS-16b.
       if (js16b.hapus.includes(k)) expect(datarKonsol[k], k).toBeUndefined();
@@ -455,7 +468,9 @@ describe("Teks dan halaman", () => {
     // Kelompok baru JS-14 di layar pemain tidak memuat kunci di luar spesifikasi.
     for (const grup of ["menu", "suara", "pengaturan", "privasi", "tentang", "namaBebas", "ketik"]) {
       const ada = Object.keys(datarPemain).filter((k) => k.startsWith(`${grup}.`));
-      expect(ada.sort(), grup).toEqual(Object.keys(pemain).filter((k) => k.startsWith(`${grup}.`)).sort());
+      const harap = Object.keys(pemain).filter((k) => k.startsWith(`${grup}.`));
+      const t1 = grup === "tentang" ? [...KUNCI_TENTANG_T1] : [];
+      expect(ada.sort(), grup).toEqual([...harap.filter((k) => k !== "tentang.isi"), ...t1].sort());
     }
   });
 
@@ -737,12 +752,14 @@ describe("Token dan tajuk", () => {
         "KUNCI_TIKET": "lokal-kunci-tiket-bukan-rahasia",
         "RUANG_AKTIF_MAKS": "1000",
         "LATIHAN_HARIAN_MAKS": "1000",
-        "LATIHAN_AKTIF_MAKS": "1000"
+        "LATIHAN_AKTIF_MAKS": "1000",
+        "LATIHAN_UMUM_HARIAN_MAKS": "1000",
+        "LATIHAN_UMUM_AKTIF_MAKS": "1000"
       },
       "env": {
         "uji": {
           "name": "jejak-setara-uji",
-          "vars": { "LINGKUNGAN": "uji", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "12", "LATIHAN_HARIAN_MAKS": "30", "LATIHAN_AKTIF_MAKS": "10" },
+          "vars": { "LINGKUNGAN": "uji", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "12", "LATIHAN_HARIAN_MAKS": "30", "LATIHAN_AKTIF_MAKS": "10", "LATIHAN_UMUM_HARIAN_MAKS": "15", "LATIHAN_UMUM_AKTIF_MAKS": "5" },
           "limits": { "cpu_ms": 1000 },
           "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
           "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangJejak" }] },
@@ -756,7 +773,7 @@ describe("Token dan tajuk", () => {
         },
         "produksi": {
           "name": "jejak-setara",
-          "vars": { "LINGKUNGAN": "produksi", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "20", "LATIHAN_HARIAN_MAKS": "120", "LATIHAN_AKTIF_MAKS": "40" },
+          "vars": { "LINGKUNGAN": "produksi", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "20", "LATIHAN_HARIAN_MAKS": "120", "LATIHAN_AKTIF_MAKS": "40", "LATIHAN_UMUM_HARIAN_MAKS": "60", "LATIHAN_UMUM_AKTIF_MAKS": "20" },
           "limits": { "cpu_ms": 1000 },
           "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
           "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangJejak" }] },
@@ -1794,44 +1811,135 @@ describe("JS-27d: teks final (bagian Teks yang tampil (final) dan Tambahan T-1; 
   });
 });
 
-/**
- * JS-28a: teks final yang dibangun bagian a (galat latihan pemain yang dipakai server, dan seluruh teks konsol), dari
- * tabel "Teks yang tampil (final)" spesifikasi JS-28. Teks layar latihan pemain menyusul di JS-28b.
- */
-function kunciJs28(): { pemain: Record<string, string>; konsol: Record<string, string> } {
-  const isi = baca("docs/jejak-setara/specs/JS-28-mode-solo.md");
-  const bagian = isi.slice(isi.indexOf("## Teks yang tampil (final)"), isi.indexOf("\n## Data, protokol"));
-  const potong = (dari: string, sampai: string) => bagian.slice(bagian.indexOf(dari), sampai ? bagian.indexOf(sampai) : undefined);
-  const baris = (teks: string) => teks.split("\n").map((b) => /^\| `?([^`|]+?)`?(?: \(isian\))? \| (.+) \|$/.exec(b)).filter((m): m is RegExpExecArray => m !== null);
-  const pemain: Record<string, string> = {};
-  for (const m of baris(potong("**Galat latihan untuk pemain", "**Panel Privasi"))) {
-    if (/^LATIHAN_/.test(m[1])) pemain[`latihan.galat.${m[1]}`] = m[2];
-  }
-  const konsol: Record<string, string> = {};
-  for (const m of baris(potong("**Konsol (`teks-konsol.ts`)**", "**Galat konsol"))) {
-    if (m[1] === "Kunci") continue;
-    if (m[1] === "Kolom") {
-      const nama = ["kode", "label", "paket", "guru", "berlakuSampai", "hariIni", "tujuhHari", "status", "aksi"];
-      m[2].split(" · ").forEach((t, i) => (konsol[`latihan.kolom.${nama[i]}`] = t));
-    } else if (m[1] === "latihan.status") {
-      const [aktif, berakhir, dicabut] = m[2].split(" · ");
-      Object.assign(konsol, { "latihan.status.aktif": aktif, "latihan.status.berakhir": berakhir, "latihan.status.dicabut": dicabut });
-    } else konsol[m[1]] = m[2];
-  }
-  for (const m of baris(potong("**Galat konsol", ""))) if (m[1] !== "Kode") konsol[`latihan.galat.${m[1]}`] = m[2];
-  return { pemain, konsol };
+/** JS-28 T-1 (P-T31): kunci kelompok Tentang sesudah T-1 (isi JS-14 diganti bagian bersubjudul). */
+const KUNCI_TENTANG_T1 = [
+  "tentang.wilayah",
+  "tentang.tujuanJudul",
+  "tentang.tujuan",
+  "tentang.privasiJudul",
+  "tentang.privasi",
+  "tentang.versiJudul",
+  "tentang.versi",
+  "tentang.kreditJudul",
+  "tentang.tombolPrivasi",
+  "tentang.tutup",
+] as const;
+
+/** JS-28b T-1 (Catatan Build): teks QR konsol yang mengikuti jalur beranda, karena tautan "Latihan sendiri" dihapus. */
+const QR_ISI_T1 = 'Pindai untuk membuka latihan. Bisa juga lewat halaman Jejak Setara: ketuk "Mulai latihan", lalu "Punya kode dari guru?", dan ketik kodenya.';
+
+/** Baris tabel teks `| kunci | teks |` di potongan spesifikasi; tanda DRAF dibuang. */
+function barisTabel(teks: string): [string, string][] {
+  return teks
+    .split("\n")
+    .map((b) => /^\| `?([^`|]+?)`?(?: \(isian\))? \| (.+) \|$/.exec(b))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .map((m) => [m[1], m[2].replace(/^\*\*DRAF\*\* /, "")] as [string, string]);
 }
 
-describe("JS-28a: teks final (bagian Teks yang tampil (final); AC-13)", () => {
-  it("TEKS.latihan.galat dan TEKS_KONSOL.latihan memuat tepat teks spesifikasi JS-28", () => {
-    const { pemain, konsol } = kunciJs28();
-    expect(Object.keys(pemain)).toHaveLength(8);
-    expect(Object.keys(konsol)).toHaveLength(55);
-    const datarPemain = ratakanTeks(TEKS);
+/**
+ * JS-28: teks final dari tabel "Teks yang tampil (final)" spesifikasi JS-28 (JS-28a dan JS-28b) dan tabel "Teks yang
+ * tampil" Tambahan T-1. Teks pemain latihan dibaca dari TEKS.latihan dan TEKS_LATIHAN (potongan latihan).
+ */
+function kunciJs28(): { pemain: Record<string, string>; konsol: Record<string, string>; privasi: Record<string, string> } {
+  const isi = baca("docs/jejak-setara/specs/JS-28-mode-solo.md");
+  const bagian = isi.slice(isi.indexOf("## Teks yang tampil (final)"), isi.indexOf("\n## Data, protokol"));
+  const potong = (teks: string, dari: string, sampai: string) => teks.slice(teks.indexOf(dari), sampai ? teks.indexOf(sampai, teks.indexOf(dari)) : undefined);
+  const pemain: Record<string, string> = {};
+  for (const [k, t] of barisTabel(potong(bagian, "**Layar pemain (`teks.ts`)**", "**Galat latihan untuk pemain"))) {
+    if (k !== "Kunci" && k !== "kode.latihan") pemain[k] = t; // kode.latihan dihapus T-1 (P-T26)
+  }
+  for (const [k, t] of barisTabel(potong(bagian, "**Galat latihan untuk pemain", "**Panel Privasi"))) {
+    if (/^LATIHAN_/.test(k)) pemain[`latihan.galat.${k}`] = t;
+  }
+  const privasi: Record<string, string> = {};
+  for (const [k, t] of barisTabel(potong(bagian, "**Panel Privasi", "**Konsol"))) if (k !== "Bagian") privasi[k] = t.replace(/ \(sudah ada\)$/, "");
+  const konsol: Record<string, string> = {};
+  for (const [k, t] of barisTabel(potong(bagian, "**Konsol (`teks-konsol.ts`)**", "**Galat konsol"))) {
+    if (k === "Kunci") continue;
+    if (k === "Kolom") {
+      const nama = ["kode", "label", "paket", "guru", "berlakuSampai", "hariIni", "tujuhHari", "status", "aksi"];
+      t.split(" · ").forEach((x, i) => (konsol[`latihan.kolom.${nama[i]}`] = x));
+    } else if (k === "latihan.status") {
+      const [aktif, berakhir, dicabut] = t.split(" · ");
+      Object.assign(konsol, { "latihan.status.aktif": aktif, "latihan.status.berakhir": berakhir, "latihan.status.dicabut": dicabut });
+    } else konsol[k] = t;
+  }
+  for (const [k, t] of barisTabel(potong(bagian, "**Galat konsol", ""))) if (k !== "Kode") konsol[`latihan.galat.${k}`] = t;
+  // Tambahan T-1.
+  const t1 = isi.slice(isi.indexOf("## Tambahan T-1"));
+  const teksT1 = potong(t1, "### Teks yang tampil", "### Data, API");
+  for (const [k, t] of barisTabel(potong(teksT1, "**Layar pemain (`teks.ts`)**", "**Cara bermain"))) {
+    if (k === "Kunci" || k === "kode.latihan (P-60)") continue;
+    if (k === "beranda.situsLain") pemain[k] = "(situs lain)";
+    else pemain[k] = t;
+  }
+  const untuk = /\| `privasiLatihan\.untuk` \(diubah\) \| (.+) \|/.exec(teksT1);
+  if (untuk) privasi["Untuk apa"] = untuk[1];
+  for (const [k, t] of barisTabel(potong(teksT1, "**Konsol (`teks-konsol.ts`", ""))) if (k !== "Kunci") konsol[k] = t;
+  // Baris dua kunci "`latihan.umumNyala` · `latihan.umumMatiStatus` | Nyala · Mati".
+  const status = /\| `latihan\.umumNyala` · `latihan\.umumMatiStatus` \| (.+) · (.+) \|/.exec(teksT1);
+  if (status) Object.assign(konsol, { "latihan.umumNyala": status[1], "latihan.umumMatiStatus": status[2] });
+  konsol["latihan.qrIsi"] = QR_ISI_T1;
+  return { pemain, konsol, privasi };
+}
+
+describe("JS-28: teks final JS-28a, JS-28b, dan Tambahan T-1 (AC-13, AC-17 sampai AC-19, AC-26, AC-33)", () => {
+  it("TEKS, TEKS_LATIHAN, dan TEKS_KONSOL memuat tepat teks spesifikasi JS-28 dan T-1", () => {
+    const { pemain, konsol, privasi } = kunciJs28();
+    expect(Object.keys(pemain).filter((k) => k.startsWith("latihan.galat."))).toHaveLength(10);
+    expect(Object.keys(konsol).length).toBeGreaterThan(70);
+    const datarPemain = { ...ratakanTeks(TEKS), ...ratakanTeks({ latihan: TEKS_LATIHAN }) };
     const datarKonsol = ratakanTeks(TEKS_KONSOL);
-    expect(Object.keys(datarPemain).filter((k) => k.startsWith("latihan.")).sort()).toEqual(Object.keys(pemain).sort());
-    expect(Object.keys(datarKonsol).filter((k) => k.startsWith("latihan.") || k === "menu.latihan").sort()).toEqual(Object.keys(konsol).sort());
     for (const [k, t] of Object.entries(pemain)) expect(datarPemain[k], k).toBe(t);
     for (const [k, t] of Object.entries(konsol)) expect(datarKonsol[k], k).toBe(t);
+    // Tidak ada teks latihan atau beranda di luar spesifikasi.
+    const harap = Object.keys(pemain).filter((k) => k.startsWith("latihan.") || k.startsWith("beranda."));
+    expect(Object.keys(datarPemain).filter((k) => k.startsWith("latihan.") || k.startsWith("beranda.")).sort()).toEqual(harap.sort());
+    expect(Object.keys(datarKonsol).filter((k) => k.startsWith("latihan.") || k === "menu.latihan").sort()).toEqual(Object.keys(konsol).sort());
+    expect(datarPemain["kode.latihan"]).toBeUndefined();
+    // Panel Privasi latihan (P-75, T-1 P-T29): lima butir; "Di perangkat ini" memakai teks privasi yang sudah ada.
+    const P = TEKS.privasiLatihan;
+    expect({ disimpan: P.disimpan, untuk: P.untuk, melihat: P.melihat, lama: P.lama, tidak: P.tidak }).toEqual({
+      disimpan: privasi["Yang disimpan"],
+      untuk: privasi["Untuk apa"],
+      melihat: privasi["Siapa yang melihat"],
+      lama: privasi["Berapa lama"],
+      tidak: privasi["Yang tidak disimpan"],
+    });
+    expect(TEKS.privasi.perangkat).toBe(privasi["Di perangkat ini"]);
+  });
+
+  it("T-1: Cara bermain dan Tentang sesuai tabel; versi sama dengan catatan rilis terbaru; alamat Neraca Warga di satu konstanta", () => {
+    const t1 = baca("docs/jejak-setara/specs/JS-28-mode-solo.md").slice(baca("docs/jejak-setara/specs/JS-28-mode-solo.md").indexOf("## Tambahan T-1"));
+    const cara = Object.fromEntries(barisTabel(t1.slice(t1.indexOf("**Cara bermain ("), t1.indexOf("**Tentang ("))));
+    expect(TEKS_CARA.judul).toBe(cara.Judul);
+    expect(TEKS_CARA.tujuan).toBe(cara.Tujuan);
+    expect(TEKS_CARA.periksa).toBe(cara.Periksa);
+    expect(TEKS_CARA.skill).toBe(cara["Skill dan kotak bantuan"]);
+    expect(TEKS_CARA.peta).toBe(cara.Peta);
+    expect(`${TEKS_CARA.modeLatihan} ${TEKS_CARA.modeKompetitif}`).toBe(cara["Latihan dan mode kompetitif"]);
+    expect(`1. ${TEKS_CARA.langkah[0]} 2. ${TEKS_CARA.langkah[1]} ${TEKS_CARA.langkahKunci}`).toBe(cara["Dua langkah menjawab"]);
+    expect(`Jempol kiri: ${TEKS_CARA.hp[0].isi.charAt(0).toLowerCase()}${TEKS_CARA.hp[0].isi.slice(1)} Jempol kanan: ${TEKS_CARA.hp[1].isi.charAt(0).toLowerCase()}${TEKS_CARA.hp[1].isi.slice(1)}`).toBe(cara["Kontrol: Di HP (posisi mendatar)"]);
+    expect(TEKS_CARA.wilayah).toBe(cara["Label wilayah isi"]);
+    const tentang = Object.fromEntries(barisTabel(t1.slice(t1.indexOf("**Tentang ("), t1.indexOf("**Konsol (`teks-konsol.ts`"))));
+    expect(TEKS.tentang.tujuan).toBe(tentang.Tujuan);
+    expect(TEKS.tentang.privasi).toBe(tentang.Privasi);
+    expect(TEKS.tentang.versi).toBe(tentang.Versi);
+    expect(TEKS.tentang.wilayah).toBe(tentang["Label wilayah isi"]);
+    const rilis = readdirSync(new URL("docs/jejak-setara/rilis/", AKAR))
+      .map((f) => /^v(\d+)\.(\d+)(?:\.(\d+))?\.md$/.exec(f))
+      .filter((m): m is RegExpExecArray => m !== null)
+      .sort((a, b) => Number(b[1]) - Number(a[1]) || Number(b[2]) - Number(a[2]) || Number(b[3] ?? 0) - Number(a[3] ?? 0))[0];
+    expect(VERSI_RILIS).toBe(`${rilis[1]}.${rilis[2]}${rilis[3] ? `.${rilis[3]}` : ""}`);
+    expect(ALAMAT_NERACA_WARGA).toBe("https://y4n-d.github.io/neraca-warga/");
+    // Alamat Neraca Warga hanya ditulis di satu konstanta (P-T8).
+    const kode = ["pemain", "admin", "bersama", "inti"].flatMap((d) =>
+      readdirSync(new URL(`app/jejak-setara/${d}/`, AKAR), { recursive: true })
+        .map(String)
+        .filter((f) => /\.(ts|tsx)$/.test(f))
+        .map((f) => baca(`app/jejak-setara/${d}/${f.replaceAll("\\", "/")}`)),
+    );
+    expect(kode.filter((x) => x.includes("github.io/neraca-warga"))).toHaveLength(0);
   });
 });

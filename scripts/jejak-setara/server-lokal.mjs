@@ -5,8 +5,10 @@
 // (spesifikasi JS-05 semai tambahan, Revisi 1, P-17a; Permintaan A-18).
 //   node scripts/jejak-setara/server-lokal.mjs --port 4320 [--tanpa-build] [--keadaan <folder>] [--pakai-ulang] [--tanpa-semai]
 // --tanpa-semai: D1 lokal tanpa bank awal, untuk menguji ruang coba tanpa kejadian (JS-08, P-5).
+// --var NAMA=NILAI (boleh berulang; JS-28 T-1): nilai variabel Worker sementara untuk server ini, ditulis ke
+// dist-jejak/worker/.dev.vars dan dihapus saat server berhenti. Berkas itu ada di folder build, bukan di repositori.
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,6 +31,11 @@ function jalankan(bin, args) {
 }
 
 if (!argumen.includes("--tanpa-build")) jalankan(vite, ["build", "--config", "vite.jejak.config.ts"]);
+// JS-28 T-1: variabel sementara; tanpa --var, berkas sisa run sebelumnya dihapus agar nilai wrangler.jsonc berlaku.
+const devVars = join(akar, "dist-jejak", "worker", ".dev.vars");
+const vars = argumen.flatMap((a, i) => (a === "--var" && argumen[i + 1] && /^[A-Z_]+=[^\n]*$/.test(argumen[i + 1]) ? [argumen[i + 1]] : []));
+if (vars.length > 0) writeFileSync(devVars, vars.join("\n") + "\n");
+else rmSync(devVars, { force: true });
 if (!argumen.includes("--pakai-ulang")) rmSync(keadaan, { recursive: true, force: true });
 mkdirSync(keadaan, { recursive: true });
 jalankan(wrangler, ["d1", "migrations", "apply", "jejak-setara-lokal", "--local", "--persist-to", keadaan, "--config", "server/jejak-setara/wrangler.jsonc"]);
@@ -41,6 +48,7 @@ const anak = spawn(process.execPath, [vite, "preview", "--config", "vite.jejak.c
   env: { ...env, JEJAK_KEADAAN: keadaan },
 });
 const berhenti = () => anak.kill("SIGTERM");
+if (vars.length > 0) anak.on("exit", () => rmSync(devVars, { force: true }));
 process.on("SIGTERM", berhenti);
 process.on("SIGINT", berhenti);
 anak.on("exit", (kode) => process.exit(kode ?? 0));

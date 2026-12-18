@@ -23,12 +23,14 @@
     "KUNCI_TIKET": "lokal-kunci-tiket-bukan-rahasia",
     "RUANG_AKTIF_MAKS": "1000",
     "LATIHAN_HARIAN_MAKS": "1000",
-    "LATIHAN_AKTIF_MAKS": "1000"
+    "LATIHAN_AKTIF_MAKS": "1000",
+    "LATIHAN_UMUM_HARIAN_MAKS": "1000",
+    "LATIHAN_UMUM_AKTIF_MAKS": "1000"
   },
   "env": {
     "uji": {
       "name": "jejak-setara-uji",
-      "vars": { "LINGKUNGAN": "uji", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "12", "LATIHAN_HARIAN_MAKS": "30", "LATIHAN_AKTIF_MAKS": "10" },
+      "vars": { "LINGKUNGAN": "uji", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "12", "LATIHAN_HARIAN_MAKS": "30", "LATIHAN_AKTIF_MAKS": "10", "LATIHAN_UMUM_HARIAN_MAKS": "15", "LATIHAN_UMUM_AKTIF_MAKS": "5" },
       "limits": { "cpu_ms": 1000 },
       "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
       "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangJejak" }] },
@@ -42,7 +44,7 @@
     },
     "produksi": {
       "name": "jejak-setara",
-      "vars": { "LINGKUNGAN": "produksi", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "20", "LATIHAN_HARIAN_MAKS": "120", "LATIHAN_AKTIF_MAKS": "40" },
+      "vars": { "LINGKUNGAN": "produksi", "ITERASI_SANDI": "100000", "RUANG_AKTIF_MAKS": "20", "LATIHAN_HARIAN_MAKS": "120", "LATIHAN_AKTIF_MAKS": "40", "LATIHAN_UMUM_HARIAN_MAKS": "60", "LATIHAN_UMUM_AKTIF_MAKS": "20" },
       "limits": { "cpu_ms": 1000 },
       "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
       "durable_objects": { "bindings": [{ "name": "RUANG", "class_name": "RuangJejak" }] },

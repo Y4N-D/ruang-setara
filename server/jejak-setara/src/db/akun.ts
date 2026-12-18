@@ -193,7 +193,7 @@ export interface CatatanAudit {
   id: string;
   /** Pelaku; null untuk admin awal. */
   penggunaId: string | null;
-  aksi: "admin_awal" | "akun.buat" | "akun.ubah" | "akun.atur_ulang_sandi" | "sandi.ganti";
+  aksi: "admin_awal" | "akun.buat" | "akun.ubah" | "akun.atur_ulang_sandi" | "sandi.ganti" | "latihan.umum_nyala" | "latihan.umum_paket" | "latihan.umum_mati";
   sasaran: string;
   rincian: Record<string, unknown>;
   waktu: number;

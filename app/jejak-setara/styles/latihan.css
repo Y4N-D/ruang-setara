@@ -1,0 +1,96 @@
+/* JS-28b: layar kode latihan, layar masuk latihan, dan rekap latihan; ikut potongan dinamis LayarLatihan (P-76). */
+/* JS-28b (P-61, P-63; Design System 3.3) dan T-1 (P-T22, P-T23): layar kode latihan dan layar masuk latihan. */
+.js-pita-info {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--js-mist);
+  color: var(--js-ink);
+  font-size: 17px;
+}
+.js-masuk-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.js-tautan-tombol {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--js-ink);
+  font: 17px/1.2 var(--js-huruf-teks);
+  font-size-adjust: var(--js-huruf-teks-sesuai);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.js-tautan-tombol:focus-visible {
+  outline: 4px solid var(--js-sun);
+  outline-offset: 2px;
+  background: var(--js-sun);
+}
+.js-masuk-info p {
+  margin: 0;
+  font-size: 17px;
+}
+.js-masuk-paket {
+  font-family: var(--js-huruf-judul);
+  font-size-adjust: var(--js-huruf-judul-sesuai);
+  font-size: 14px;
+}
+.js-masuk-lama {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.js-masuk-lama .js-pilihan {
+  padding: 8px 6px;
+  font-size: 18px;
+  white-space: nowrap;
+  text-align: center;
+}
+.js-masuk-privasi {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 4px solid var(--js-sun);
+  background: var(--js-white);
+  font-size: 15px;
+}
+@media (max-height: 500px) {
+  .js-masuk-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .js-masuk-privasi {
+    font-size: 13px;
+  }
+}
+
+/* JS-28b (P-71; Design System 10 "Rekap latihan"). */
+.js-rekap-latihan .js-skor-akhir .js-rekap-ringkas {
+  font-family: var(--js-huruf-teks);
+  font-size-adjust: var(--js-huruf-teks-sesuai);
+  font-size: 18px;
+}
+.js-rekap-belum-daftar {
+  margin: 8px 0 0;
+  padding-left: 28px;
+  columns: 2 180px;
+  column-gap: 24px;
+  font-size: 18px;
+}
+.js-rekap-belum p {
+  margin: 0;
+}
+.js-rekap-latihan-tombol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.js-rekap-latihan-tombol .js-tombol-utama {
+  flex: 1 1 200px;
+}

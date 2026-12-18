@@ -124,6 +124,9 @@ test("halaman Latihan: buat kode, salin tautan, QR, hitungan dua sesi, cabut, da
   await expect(g).toHaveURL(/#\/latihan$/);
   await expect(g.getByText("Bagikan kode atau tautan latihan kepada siswa", { exact: false })).toBeVisible();
   await expect(g.getByText("Belum ada kode latihan.")).toBeVisible();
+  // T-1 (P-T19, AC-31): guru hanya melihat satu baris keadaan latihan tanpa kode, tanpa tombol.
+  await expect(g.locator(".js-latihan-umum-guru")).toHaveText("Latihan tanpa kode sedang mati.");
+  await expect(g.getByRole("button", { name: "Nyalakan" })).toHaveCount(0);
   await g.screenshot({ path: `${FOTO}/konsol-latihan-kosong-1280x720.png` });
 
   // Dialog kode baru (P-52): galat isian, penghitung, paket, Berlaku 7 terpilih.
@@ -209,6 +212,14 @@ test("halaman Latihan: buat kode, salin tautan, QR, hitungan dua sesi, cabut, da
   // Admin: kolom Guru dan ringkasan 30 hari (P-56).
   const a = await masuk(browser, akun.admin.email, akun.admin.sandi, null);
   await a.goto("/admin/#/latihan");
+  // T-1 (P-T19, AC-31): kotak latihan tanpa kode, mati, dengan paket siap terpilih; menyalakan lalu guru melihat paketnya.
+  const umum = a.getByRole("region", { name: "Latihan tanpa kode" });
+  await expect(umum.getByText("Mati", { exact: true })).toBeVisible();
+  await expect(umum.getByLabel("Paket", { exact: true })).toHaveValue(PAKET_INTI);
+  await umum.getByRole("button", { name: "Nyalakan" }).click();
+  await expect(a.getByText("Latihan tanpa kode dinyalakan.")).toBeVisible();
+  await g.reload();
+  await expect(g.locator(".js-latihan-umum-guru")).toHaveText("Latihan tanpa kode sedang nyala dengan paket Paket inti 16.");
   await expect(a.getByRole("columnheader", { name: "Guru" })).toBeVisible();
   await expect(a.getByRole("row").filter({ hasText: kode })).toContainText("Bu Sari");
   const ringkasan = a.getByRole("region", { name: "Pemakaian latihan 30 hari" });

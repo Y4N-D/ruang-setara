@@ -1944,6 +1944,55 @@
 .js-latihan-ringkasan p {
   margin: 0;
 }
+/* JS-28 T-1 (P-T19): kotak latihan tanpa kode, bergaya kotak ringkasan admin. */
+.js-latihan-umum {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--js-sky-d);
+  background: var(--js-cream);
+  color: var(--js-ink);
+  max-width: 880px;
+}
+.js-latihan-umum-kepala {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.js-latihan-umum h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.js-latihan-umum p {
+  margin: 8px 0;
+}
+.js-latihan-umum-baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.js-latihan-umum-baris .js-konsol-kolom {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.js-latihan-umum ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.js-latihan-umum-peringatan {
+  padding: 6px 10px;
+  background: var(--js-mango);
+  color: var(--js-ink);
+}
+.js-latihan-umum-guru {
+  max-width: 70ch;
+  margin: 12px 0;
+  padding: 8px 12px;
+  border-left: 4px solid var(--js-sky-d);
+  background: var(--js-cream);
+  color: var(--js-ink);
+}
 .js-latihan-label {
   position: relative;
 }

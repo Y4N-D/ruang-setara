@@ -369,3 +369,168 @@ describe.skipIf(!sqlite)("JS-28: ringkasan admin dan pembersihan harian (P-11, P
     expect(d1.basis.prepare("SELECT ditutup_pada IS NOT NULL AS tutup FROM latihan_sesi").all()).toEqual([{ tutup: 1 }]);
   });
 });
+
+// -------------------------------------------------------------------------------------------
+// JS-28 T-1: latihan tanpa kode (P-T10 sampai P-T21; AC-30 sampai AC-32).
+
+const UMUM = { LATIHAN_UMUM_HARIAN_MAKS: "15", LATIHAN_UMUM_AKTIF_MAKS: "5" };
+const nyalakan = (env: Env, cookie: string, paketId = "p-1") => minta(env, "PUT", "/api/latihan/umum", { paketId }, cookie);
+const mulaiUmum = (env: Env, isi: unknown = { durasiMenit: 5, avatar: 2 }) => minta(env, "POST", "/api/publik/latihan/umum/mulai", isi);
+type UmumJson = { nyala: boolean; paket: { id: string; nama: string; siap: boolean } | null; harianMaks: number; aktifMaks: number; hariIni?: number; tujuhHari?: { mulai: number; selesai: number } };
+const daftar = async (env: Env, cookie: string) => (await (await minta(env, "GET", "/api/latihan", undefined, cookie)).json()) as { latihan: KodeJson[]; umum: UmumJson };
+
+describe.skipIf(!sqlite)("JS-28 T-1: latihan tanpa kode di konsol (P-T10, P-T11, P-T16 sampai P-T19; AC-31)", () => {
+  it("admin menyalakan, mengganti paket, dan mematikan; baris tanpa kode tersembunyi dan tidak bisa dicabut; log audit berisi id paket", async () => {
+    const { d1, env } = lingkungan({ LATIHAN_HARIAN_MAKS: "120", LATIHAN_AKTIF_MAKS: "40", LATIHAN_UMUM_HARIAN_MAKS: "60", LATIHAN_UMUM_AKTIF_MAKS: "20" });
+    const c = await admin(env);
+    expect((await daftar(env, c)).umum).toEqual({ nyala: false, paket: null, harianMaks: 60, aktifMaks: 20, hariIni: 0, tujuhHari: { mulai: 0, selesai: 0 } });
+    // Tanpa CSRF, paket belum siap, dan paket tidak ada.
+    expect((await minta(env, "PUT", "/api/latihan/umum", { paketId: "p-1" }, c, { "X-Jejak": "" })).status).toBe(403);
+    const belum = await nyalakan(env, c, "p-2");
+    expect(belum.status).toBe(409);
+    expect((await galat(belum)).kode).toBe("PAKET_BELUM_SIAP");
+    expect((await nyalakan(env, c, "tidak-ada")).status).toBe(400);
+    expect((await minta(env, "GET", "/api/latihan/umum", undefined, c)).status).toBe(405);
+    const j = await nyalakan(env, c);
+    expect(j.status).toBe(200);
+    expect(((await j.json()) as { umum: UmumJson }).umum).toMatchObject({ nyala: true, paket: { id: "p-1", nama: "Paket inti kelas IX", siap: true } });
+    const baris = d1.basis.prepare("SELECT id, kode, label, paket_id, batas_harian, berlaku_sampai - dibuat_pada AS masa, dicabut_pada FROM latihan").all() as Record<string, unknown>[];
+    expect(baris).toHaveLength(1);
+    expect(baris[0]).toMatchObject({ label: "Latihan tanpa kode", paket_id: "p-1", batas_harian: 60, masa: 100 * 365 * HARI, dicabut_pada: null });
+    expect(String(baris[0].kode)).toMatch(POLA_KODE_LATIHAN);
+    expect(JSON.parse(String((d1.basis.prepare("SELECT nilai_json FROM pengaturan WHERE kunci = 'latihan_umum'").get() as { nilai_json: string }).nilai_json))).toEqual({ latihanId: baris[0].id, nyala: true });
+    // P-T11: tidak tampil di tabel kode, tidak bisa dicabut, dan kodenya ditolak di jalur kode.
+    expect((await daftar(env, c)).latihan).toEqual([]);
+    expect((await minta(env, "POST", `/api/latihan/${String(baris[0].id)}/cabut`, {}, c)).status).toBe(404);
+    expect((await minta(env, "GET", `/api/publik/latihan/${String(baris[0].kode)}`)).status).toBe(404);
+    expect((await mulai(env, String(baris[0].kode))).status).toBe(404);
+    // Mengganti paket mengubah baris yang sama; nyala lagi tanpa log bila sudah nyala dan paketnya sama.
+    d1.basis.exec("INSERT INTO paket (id, nama, aktif) VALUES ('p-3', 'Paket kedua', 1)");
+    d1.basis.exec("INSERT INTO paket_kejadian (paket_id, kejadian_id, urutan) VALUES ('p-3', 'k-0', 1)");
+    expect((await nyalakan(env, c, "p-3")).status).toBe(200);
+    expect((await nyalakan(env, c, "p-3")).status).toBe(200);
+    expect(d1.basis.prepare("SELECT COUNT(*) AS n, MAX(paket_id) AS p FROM latihan").get()).toEqual({ n: 1, p: "p-3" });
+    // Mematikan dua kali hanya menulis satu log; menyalakan lagi memakai baris yang sama.
+    for (let i = 0; i < 2; i++) {
+      const m = await minta(env, "POST", "/api/latihan/umum/matikan", {}, c);
+      expect(m.status).toBe(200);
+      expect(((await m.json()) as { umum: UmumJson }).umum.nyala).toBe(false);
+    }
+    expect((await nyalakan(env, c, "p-1")).status).toBe(200);
+    expect(d1.basis.prepare("SELECT COUNT(*) AS n FROM latihan").get()).toEqual({ n: 1 });
+    const log = d1.basis.prepare("SELECT aksi, rincian_json FROM log_audit WHERE aksi LIKE 'latihan.%' ORDER BY rowid").all() as { aksi: string; rincian_json: string }[];
+    expect(log.map((x) => [x.aksi, JSON.parse(x.rincian_json)])).toEqual([
+      ["latihan.umum_nyala", { paketId: "p-1" }],
+      ["latihan.umum_paket", { paketId: "p-3" }],
+      ["latihan.umum_mati", { paketId: "p-3" }],
+      ["latihan.umum_paket", { paketId: "p-1" }],
+      ["latihan.umum_nyala", { paketId: "p-1" }],
+    ]);
+  });
+
+  it("guru hanya membaca keadaan tanpa hitungan; PUT dan matikan dari guru 403; batas server 0 menolak menyalakan", async () => {
+    const { env } = lingkungan(UMUM);
+    const c = await admin(env);
+    const g = await guru(env, c, "sari@sekolah.sch.id", "Bu Sari");
+    expect((await daftar(env, g)).umum).toEqual({ nyala: false, paket: null, harianMaks: 15, aktifMaks: 5 });
+    expect((await nyalakan(env, g)).status).toBe(403);
+    expect((await minta(env, "POST", "/api/latihan/umum/matikan", {}, g)).status).toBe(403);
+    expect((await nyalakan(env, c)).status).toBe(200);
+    expect((await daftar(env, g)).umum).toEqual({ nyala: true, paket: { id: "p-1", nama: "Paket inti kelas IX", siap: true }, harianMaks: 15, aktifMaks: 5 });
+    const nol = await nyalakan({ ...env, LATIHAN_UMUM_HARIAN_MAKS: "0" } as Env, c);
+    expect(nol.status).toBe(409);
+    expect(await galat(nol)).toEqual({ kode: "LATIHAN_UMUM_TIDAK_BISA", pesan: "Batas latihan tanpa kode di server bernilai 0, jadi latihan tanpa kode tidak bisa dinyalakan." });
+    // Nilai di atas batas lingkungan dijepit (P-T14), dan variabel kosong berarti 0.
+    expect((await daftar({ ...env, LATIHAN_HARIAN_MAKS: "8", LATIHAN_UMUM_HARIAN_MAKS: "50" } as Env, c)).umum.harianMaks).toBe(8);
+    expect((await daftar({ ...env, LATIHAN_UMUM_HARIAN_MAKS: undefined } as Env, c)).umum.harianMaks).toBe(0);
+  });
+});
+
+describe.skipIf(!sqlite)("JS-28 T-1: memeriksa dan memulai latihan tanpa kode (P-T12 sampai P-T15; AC-30)", () => {
+  it("periksa dan mulai: mati 404, harian 0 503, belum siap 409, nyala 200; Durable Object memakai baris tanpa kode", async () => {
+    const { d1, env, inisialisasi } = lingkungan(UMUM);
+    const c = await admin(env);
+    const mati = await minta(env, "GET", "/api/publik/latihan/umum");
+    expect(mati.status).toBe(404);
+    expect(await galat(mati)).toEqual({ kode: "LATIHAN_UMUM_MATI", pesan: "Latihan tanpa kode sedang tidak tersedia. Pakai kode latihan dari gurumu." });
+    expect((await mulaiUmum(env)).status).toBe(404);
+    expect((await nyalakan(env, c)).status).toBe(200);
+    const j = await minta(env, "GET", "/api/publik/latihan/umum");
+    expect(j.status).toBe(200);
+    expect(await j.json()).toEqual({ ada: true, umum: true, label: "", paket: { nama: "Paket inti kelas IX", jumlahKejadian: 2 }, durasi: [5, 10] });
+    expect((await galat(await minta({ ...env, LATIHAN_HARIAN_MAKS: "0" } as Env, "GET", "/api/publik/latihan/umum"))).kode).toBe("LATIHAN_MATI");
+    expect((await galat(await minta({ ...env, LATIHAN_UMUM_HARIAN_MAKS: "0" } as Env, "GET", "/api/publik/latihan/umum"))).kode).toBe("LATIHAN_UMUM_MATI");
+    expect((await minta(env, "POST", "/api/publik/latihan/umum/mulai", { durasiMenit: 5, avatar: 1 }, undefined, { Origin: "https://contoh.test" })).status).toBe(403);
+    const m = await mulaiUmum(env, { durasiMenit: 10, avatar: 4 });
+    expect(m.status).toBe(201);
+    const { sesiId } = (await m.json()) as { sesiId: string };
+    const idUmum = (d1.basis.prepare("SELECT id FROM latihan").get() as { id: string }).id;
+    expect((inisialisasi[0] as { latihan: unknown }).latihan).toEqual({ sesiId, latihanId: idUmum, judulPaket: "Paket inti kelas IX", avatar: 4 });
+    expect(Object.keys(d1.basis.prepare("SELECT * FROM latihan_sesi").get() as object).sort()).toEqual(["dibuat_pada", "ditutup_pada", "do_id", "durasi_menit", "hari", "id", "latihan_id", "pemakaian_json", "selesai_pada"]);
+    d1.basis.exec("UPDATE rujukan SET status = 'belum'");
+    expect((await galat(await minta(env, "GET", "/api/publik/latihan/umum"))).kode).toBe("LATIHAN_BELUM_SIAP");
+    expect((await daftar(env, c)).umum.paket?.siap).toBe(false);
+    d1.basis.exec("UPDATE rujukan SET status = 'terverifikasi'");
+    expect((await minta(env, "POST", "/api/latihan/umum/matikan", {}, c)).status).toBe(200);
+    expect((await galat(await mulaiUmum(env))).kode).toBe("LATIHAN_UMUM_MATI");
+    // DARURAT: rute tanpa kode ikut dijawab 503.
+    expect((await minta({ ...env, DARURAT: "1" } as Env, "GET", "/api/publik/latihan/umum")).status).toBe(503);
+  });
+
+  it("pembagian kuota: tanpa kode berhenti di batasnya, sedangkan kode guru tetap bisa memakai sisa batas lingkungan", async () => {
+    // Harian: lingkungan 4, tanpa kode 2.
+    const a = lingkungan({ LATIHAN_HARIAN_MAKS: "4", LATIHAN_AKTIF_MAKS: "40", LATIHAN_UMUM_HARIAN_MAKS: "2", LATIHAN_UMUM_AKTIF_MAKS: "20" });
+    const ca = await admin(a.env);
+    expect((await nyalakan(a.env, ca)).status).toBe(200);
+    const ka = await buatKode(a.env, ca);
+    for (let i = 0; i < 2; i++) expect((await mulaiUmum(a.env)).status).toBe(201);
+    const pa = await mulaiUmum(a.env);
+    expect(pa.status).toBe(503);
+    expect(await galat(pa)).toEqual({ kode: "LATIHAN_UMUM_PENUH", pesan: "Latihan tanpa kode sudah penuh hari ini. Coba lagi besok, atau pakai kode latihan dari gurumu." });
+    for (let i = 0; i < 2; i++) expect((await mulai(a.env, ka.kode)).status).toBe(201);
+    expect((await galat(await mulai(a.env, ka.kode))).kode).toBe("LATIHAN_PENUH");
+    expect((await galat(await mulaiUmum(a.env))).kode).toBe("LATIHAN_PENUH");
+    // Serentak: lingkungan 4, tanpa kode 2; sesi yang ditutup tidak dihitung serentak.
+    const b = lingkungan({ LATIHAN_HARIAN_MAKS: "100", LATIHAN_AKTIF_MAKS: "4", LATIHAN_UMUM_HARIAN_MAKS: "100", LATIHAN_UMUM_AKTIF_MAKS: "2" });
+    const cb = await admin(b.env);
+    expect((await nyalakan(b.env, cb)).status).toBe(200);
+    const kb = await buatKode(b.env, cb);
+    for (let i = 0; i < 2; i++) expect((await mulaiUmum(b.env)).status).toBe(201);
+    expect((await galat(await mulaiUmum(b.env))).kode).toBe("LATIHAN_SIBUK");
+    for (let i = 0; i < 2; i++) expect((await mulai(b.env, kb.kode)).status).toBe(201);
+    expect((await galat(await mulai(b.env, kb.kode))).kode).toBe("LATIHAN_SIBUK");
+    b.d1.basis.exec("UPDATE latihan_sesi SET ditutup_pada = 1 WHERE rowid = 1");
+    expect((await mulaiUmum(b.env)).status).toBe(201);
+    expect((await daftar(b.env, cb)).umum).toMatchObject({ harianMaks: 100, aktifMaks: 2, hariIni: 3, tujuhHari: { mulai: 3, selesai: 0 } });
+  });
+
+  it("20 permintaan serentak dengan sisa kuota tanpa kode 1 menghasilkan tepat satu sesi", async () => {
+    const { d1, env } = lingkungan({ LATIHAN_HARIAN_MAKS: "100", LATIHAN_AKTIF_MAKS: "100", LATIHAN_UMUM_HARIAN_MAKS: "5", LATIHAN_UMUM_AKTIF_MAKS: "100" });
+    const c = await admin(env);
+    expect((await nyalakan(env, c)).status).toBe(200);
+    for (let i = 0; i < 4; i++) expect((await mulaiUmum(env)).status).toBe(201);
+    const hasil = await Promise.all(Array.from({ length: 20 }, () => mulaiUmum(env)));
+    expect(hasil.filter((j) => j.status === 201)).toHaveLength(1);
+    expect(d1.basis.prepare("SELECT COUNT(*) AS n FROM latihan_sesi").get()).toEqual({ n: 5 });
+  });
+});
+
+describe.skipIf(!sqlite)("JS-28 T-1: pembersihan sesi tanpa kode (P-T20; AC-32)", () => {
+  it("sesi tanpa kode lebih dari 30 hari dihapus; baris tanpa kode dan penandanya tetap; sesi berkode mengikuti P-12", async () => {
+    const { d1, env } = lingkungan({ ...UMUM, LATIHAN_HARIAN_MAKS: "100" });
+    const c = await admin(env);
+    expect((await nyalakan(env, c)).status).toBe(200);
+    const k = await buatKode(env, c);
+    for (let i = 0; i < 3; i++) expect((await mulaiUmum(env)).status).toBe(201);
+    expect((await mulai(env, k.kode)).status).toBe(201);
+    const sekarang = Date.now();
+    d1.basis.prepare("UPDATE latihan_sesi SET dibuat_pada = ?, ditutup_pada = ? WHERE rowid IN (1, 2, 4)").run(sekarang - 31 * HARI, sekarang - 31 * HARI);
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    await worker.scheduled({} as ScheduledController, env);
+    log.mockRestore();
+    // Dua sesi tanpa kode yang lama terhapus; sesi berkode yang lama tetap, karena kodenya belum berakhir 30 hari.
+    expect(d1.basis.prepare("SELECT COUNT(*) AS n FROM latihan_sesi").get()).toEqual({ n: 2 });
+    expect(d1.basis.prepare("SELECT COUNT(*) AS n FROM latihan").get()).toEqual({ n: 2 });
+    expect(d1.basis.prepare("SELECT COUNT(*) AS n FROM pengaturan WHERE kunci = 'latihan_umum'").get()).toEqual({ n: 1 });
+  });
+});
