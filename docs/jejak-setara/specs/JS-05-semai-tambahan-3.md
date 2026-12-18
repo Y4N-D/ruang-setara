@@ -2,7 +2,8 @@
 
 | | |
 |---|---|
-| Status | **Menunggu "Spesifikasi disetujui: semai tambahan ketiga"** (ditulis 18 Desember 2026) |
+| Status | Disetujui 18 Desember 2026 (Gerbang 2). **Dibangun dan diuji 18 Desember 2026** di atas `main` commit `1db80ad`, dengan keputusan Lulus ([tests/JS-05-semai-tambahan-3-hasil.md](../tests/JS-05-semai-tambahan-3-hasil.md)). **Menunggu "Diterima: semai tambahan ketiga"** sesudah push (AC-12) |
+| Keputusan Gerbang 2 | Balasan "Spesifikasi disetujui: semai tambahan ketiga" (18 Des 2026): D-1 sampai D-5 dan penyesuaian satu uji lama di P-23 diterima tanpa perubahan |
 | Sesi | B (Naskah dan rujukan). Rencana dan status ada di `docs/jejak-setara/naskah/STATUS.md`, bagian "Plan PB-3" dan "Keputusan Plan PB-3", bukan di `PLAN.md` (AGENTS bagian 4.1) |
 | Asal | Permintaan PB-3 pemilik proyek (18 Des 2026): satu paket baru "Paket variasi 40" berisi 40 kejadian dengan delapan cara menjawab. Plan PB-3 disetujui 18 Des 2026 ("Setuju: PB-3", semua saran a); KT-B41 menetapkan cara semai ini. Naskah K-57 sampai K-75 disetujui per giliran pada 18 Des 2026: PB-3a, PB-3b, PB-3c (termasuk peninjauan khusus keselamatan anak K-71), dan PB-3d |
 | Acuan | Salinan `main` dari GitHub, commit `b5aec20` ("PB-3d disetujui; menunggu kode konsol (Sesi B)"), sama dengan folder lokal pemilik proyek |
@@ -277,6 +278,14 @@ SHA-256 dari `main` commit `b5aec20`, sebelum `semai.mjs` diubah (P-10). Keliman
 SHA-256 berkas bank lama (AC-13): `bank-awal.json` `f8cdc4b26e329defe14d7a05f63c0896c1e4fd98feb53fa67d3226239a09ddd1`, `bank-tambahan-1.json` `8c6a1f7f856b732527694b4bcf3acb1fd2ee9688d0b580a1f3647098db87e1e5`, dan `bank-tambahan-2.json` `8d33d250501d7b2b77d177d76a4b09a3e165923b6e53cdbd62db2677a92e5369`.
 
 Pembanding uji konten sebelum Build: `content:check:jejak` 15 berkas dan 506 uji lulus.
+
+## Catatan Build (18 Desember 2026)
+
+- Kelima SHA-256 di "Catatan acuan" tetap sama sesudah `semai.mjs` diubah, dan `bank-tambahan-3.test.ts` memeriksanya bersama SHA-256 ketiga berkas bank lama.
+- `bank-tambahan-3.json` dibuat dari naskah lewat pengurai uji (`uraiNaskahBentuk` dan `uraiNaskahTambahan3Md`), lalu ditulis dengan `JSON.stringify(bank, null, 2)` dan satu baris baru (P-7). Skrip pembuatnya sementara dan tidak ikut diserahkan; `naskah-tambahan-3-cocok.test.ts` menjaga kesamaannya dengan naskah.
+- Kolom status bank tambahan ke-n diberi nama `sebelum` untuk syarat tambahan pertama dan `sebelum_2` untuk syarat tambahan kedua (D-5). Kueri status bank kedua tidak memuat `sebelum_2`, jadi SHA-256-nya tetap.
+- Pembantu baru di `naskah-urai.ts`: `JALUR_BANK_TAMBAHAN_3`, `bacaBankTambahan3`, dan `uraiNaskahTambahan3Md`. Pembantu lama tidak berubah. Tabel "Paket variasi 40" berkepala kosong, jadi dibaca langsung tanpa melompati baris kepala.
+- Wrangler tiruan di uji perintah membedakan kueri status bank ketiga dari kata `semai_tambahan_3`, karena kueri bank ketiga juga menyebut penanda kedua.
 
 ## Kriteria penerimaan
 

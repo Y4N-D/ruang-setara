@@ -90,8 +90,10 @@ const KOLOM_LANGKAH1: Record<string, string[]> = {
 // Daftar bank tambahan (P-9)
 
 describe("daftar bank tambahan di semai.mjs (P-9)", () => {
-  it("dua entri berurutan dengan berkas, penanda, izin, syarat, dan judul menurut spesifikasi", () => {
-    expect(DAFTAR_TAMBAHAN.map((t) => [t.ke, t.jalur, t.penanda, t.izin, t.syarat, t.judul, t.nama])).toEqual([
+  // Sejak semai tambahan ketiga (spesifikasi JS-05-semai-tambahan-3, P-23) daftar ini punya entri ketiga, jadi yang
+  // dibandingkan di sini dua entri pertama; entri ketiga diuji bank-tambahan-3.test.ts.
+  it("dua entri pertama berurutan dengan berkas, penanda, izin, syarat, dan judul menurut spesifikasi", () => {
+    expect(DAFTAR_TAMBAHAN.slice(0, 2).map((t) => [t.ke, t.jalur, t.penanda, t.izin, t.syarat, t.judul, t.nama])).toEqual([
       [1, "server/jejak-setara/seed/bank-tambahan-1.json", "semai_tambahan_1", "semai_tambahan_1_izin", ["semai_bank_awal"], "Semai tambahan", "tambahan"],
       [
         2,

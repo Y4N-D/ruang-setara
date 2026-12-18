@@ -4,6 +4,8 @@
 // JS-05-semai-tambahan, P-23) juga untuk naskah di naskah/tambahan/, NASKAH-TAMBAHAN.md, dan bank tambahan.
 // Sejak semai tambahan kedua (spesifikasi JS-05-semai-tambahan-2, P-23) juga untuk naskah ketujuh bentuk
 // Langkah 1 (K-41 sampai K-56), NASKAH-TAMBAHAN-2.md, dan bank tambahan kedua. Pembantu lama tidak berubah.
+// Sejak semai tambahan ketiga (spesifikasi JS-05-semai-tambahan-3, P-24) juga untuk NASKAH-TAMBAHAN-3.md dan bank
+// tambahan ketiga (K-57 sampai K-75); naskahnya diurai uraiNaskahBentuk yang sudah ada.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +24,7 @@ export const JALUR_BANK = "server/jejak-setara/seed/bank-awal.json";
 export const FOLDER_NASKAH_TAMBAHAN = "docs/jejak-setara/naskah/tambahan";
 export const JALUR_BANK_TAMBAHAN = "server/jejak-setara/seed/bank-tambahan-1.json";
 export const JALUR_BANK_TAMBAHAN_2 = "server/jejak-setara/seed/bank-tambahan-2.json";
+export const JALUR_BANK_TAMBAHAN_3 = "server/jejak-setara/seed/bank-tambahan-3.json";
 
 export interface BarisLangkah1 {
   teks: string;
@@ -518,4 +521,80 @@ export function nilaiBagianPanjangBentuk(n: NaskahBentukTerurai, nama: string): 
   if (nama === "Kartu: hak yang terdampak") return hasil(n.kartu.hak, P.hak);
   if (nama === "Kartu: kewajiban terkait") return hasil(n.kartu.kewajiban, P.kewajiban);
   return null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Semai tambahan ketiga (spesifikasi JS-05-semai-tambahan-3, P-21, P-24)
+
+export function bacaBankTambahan3(): { teks: string; bank: BankAwal } {
+  const teks = readFileSync(jalurRepo(JALUR_BANK_TAMBAHAN_3), "utf8");
+  return { teks, bank: JSON.parse(teks) as BankAwal };
+}
+
+export interface IsiNaskahTambahan3Md extends Omit<IsiNaskahTambahan2Md, "paket"> {
+  /** Tabel "Susunan Paket variasi 40": satu baris per zona, lima kejadian per baris, berurutan menurut kolom. */
+  susunan: { zona: string; kode: string; bentuk: string; baru: boolean }[];
+  /** Kode di baris "Isi" tabel "Paket variasi 40", dengan rentang "K-a sampai K-b" dibuka. */
+  isiPaket: string[];
+  /** Nama dan deskripsi di tabel "Paket variasi 40". */
+  namaPaket: string;
+  deskripsiPaket: string;
+}
+
+/** Tabel di naskah/tambahan/NASKAH-TAMBAHAN-3.md (P-21, P-24). */
+export function uraiNaskahTambahan3Md(): IsiNaskahTambahan3Md {
+  const berkas = `${FOLDER_NASKAH_TAMBAHAN}/NASKAH-TAMBAHAN-3.md`;
+  const isiBerkas = bacaRepo(berkas);
+  const b = bagian(isiBerkas);
+  const wajib = (nama: string) => b.get(nama) ?? salah(berkas, `bagian "${nama}" tidak ada`);
+  const [daftar, ...sub] = wajib("Pustaka rujukan tambahan ketiga").split(/^### /m);
+  const anak = (judul: string) => sub.find((x) => x.startsWith(judul)) ?? salah(berkas, `bagian "${judul}" tidak ada`);
+  const susunan = isiTabel(berkas, wajib("Susunan Paket variasi 40"), "Zona|Kejadian 1|Kejadian 2|Kejadian 3|Kejadian 4|Kejadian 5").flatMap(([zona, ...sel]) =>
+    sel.map((x) => {
+      const m = /^(\*\*)?(K-\d{2,3})\1? (.+)$/.exec(x) ?? salah(berkas, `sel susunan paket "${x}" tidak terbaca`);
+      return { zona, kode: m[2], bentuk: m[3], baru: m[1] === "**" };
+    }),
+  );
+  // Tabel paket berkepala kosong ("| | |"), jadi barisnya dibaca langsung: kolom pertama nama baris, kolom kedua isinya.
+  const paket = new Map(tabel(wajib("Paket variasi 40")).map(([kunci, nilai]) => [kunci, nilai]));
+  const isiPaket = (paket.get("Isi") ?? salah(berkas, 'baris "Isi" paket tidak ada')).split(/, (?:dan )?|,? dan /).flatMap((x) => {
+    const rentang = /^K-(\d+) sampai K-(\d+)$/.exec(x);
+    if (!rentang) return [x];
+    const [awal, akhir] = [Number(rentang[1]), Number(rentang[2])];
+    return Array.from({ length: akhir - awal + 1 }, (_, i) => `K-${String(awal + i).padStart(2, "0")}`);
+  });
+  return {
+    kejadian: isiTabel(berkas, wajib("Kejadian"), "Kode|Zona|Bentuk|Judul|Giliran|Status|Berkas").map(([kode, zona, bentuk, judul, , status, tautan]) => ({
+      kode,
+      zona,
+      bentuk,
+      judul,
+      status,
+      berkas: tautan,
+    })),
+    setTokoh: new Map(
+      isiTabel(berkas, wajib("Set tokoh dan latar titik"), "Kode|Zona|Kunci `setTokoh`|Latar di naskah|Catatan").map(([kode, zona, kunci]) => [
+        kode,
+        { zona, kunci: [...kunci.matchAll(/`([^`]+)`/g)].map((m) => m[1]), sel: kunci },
+      ]),
+    ),
+    susunan,
+    isiPaket,
+    namaPaket: paket.get("Nama") ?? salah(berkas, 'baris "Nama" paket tidak ada'),
+    deskripsiPaket: paket.get("Deskripsi") ?? salah(berkas, 'baris "Deskripsi" paket tidak ada'),
+    pustaka: isiTabel(berkas, daftar, "JR|Teks rujukan|Dokumen sumber|Padanan Sehari|Dipakai di|Pra-pemeriksaan agen|Status").map(([id, t, dokumen, padanan, dipakai]) => ({
+      id,
+      teks: t,
+      dokumen,
+      padanan,
+      dipakaiDi: dipakai.split(/,\s*/),
+    })),
+    dipakaiUlang: isiTabel(berkas, anak("Rujukan yang dipakai ulang"), "JR|Teks rujukan|Dipakai di kejadian baru").map(([id, t, dipakai]) => ({
+      id,
+      teks: t,
+      dipakaiDi: dipakai.split(/,\s*/),
+    })),
+    sumberCatatan: new Map(isiTabel(berkas, anak("Sumber dan catatan untuk pustaka konsol"), "JR|Sumber|Catatan untuk Peninjau").map(([id, sumber, catatan]) => [id, { sumber, catatan }])),
+    gambar: [...wajib("Tangkapan layar pratinjau").matchAll(/\]\((pratinjau\/[^)]+\.png)\)/g)].map((m) => m[1]),
+  };
 }

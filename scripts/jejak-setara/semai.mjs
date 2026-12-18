@@ -25,6 +25,10 @@
 // (DAFTAR_TAMBAHAN). bank-tambahan-2.json memakai penanda 'semai_tambahan_2' dan hanya ditulis bila bank awal dan
 // bank tambahan pertama sudah disemai. SQL bank awal dan bank tambahan pertama tetap sama byte demi byte, dan
 // JEJAK_SEMAI_TANPA_TAMBAHAN=1 melewati semua bank tambahan.
+//
+// Semai tambahan ketiga (spesifikasi JS-05-semai-tambahan-3): bank-tambahan-3.json (K-57 sampai K-75, JR-58 sampai
+// JR-73, dan "Paket variasi 40") memakai penanda 'semai_tambahan_3' dan hanya ditulis bila bank awal, bank tambahan
+// pertama, dan bank tambahan kedua sudah disemai. SQL dan kueri status ketiga bank lama tetap sama byte demi byte.
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -185,6 +189,20 @@ export const DAFTAR_TAMBAHAN = Object.freeze([
     keterangan:
       "-- Semai tambahan kedua Jejak Setara (lanjutan JS-05), dibuat oleh scripts/jejak-setara/semai.mjs dari server/jejak-setara/seed/bank-tambahan-2.json.",
   }),
+  // Spesifikasi JS-05-semai-tambahan-3, P-9: "Paket variasi 40" memakai kejadian bank awal dan bank tambahan kedua,
+  // jadi bank ke-3 menunggu ketiga penanda lama.
+  Object.freeze({
+    ke: 3,
+    jalur: "server/jejak-setara/seed/bank-tambahan-3.json",
+    penanda: "semai_tambahan_3",
+    izin: "semai_tambahan_3_izin",
+    catatanVersi: "Kejadian tambahan dari repositori (semai tambahan 3)",
+    syarat: Object.freeze([PENANDA, PENANDA_TAMBAHAN, "semai_tambahan_2"]),
+    judul: "Semai tambahan ketiga",
+    nama: "tambahan ketiga",
+    keterangan:
+      "-- Semai tambahan ketiga Jejak Setara (lanjutan JS-05), dibuat oleh scripts/jejak-setara/semai.mjs dari server/jejak-setara/seed/bank-tambahan-3.json.",
+  }),
 ]);
 const PERTAMA = DAFTAR_TAMBAHAN[0];
 /** Variabel lingkungan server uji lokal: bila bernilai "1", semai tambahan dilewati (Revisi 1, P-17a). */
@@ -254,14 +272,19 @@ export function teksSqlTambahan(bank, tambahan = PERTAMA) {
   return [tambahan.keterangan, ...sqlSemaiTambahan(bank, tambahan), ""].join("\n");
 }
 
+/** Nama kolom status untuk penanda bank tambahan ke-n sebelumnya: sebelum, sebelum_2, dan seterusnya (D-5). */
+const kolomSebelum = (i) => (i === 0 ? "sebelum" : `sebelum_${i + 1}`);
+
 /**
  * Kueri status (P-15): satu baris berkolom sudah, awal, dan ada. Bank ke-2 menambah kolom sebelum (penanda
- * tambahan pertama) sesudah awal (spesifikasi JS-05-semai-tambahan-2, P-15).
+ * tambahan pertama) sesudah awal (spesifikasi JS-05-semai-tambahan-2, P-15). Bank ke-3 menambah juga kolom
+ * sebelum_2 (penanda tambahan kedua); kueri bank ke-1 dan ke-2 tidak berubah (spesifikasi
+ * JS-05-semai-tambahan-3, P-15 dan D-5).
  */
 export function sqlStatusTambahan(bank, tambahan = PERTAMA) {
   const sebelum = tambahan.syarat
     .filter((kunci) => kunci !== PENANDA)
-    .map((kunci) => `(SELECT count(*) FROM pengaturan WHERE kunci = ${kutip(kunci)}) AS sebelum, `)
+    .map((kunci, i) => `(SELECT count(*) FROM pengaturan WHERE kunci = ${kutip(kunci)}) AS ${kolomSebelum(i)}, `)
     .join("");
   return (
     `SELECT (SELECT count(*) FROM pengaturan WHERE kunci = ${kutip(tambahan.penanda)}) AS sudah, ` +
@@ -325,7 +348,11 @@ function kodeBentrok(baris, bank) {
   return [...kodeTambahan(bank), ...idRujukanTambahan(bank), ...namaPaketTambahan(bank)].filter((x) => ada.has(x));
 }
 
-/** Pesan status bank tambahan ke-2 dan seterusnya (spesifikasi JS-05-semai-tambahan-2, P-16 dan tabel teks). */
+/**
+ * Pesan status bank tambahan ke-2 dan seterusnya (spesifikasi JS-05-semai-tambahan-2, P-16 dan tabel teks). Kolom
+ * sebelum_2 hanya dibaca untuk bank yang syaratnya memuat penanda tambahan kedua (spesifikasi
+ * JS-05-semai-tambahan-3, P-16).
+ */
 function pesanStatusLanjutan(baris, bank, tambahan) {
   const judul = tambahan.judul;
   const kode = kodeTambahan(bank);
@@ -335,8 +362,9 @@ function pesanStatusLanjutan(baris, bank, tambahan) {
     judul,
   };
   if (!rekaman(baris)) return tidakTerbaca;
-  const [sudah, awal, sebelum] = [baris.sudah, baris.awal, baris.sebelum].map(Number);
-  if (![sudah, awal, sebelum].every(Number.isInteger)) return tidakTerbaca;
+  const kedua = tambahan.syarat.includes(DAFTAR_TAMBAHAN[1].penanda);
+  const [sudah, awal, sebelum, sebelum2] = [baris.sudah, baris.awal, baris.sebelum, kedua ? baris.sebelum_2 : 1].map(Number);
+  if (![sudah, awal, sebelum, sebelum2].every(Number.isInteger)) return tidakTerbaca;
   const Nama = `Semai ${tambahan.nama}`;
   if (sudah > 0) {
     return {
@@ -347,6 +375,7 @@ function pesanStatusLanjutan(baris, bank, tambahan) {
   }
   if (awal === 0) return { teks: `${Nama} ditunda: bank awal belum disemai di basis data ini.`, peringatan: true, judul };
   if (sebelum === 0) return { teks: `${Nama} ditunda: semai tambahan pertama belum ada di basis data ini.`, peringatan: true, judul };
+  if (sebelum2 === 0) return { teks: `${Nama} ditunda: semai tambahan kedua belum ada di basis data ini.`, peringatan: true, judul };
   const bentrok = kodeBentrok(baris, bank);
   if (bentrok.length === 0) return tidakTerbaca;
   return {
@@ -420,8 +449,8 @@ function muatBank() {
 
 /**
  * Bank tambahan yang berkasnya ada, berurutan menurut DAFTAR_TAMBAHAN, sebagai { tambahan, bank }. Melempar Error
- * berisi pesan "Bank tambahan tidak sah" atau "Bank tambahan kedua tidak sah" (P-17 langkah 2; spesifikasi
- * JS-05-semai-tambahan-2, P-18 langkah 2).
+ * berisi pesan "Bank tambahan tidak sah", "Bank tambahan kedua tidak sah", atau "Bank tambahan ketiga tidak sah"
+ * (P-17 langkah 2; spesifikasi JS-05-semai-tambahan-2 dan JS-05-semai-tambahan-3, P-18).
  */
 function muatTambahan() {
   const hasil = [];
