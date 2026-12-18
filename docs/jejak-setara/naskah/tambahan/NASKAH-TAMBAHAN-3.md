@@ -27,10 +27,10 @@ Semua rujukan baru berstatus **perlu verifikasi** (status `belum` di basis data)
 | K-69 | Z6 | Pilih kalimat | Karang untuk oleh-oleh | PB-3c | Disetujui (18 Des 2026, "Setuju: PB-3c") | [K-69.md](K-69.md) |
 | K-70 | Z6 | Pasangkan | Air sungai berbau | PB-3c | Disetujui (18 Des 2026, "Setuju: PB-3c") | [K-70.md](K-70.md) |
 | K-71 | Z6 | Susun kata | Ikan disetrum di sungai | PB-3c | Disetujui (18 Des 2026, "Setuju: PB-3c") | [K-71.md](K-71.md) |
-| K-72 | Z7 | Kelompokkan (Warga dan Petugas) | Mengurus surat di kantor desa | PB-3d | Ditulis, menunggu "Setuju: PB-3d" (18 Des 2026) | [K-72.md](K-72.md) |
-| K-73 | Z7 | Urutkan | Meminta rincian dana desa | PB-3d | Ditulis, menunggu "Setuju: PB-3d" (18 Des 2026) | [K-73.md](K-73.md) |
-| K-74 | Z8 | Pilih kalimat | Akun palsu atas nama guru | PB-3d | Ditulis, menunggu "Setuju: PB-3d" (18 Des 2026) | [K-74.md](K-74.md) |
-| K-75 | Z8 | Pilih beberapa (2 benar) | Petisi daring untuk taman | PB-3d | Ditulis, menunggu "Setuju: PB-3d" (18 Des 2026) | [K-75.md](K-75.md) |
+| K-72 | Z7 | Kelompokkan (Warga dan Petugas) | Mengurus surat di kantor desa | PB-3d | Disetujui (18 Des 2026, "Setuju: PB-3d") | [K-72.md](K-72.md) |
+| K-73 | Z7 | Urutkan | Meminta rincian dana desa | PB-3d | Disetujui (18 Des 2026, "Setuju: PB-3d") | [K-73.md](K-73.md) |
+| K-74 | Z8 | Pilih kalimat | Akun palsu atas nama guru | PB-3d | Disetujui (18 Des 2026, "Setuju: PB-3d") | [K-74.md](K-74.md) |
+| K-75 | Z8 | Pilih beberapa (2 benar) | Petisi daring untuk taman | PB-3d | Disetujui (18 Des 2026, "Setuju: PB-3d") | [K-75.md](K-75.md) |
 
 ## Susunan Paket variasi 40
 
